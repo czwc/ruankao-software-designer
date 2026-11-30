@@ -2,12 +2,18 @@
 const MORNING_CHAPTERS = [
   {
     id: 'm1', title: '计算机组成与体系结构', icon: '🖥️', score: 6, level: '中',
-    desc: '数据表示、运算、CPU、存储层次、流水线、可靠性——上午 6 分左右，概念多但套路固定。',
+    desc: '数据表示、进制、CPU 寄存器、Flynn、流水线、存储层次、寻址、Cache 映像、总线与 I/O、可靠性——上午 6 分左右，概念多但套路固定。',
     sections: [
       {
         title: '1.1 数据的表示（必考）',
         html: `<h3>1.1 数据的表示</h3>
-        <p>计算机内部所有信息都用二进制表示。软考常考<strong>原码、反码、补码、移码</strong>以及<strong>浮点数</strong>。</p>
+        <p>计算机内部所有信息都用二进制表示。软考常考<strong>进制转换、原码、反码、补码、移码</strong>以及<strong>浮点数</strong>。</p>
+        <h4>进制转换（基础必会）</h4>
+        <ul>
+          <li>非十进制 → 十进制：<strong>按位权展开</strong>求和</li>
+          <li>十进制 → 非十进制：整数部分<strong>除 N 取余、余数倒序</strong>；小数部分<strong>乘 N 取整、整数正序</strong></li>
+          <li>二进制 ↔ 八进制：<strong>3 位一组</strong>（小数点向两边分）；二进制 ↔ 十六进制：<strong>4 位一组</strong></li>
+        </ul>
         <h4>四种机器数的关系（n 位字长）</h4>
         <ul>
           <li><strong>原码</strong>：最高位为符号位（0 正 1 负），其余位表示数值绝对值。<em>+0 和 -0 有两种表示</em>。</li>
@@ -16,38 +22,71 @@ const MORNING_CHAPTERS = [
           <li><strong>移码</strong>：补码符号位取反，常用于浮点数阶码。<em>±0 表示唯一</em>。</li>
         </ul>
         <div class="callout exam"><div class="callout-title">🎯 高频考法</div>"±0 编码相同的是？" → 答案一定是<strong>补码和移码</strong>（因为只有这两个 0 的表示唯一）。此题见希赛考试简介例题 / 51CTO【2020 冲刺模拟一】，<em>属模拟题非官方真题</em>，但知识点本身是标准结论。</div>
+        <h4>数值表示范围（机器字长 n 位，真题考过补码结论）</h4>
+        <table>
+          <tr><th>码制</th><th>定点整数范围</th></tr>
+          <tr><td>原码</td><td>−(2^(n−1)−1) ~ +(2^(n−1)−1)</td></tr>
+          <tr><td>反码</td><td>−(2^(n−1)−1) ~ +(2^(n−1)−1)</td></tr>
+          <tr><td><strong>补码</strong></td><td><strong>−2^(n−1)</strong> ~ +(2^(n−1)−1) ← 负方向多一个数</td></tr>
+          <tr><td>移码</td><td>−2^(n−1) ~ +(2^(n−1)−1)</td></tr>
+        </table>
+        <div class="callout tip"><div class="callout-title">💡 记忆点</div>补码比原码/反码多表示一个数（8 位补码范围 −128~127）。真题结论："采用补码表示可简化运算器设计、±0 表示唯一"。</div>
         <h4>定点数与浮点数</h4>
-        <p>定点数：小数点位置固定（纯小数或纯整数）。浮点数：<code>N = 2^E × F</code>，E 为阶码（决定范围），F 为尾数（决定精度）。</p>
-        <div class="formula">浮点数对阶：小阶向大阶看齐（尾数右移，阶码增大）</div>
+        <p>定点数：小数点位置固定（纯小数或纯整数）。浮点数：<code>N = 2^E × F</code>，E 为阶码（决定<strong>范围</strong>），F 为尾数（决定<strong>精度</strong>）。</p>
+        <div class="formula">浮点数运算三步：对阶 → 尾数运算 → 结果规格化
+对阶：小阶向大阶看齐（较小数的尾数算术右移，阶码增大）
+一般尾数用补码，阶码用移码</div>
         <ul>
           <li>阶码全 0 且尾数全 0 → 机器零</li>
-          <li>尾数用补码表示时，规格化要求：最高数值位与符号位<strong>不同</strong></li>
           <li>溢出判断：运算结果超出表示范围。双符号位 01 为正溢出，10 为负溢出</li>
         </ul>
         <h4>校验码（高频）</h4>
         <ul>
-          <li><strong>奇偶校验</strong>：只能检 1 位错，不能纠错</li>
-          <li><strong>海明码</strong>：能纠 1 位错、检 2 位错。若信息位 k 位，校验位 r 位，需满足 <code>2^r ≥ k + r + 1</code></li>
-          <li><strong>CRC 循环冗余校验</strong>：用模 2 除法，余数作校验码，常用于网络传输</li>
+          <li><strong>奇偶校验</strong>：只能检 1 位错，不能纠错（码距变为 2）</li>
+          <li><strong>海明码</strong>：能纠 1 位错、检 2 位错。若信息位 n 位，校验位 k 位，需满足 <code>2^k − 1 ≥ n + k</code></li>
+          <li><strong>CRC 循环冗余校验</strong>：模 2 除法（异或运算），余数作校验码，<strong>只能检错不能纠错</strong>，广泛用于数据通信与磁介质存储</li>
         </ul>`
       },
       {
         title: '1.2 CPU 与流水线',
         html: `<h3>1.2 CPU 与流水线</h3>
-        <p>CPU 由<strong>运算器 + 控制器 + 寄存器组</strong>组成。运算器负责算术逻辑运算，控制器负责取指、译码、发出控制信号。</p>
+        <h4>CPU 的组成（真题爱考寄存器归属）</h4>
+        <p>CPU 由<strong>运算器 + 控制器 + 寄存器组</strong>组成。</p>
+        <table>
+          <tr><th>部件</th><th>组成</th><th>功能</th></tr>
+          <tr><td rowspan="4"><strong>运算器</strong></td><td>算术逻辑单元 ALU</td><td>执行算术/逻辑运算</td></tr>
+          <tr><td>累加寄存器 AC</td><td>暂存运算中间结果</td></tr>
+          <tr><td>数据缓冲寄存器 DR</td><td>暂存指令/数据/操作数</td></tr>
+          <tr><td>状态条件寄存器 PSW</td><td>保存指令执行后的状态（进位/溢出等）</td></tr>
+          <tr><td rowspan="4"><strong>控制器</strong></td><td>指令寄存器 IR</td><td><strong>存放当前正在执行的指令</strong></td></tr>
+          <tr><td>程序计数器 PC</td><td><strong>存放下一条指令的地址</strong>，具有计数功能</td></tr>
+          <tr><td>地址寄存器 AR</td><td>保存当前 CPU 访问的内存单元地址</td></tr>
+          <tr><td>指令译码器 ID</td><td>解析操作码，识别要完成的操作</td></tr>
+        </table>
+        <div class="callout warn"><div class="callout-title">⚠️ 高频辨析</div>"PC 存的是指令<strong>地址</strong>，IR 存的是指令<strong>本身</strong>"——这两个最容易混。另外多级中断保护现场用<strong>堆栈</strong>（2022 上真题，另见操作系统模块）。</div>
         <h4>CISC 与 RISC（必考对比）</h4>
         <table>
           <tr><th>对比项</th><th>CISC（复杂指令集）</th><th>RISC（精简指令集）</th></tr>
           <tr><td>指令数量</td><td>多，几百条</td><td>少，几十到百余条</td></tr>
           <tr><td>指令长度</td><td>不固定</td><td>固定，格式规整</td></tr>
           <tr><td>寻址方式</td><td>多</td><td>少</td></tr>
-          <tr><td>实现</td><td>微程序控制</td><td>硬布线逻辑为主</td></tr>
+          <tr><td>实现</td><td>微程序控制为主</td><td><strong>硬布线逻辑为主</strong></td></tr>
           <tr><td>流水线</td><td>不易实现</td><td>容易实现</td></tr>
           <tr><td>代表</td><td>x86</td><td>ARM、MIPS、RISC-V</td></tr>
         </table>
+        <div class="callout exam"><div class="callout-title">🎯 真题陷阱（2022 上）</div>"RISC 普遍采用微程序控制、CISC 普遍采用硬布线"——<strong>说反了</strong>，这是真题的正确答案项（不正确叙述）。注意 RISC 大多数指令一个时钟周期完成。</div>
+        <h4>Flynn 分类法（按指令流×数据流）</h4>
+        <table>
+          <tr><th>类型</th><th>含义</th><th>典型</th></tr>
+          <tr><td>SISD</td><td>单指令流单数据流</td><td>单处理机</td></tr>
+          <tr><td><strong>SIMD</strong></td><td>单指令流多数据流</td><td><strong>阵列处理机、并行处理机</strong></td></tr>
+          <tr><td>MISD</td><td>多指令流单数据流</td><td>（实际很少）</td></tr>
+          <tr><td>MIMD</td><td>多指令流多数据流</td><td><strong>多处理机</strong></td></tr>
+        </table>
         <h4>流水线时间计算（年年考）</h4>
-        <div class="formula">流水线执行 n 条指令，m 段，每段时间 Δt：
-T = (m + n - 1) × Δt</div>
+        <div class="formula">流水线执行 n 条指令，m 段，每段时间 Δt（= 最长操作时间）：
+T = (m + n - 1) × Δt
+吞吐率 = 指令条数 / 总时间</div>
         <p>如果不采用流水线，顺序执行时间为 <code>T_seq = n × m × Δt</code>。</p>
         <div class="callout tip"><div class="callout-title">💡 加速比</div>加速比 = 顺序时间 / 流水线时间 = (n×m) / (m+n-1)。当 n 很大时，加速比趋近于 m。</div>
         <h4>流水线冒险（Hazard）</h4>
@@ -55,25 +94,50 @@ T = (m + n - 1) × Δt</div>
           <li><strong>结构冒险</strong>：资源冲突（如访存与取指同时）</li>
           <li><strong>数据冒险</strong>：后一条指令需要前一条的结果（可用转发/旁路解决）</li>
           <li><strong>控制冒险</strong>：分支指令导致流水线断流（可用分支预测）</li>
-        </ul>`
+        </ul>
+        <div class="callout tip"><div class="callout-title">💡 RISC 三种流水技术</div><strong>超流水线</strong>（细分时段）、<strong>超标量</strong>（多条流水线并行）、<strong>超长指令字 VLIW</strong>（多条指令合成一条）。</div>`
       },
       {
         title: '1.3 存储系统',
         html: `<h3>1.3 存储系统</h3>
         <p>存储层次（从快到慢、从小到大）：<strong>寄存器 → Cache → 主存 → 辅存（磁盘）</strong>。</p>
+        <h4>存储器分类（真题爱考"断电丢失"）</h4>
+        <ul>
+          <li><strong>RAM</strong>（随机存取）：读写存储器，<strong>断电后信息丢失</strong>；静态 SRAM（快，作 Cache）、动态 DRAM（需刷新，作主存）</li>
+          <li>只读系列：<strong>ROM</strong> 固定只读 → <strong>PROM</strong> 一次性写入 → <strong>EPROM</strong> 紫外线擦除 → <strong>EEPROM</strong> 电擦除 → <strong>闪存 FM</strong>（介于 EPROM 和 EEPROM 之间，U盘/固态硬盘）</li>
+          <li><strong>相联存储器</strong>：<strong>按内容访问</strong>（不是按地址），用于 Cache 的地址映像表、TLB 快表</li>
+        </ul>
+        <h4>寻址方式（真题高频，注意速度排序）</h4>
+        <ul>
+          <li><strong>立即寻址</strong>：操作数就在指令中（最快，取指即得操作数）</li>
+          <li><strong>直接寻址</strong>：指令给出操作数的内存地址</li>
+          <li><strong>寄存器寻址</strong>：操作数在寄存器中，指令给出寄存器名</li>
+          <li><strong>寄存器间接寻址</strong>：寄存器中存放的是操作数的内存地址</li>
+          <li><strong>间接寻址</strong>：指令给出"操作数地址的地址"</li>
+          <li><strong>相对寻址</strong>：本条指令地址 + 偏移量（用于程序浮动/转移）</li>
+          <li><strong>变址寻址</strong>：变址寄存器内容 + 偏移量（适合处理数组/循环）</li>
+        </ul>
+        <div class="callout tip"><div class="callout-title">💡 速度排序</div>立即寻址 &gt; 寄存器寻址 &gt; 直接寻址 &gt; 寄存器间接寻址 &gt; 间接寻址（找操作数多绕一层，慢一层）。</div>
         <h4>Cache（高速缓存）</h4>
         <ul>
-          <li>由<strong>相联存储器</strong>实现，存放主存中最近常用的数据和指令副本</li>
-          <li>命中率：CPU 访问的数据在 Cache 中的比例</li>
-          <li>替换算法：<strong>近期最少使用（LRU）</strong>最常用，还有 FIFO、随机法</li>
-          <li>写策略：写回法（Write-back）、写直达法（Write-through）</li>
+          <li>位于 CPU 与主存之间，由<strong>相联存储器</strong>实现（按内容查找）；全部功能由<strong>硬件</strong>自动实现，对程序员和操作系统均透明（真题结论）</li>
+          <li>命中率：CPU 访问的数据在 Cache 中的比例。容量越大命中率越高，但成本上升</li>
           <li>平均访问时间：<code>T_avg = H×T_cache + (1-H)×T_main</code></li>
         </ul>
-        <div class="callout exam"><div class="callout-title">🎯 易错点</div>Cache 的容量<strong>不是</strong>越大越好（成本上升），其设计思想是在合理成本下提高命中率。</div>
+        <h4>Cache 地址映像三种方式</h4>
+        <table>
+          <tr><th>映像方式</th><th>规则</th><th>优缺点</th></tr>
+          <tr><td>直接映像</td><td>主存块 ↔ Cache 块位置<strong>固定</strong></td><td>变换简单，但冲突率高、灵活差</td></tr>
+          <tr><td>全相联映像</td><td>主存任一块可放 Cache <strong>任意</strong>块</td><td>冲突率最低最灵活，但速度慢成本高</td></tr>
+          <tr><td>组相联映像</td><td>组间直接映像 + 组内全相联</td><td>前两者的折中（最常用）</td></tr>
+        </table>
+        <div class="callout exam"><div class="callout-title">🎯 记忆点</div>块冲突从少到多：<strong>全相联 → 组相联 → 直接映像</strong>。替换算法常用 LRU。</div>
         <h4>主存与地址计算</h4>
         <div class="formula">芯片数 = 目标容量 ÷ 单片容量
 例：用 4K×8bit 芯片构成 7000H~EFFFH（共 32KB）空间 → 8 片</div>
-        <p><strong>虚拟存储器</strong>：由操作系统和硬件共同管理，把主存和辅存统一管理，解决主存容量不足问题。分<strong>页式、段式、段页式</strong>。</p>`
+        <p><strong>虚拟存储器</strong>：由操作系统和硬件共同管理，把主存和辅存统一管理，解决主存容量不足问题。分<strong>页式、段式、段页式</strong>。</p>
+        <h4>磁盘阵列 RAID</h4>
+        <ul><li>多台磁盘组成快速、大容量、高可靠的外存子系统（廉价冗余磁盘阵列），考点常给 RAID 级别判断：RAID0 无冗余只提高速度、RAID1 镜像、RAID5 分布式奇偶校验。</li></ul>`
       },
       {
         title: '1.4 可靠性与性能评价',
@@ -87,13 +151,37 @@ T = (m + n - 1) × Δt</div>
           <li><strong>MFLOPS</strong>：每秒百万次浮点运算</li>
           <li><strong>Amdahl 定律</strong>：加速比 = 1 / [(1-F) + F/S]，其中 F 为可改进部分比例，S 为改进倍数。<em>重点：提升非瓶颈部分收益有限</em></li>
           <li><strong>吞吐率 vs 响应时间</strong>：吞吐率越高不一定响应时间越短</li>
+          <li><strong>可靠性公式</strong>：R = MTTF / (MTTF + MTTR)（平均无故障时间占比，真题考过）；MTBF = 平均故障间隔时间</li>
         </ul>`
+      },
+      {
+        title: '1.5 总线与 I/O 方式',
+        html: `<h3>1.5 总线与 I/O 方式</h3>
+        <h4>三类总线（真题考"单向/双向"）</h4>
+        <table>
+          <tr><th>总线</th><th>传送内容</th><th>方向</th></tr>
+          <tr><td>数据总线 DB</td><td>数据信息</td><td><strong>双向</strong></td></tr>
+          <tr><td>地址总线 AB</td><td>CPU 发出的地址</td><td><strong>单向</strong>；宽度决定最大寻址能力</td></tr>
+          <tr><td>控制总线 CB</td><td>控制/时序/状态信号</td><td>整体看双向（每条线单向确定）</td></tr>
+        </table>
+        <h4>三种 I/O 方式（真题考 DMA 特点）</h4>
+        <ul>
+          <li><strong>程序查询</strong>：CPU 反复查询外设状态等待——浪费 CPU、不能实时响应</li>
+          <li><strong>中断</strong>：外设主动通知 CPU，CPU 与外设并行；多级中断用堆栈保护现场（2022 上真题）；CPU 与 I/O 接口交换信息是<strong>异步传输</strong>（2022 上真题）</li>
+          <li><strong>DMA（直接存储器存取）</strong>：数据在内存与外设间<strong>成块传送</strong>，传送过程<strong>不需要 CPU 干预</strong>（由 DMA 硬件完成），只在开始和结束时 CPU 参与</li>
+        </ul>
+        <div class="callout exam"><div class="callout-title">🎯 高频对比</div>中断方式：以<strong>指令</strong>为单位响应，CPU 每传一个数据都要介入；DMA：以<strong>数据块</strong>为单位，传输期间总线控制权交给 DMA。中断响应时机在指令执行结束时，DMA 在总线周期结束时（详见操作系统模块 4.5）。</div>`
       }
     ],
     quiz: [
       { q: '计算机中采用原码、反码、补码和移码表示数据，其中 ±0 编码相同的是（ ）。', options: ['原码和补码', '反码和补码', '补码和移码', '原码和移码'], answer: 2, explain: '补码和移码中 0 的表示唯一，原码和反码中 ±0 有两种表示。' },
+      { q: '程序计数器（PC）中存放的是（ ）。', options: ['当前正在执行的指令', '下一条指令的地址', '操作的中间结果', '内存单元的地址'], answer: 1, explain: 'PC 存放下一条指令的地址并具有计数功能；存放当前指令本身的是 IR（指令寄存器）。' },
       { q: '若用 4K×8bit 的存储器芯片构成地址 7000H 至 EFFFH 的内存空间，至少需要（ ）片。', options: ['4', '6', '8', '16'], answer: 2, explain: 'EFFFH - 7000H + 1 = 8000H = 32768 字节 = 32KB。4K×8bit = 4KB，32KB / 4KB = 8 片。' },
-      { q: '下列关于 RISC 的叙述中，错误的是（ ）。', options: ['指令数量少', '指令长度固定', '多采用硬布线逻辑', '寻址方式复杂多样'], answer: 3, explain: 'RISC 的特点是寻址方式少、指令格式规整，便于流水线实现。' }
+      { q: '下列关于 RISC 的叙述中，错误的是（ ）。', options: ['指令数量少', '指令长度固定', '多采用硬布线逻辑', '寻址方式复杂多样'], answer: 3, explain: 'RISC 的特点是寻址方式少、指令格式规整，便于流水线实现。' },
+      { q: 'Cache 与主存之间的地址映射由（ ）完成。', options: ['操作系统', '程序员调度', '硬件自动', '编译器'], answer: 2, explain: 'Cache 全部功能由硬件自动实现，对程序员与操作系统均透明。（真题结论）' },
+      { q: '操作数包含在指令中的寻址方式是（ ）。', options: ['立即寻址', '直接寻址', '寄存器间接寻址', '变址寻址'], answer: 0, explain: '立即寻址的操作数直接包含在指令中，执行速度最快。' },
+      { q: '采用 DMA 方式传送数据时，数据传送过程（ ）。', options: ['由 CPU 执行程序完成', '由 DMA 硬件控制，不需要 CPU 干预', '由中断服务程序完成', '需要 CPU 每传一个字节介入一次'], answer: 1, explain: 'DMA 在内存与外设间成块传送，传送过程由 DMA 硬件完成，CPU 只在开始（发命令）和结束时参与。' },
+      { q: '地址总线的宽度决定了（ ）。', options: ['每次交换数据的位数', 'CPU 的最大寻址能力', '控制信号的数量', 'CPU 的主频'], answer: 1, explain: '地址总线宽度决定最大寻址能力；数据总线宽度决定每次交换数据的位数。地址总线是单向的。' }
     ]
   },
 
@@ -105,18 +193,23 @@ T = (m + n - 1) × Δt</div>
         title: '2.1 编译与解释',
         html: `<h3>2.1 编译与解释</h3>
         <ul>
-          <li><strong>编译程序</strong>：将高级语言源程序一次性翻译成目标程序，之后直接执行目标程序（如 C/C++）</li>
-          <li><strong>解释程序</strong>：逐句翻译逐句执行，不产生目标程序（如 Python、Basic）</li>
-          <li>编译方式执行效率高，解释方式灵活、可移植性好</li>
+          <li><strong>编译程序</strong>：将高级语言源程序一次性翻译成<strong>独立的目标程序</strong>，之后直接执行（如 C/C++），效率高</li>
+          <li><strong>解释程序</strong>：逐句翻译逐句执行，<strong>不生成可执行文件</strong>（如 Python），可控制源程序、适合调试，但执行慢</li>
+          <li>程序设计语言三要素：<strong>语法</strong>（规则）、<strong>语义</strong>（含义）、<strong>语用</strong>（记号与使用者的关系）</li>
+          <li>语言四成分：数据、运算、控制、传输（输入/输出/赋值）</li>
         </ul>
-        <h4>编译过程的六个阶段</h4>
-        <div class="formula">词法分析 → 语法分析 → 语义分析 → 中间代码生成 → 代码优化 → 目标代码生成</div>
+        <h4>编译过程的六个阶段（真题爱考"哪个可省略"）</h4>
+        <div class="formula">词法分析 → 语法分析 → 语义分析 → 中间代码生成 → 代码优化 → 目标代码生成
+解释方式只有前三阶段：词法、语法、语义</div>
         <ul>
-          <li><strong>词法分析</strong>：识别单词（token），依据<strong>正规式</strong></li>
-          <li><strong>语法分析</strong>：判断语法结构是否正确，依据<strong>上下文无关文法</strong></li>
-          <li><strong>语义分析</strong>：检查类型匹配、语义正确性</li>
+          <li><strong>词法、语法、语义分析不可省略且顺序不可交换</strong>；<strong>中间代码生成和代码优化可省略</strong>（真题考点）</li>
+          <li><strong>词法分析</strong>：源程序 → <strong>记号流</strong>，依据<strong>正规式</strong></li>
+          <li><strong>语法分析</strong>：记号流 → <strong>语法树</strong>，依据<strong>上下文无关文法</strong></li>
+          <li><strong>语义分析</strong>：进行类型分析和检查，只能发现<strong>静态语义错误</strong></li>
+          <li><strong>目标代码生成</strong>：与具体机器密切相关，<strong>寄存器分配在此阶段</strong></li>
           <li><strong>符号表</strong>和<strong>错误处理</strong>贯穿全过程</li>
-        </ul>`
+        </ul>
+        <div class="callout warn"><div class="callout-title">⚠️ 高频辨析：静态语义 vs 动态语义</div>语义分析发现的是<strong>静态语义错误</strong>；<strong>动态语义错误运行时才能发现</strong>——如 <code>a/0</code>（除零，语法和静态语义都对，编译能通过）、<strong>死循环</strong>。有语义错误的程序是可能编译成功的——这是真题最爱设的陷阱。</div>`
       },
       {
         title: '2.2 文法与自动机（重点）',
@@ -138,7 +231,13 @@ T = (m + n - 1) × Δt</div>
           <li>NFA 确定化 → 子集构造法；DFA 最小化 → 状态合并</li>
         </ul>
         <h4>正规式与有限自动机的等价性</h4>
-        <p>正规式 <code>(a|b)*abb</code> 表示：以 abb 结尾的、由 a 和 b 组成的任意字符串。任何正规式都可转换为有限自动机，反之亦然。</p>`
+        <p>正规式 <code>(a|b)*abb</code> 表示：以 abb 结尾的、由 a 和 b 组成的任意字符串。任何正规式都可转换为有限自动机，反之亦然。</p>
+        <div class="callout tip"><div class="callout-title">💡 正规式运算优先级</div>从高到低：<code>*</code>（闭包）&gt; <code>连接</code>（可省略）&gt; <code>|</code>（或）。闭包 <code>A*</code> = A⁰ ∪ A⁺；正则闭包 <code>A+</code> = 所有幂的组合。</div>
+        <h4>语法分析的两种方法</h4>
+        <ul>
+          <li><strong>自上而下</strong>：从开始符号出发<strong>推导</strong>出句子，<strong>最左推导</strong>，代表：递归下降法</li>
+          <li><strong>自下而上</strong>：从输入串出发<strong>归约</strong>到开始符号，代表：<strong>移进-归约</strong>（用栈实现，栈顶形成产生式右部时归约为左部）</li>
+        </ul>`
       },
       {
         title: '2.3 参数传递与语言特性',
@@ -160,13 +259,28 @@ T = (m + n - 1) × Δt</div>
           <li><strong>C/C++</strong>：过程式 + 面向对象，指针灵活</li>
           <li><strong>Java</strong>：面向对象，跨平台（JVM），自动内存管理</li>
           <li><strong>Python</strong>：解释型，动态类型</li>
+          <li><strong>Lisp</strong>：函数式语言，符号处理、人工智能；<strong>Prolog</strong>：逻辑推理，用于数据库和专家系统（真题爱考语言与用途配对）</li>
         </ul>`
+      },
+      {
+        title: '2.4 后缀表达式（真题计算）',
+        html: `<h3>2.4 后缀表达式</h3>
+        <p>表达式三种形式对应二叉树的三种遍历：<strong>中缀 = 中序、前缀 = 先序、后缀 = 后序</strong>。正常表达式是中缀，构造出树后按要求遍历即得。</p>
+        <h4>快速求法（加括号法）</h4>
+        <div class="formula">求后缀：从左到右给表达式按优先级加括号，
+再把每个运算符移到本层括号的后面。</div>
+        <div class="callout tip"><div class="callout-title">💡 例：a+b*c 的后缀式</div>加括号：(a + (b*c)) → 运算符移到括号后：a (b c *) + → <code>a b c * +</code><br>同理 (a+b)*c → <code>a b + c *</code>。注意别把优先级搞错：a+b*c ≠ (a+b)*c。</div>
+        <div class="callout exam"><div class="callout-title">🎯 真题考法</div>给中缀求后缀/前缀，或给后缀式求值（用栈：遇操作数压栈，遇运算符弹出两个数计算再压回）。</div>`
       }
     ],
     quiz: [
       { q: '编译程序的过程正确的顺序是（ ）。', options: ['词法→语法→语义→中间代码→优化→目标代码', '语法→词法→语义→优化→中间代码→目标代码', '词法→语义→语法→中间代码→目标代码→优化', '语义→词法→语法→优化→中间代码→目标代码'], answer: 0, explain: '编译六阶段：词法分析→语法分析→语义分析→中间代码生成→代码优化→目标代码生成。' },
+      { q: '编译过程中，可以省略的阶段是（ ）。', options: ['词法分析和语法分析', '语义分析', '中间代码生成和代码优化', '目标代码生成'], answer: 2, explain: '词法/语法/语义分析不可省略且顺序不可交换；中间代码生成和代码优化可省略。' },
+      { q: '程序中存在 a/0（除零）这样的错误，编译时未报错，运行时才出现异常。这说明（ ）。', options: ['语法分析有缺陷', '除零属于动态语义错误，运行时才能发现', '语义分析能发现所有语义错误', '这是语法错误'], answer: 1, explain: '语义分析只能发现静态语义错误；a/0 符合语法和静态语义，属动态语义错误，运行时才暴露。死循环同理。' },
       { q: '与上下文无关文法对应的自动机是（ ）。', options: ['有限自动机', '下推自动机', '图灵机', '线性有界自动机'], answer: 1, explain: '2 型上下文无关文法对应下推自动机；3 型正规文法对应有限自动机。' },
-      { q: '在 C 语言中，函数调用时默认的参数传递方式是（ ）。', options: ['传值', '传址', '传名', '引用'], answer: 0, explain: 'C 语言默认传值，形参是实参的副本，函数内修改形参不影响实参。' }
+      { q: '在 C 语言中，函数调用时默认的参数传递方式是（ ）。', options: ['传值', '传址', '传名', '引用'], answer: 0, explain: 'C 语言默认传值，形参是实参的副本，函数内修改形参不影响实参。' },
+      { q: '表达式 (a+b)*c 对应的后缀表达式是（ ）。', options: ['a b c * +', 'a b + c *', 'a b c + *', 'a + b * c'], answer: 1, explain: '先加的先算：(a+b) 为一层，运算符 + 在其操作数后得 a b +，再与 c 相乘得 a b + c *。' },
+      { q: '以 Lisp 和 Prolog 为代表的两类语言分别属于（ ）。', options: ['函数式语言和逻辑式语言', '面向对象语言和过程式语言', '脚本语言和汇编语言', '命令式语言和函数式语言'], answer: 0, explain: 'Lisp 是函数式语言（符号处理/人工智能），Prolog 是逻辑式语言（逻辑推理/专家系统）。' }
     ]
   },
 
@@ -858,22 +972,41 @@ A3 传递律：若 X→Y，Y→Z，则 X→Z
 
   {
     id: 'm6', title: '计算机网络', icon: '🌐', score: 5, level: '中',
-    desc: 'OSI/TCP-IP 模型、子网划分、网络设备与命令——概念为主，子网计算要练熟。',
+    desc: 'OSI/TCP-IP 模型、协议与端口、子网划分、设备、DHCP/VLAN/NAT/IPv6、多媒体——概念为主，子网与容量计算要练熟。',
     sections: [
       {
-        title: '6.1 OSI 与 TCP/IP 模型',
-        html: `<h3>6.1 OSI 与 TCP/IP 模型</h3>
+        title: '6.1 网络基础与 OSI/TCP-IP 模型',
+        html: `<h3>6.1 网络基础与 OSI/TCP-IP 模型</h3>
+        <h4>网络功能与拓扑结构</h4>
+        <ul>
+          <li>功能：<strong>数据通信、资源共享、负载均衡、高可靠性</strong></li>
+          <li>拓扑：<strong>总线型</strong>（利用率低干扰大价格低）、<strong>星型</strong>（中央负荷大）、<strong>环型</strong>（方向固定扩充难）、树型（总线扩充）、分布式（管理难成本高）</li>
+        </ul>
+        <h4>OSI 七层（从下到上，真题考层-功能-设备配对）</h4>
         <table>
           <tr><th>OSI 七层</th><th>功能</th><th>典型协议/设备</th></tr>
-          <tr><td>物理层</td><td>比特传输</td><td>集线器、中继器</td></tr>
-          <tr><td>数据链路层</td><td>帧、MAC 寻址</td><td>交换机、网桥、PPP</td></tr>
-          <tr><td>网络层</td><td>路由、IP 寻址</td><td>路由器、IP、ICMP、ARP</td></tr>
-          <tr><td>传输层</td><td>端到端通信</td><td>TCP、UDP</td></tr>
-          <tr><td>会话层</td><td>建立会话</td><td>—</td></tr>
-          <tr><td>表示层</td><td>数据格式转换、加密压缩</td><td>—</td></tr>
-          <tr><td>应用层</td><td>用户接口</td><td>HTTP、FTP、SMTP、DNS</td></tr>
+          <tr><td>物理层</td><td>二进制比特传输</td><td>中继器、集线器 Hub（多路中继器）</td></tr>
+          <tr><td>数据链路层</td><td>封装成帧、MAC 寻址</td><td>网桥、交换机（多口网桥，MAC 地址表）、PPP</td></tr>
+          <tr><td>网络层</td><td>分组传输和路由选择</td><td>路由器、IP、ICMP、ARP/RARP</td></tr>
+          <tr><td>传输层</td><td>端到端通信（到主机端口）</td><td>TCP、UDP</td></tr>
+          <tr><td>会话层</td><td>建立/维护/结束会话</td><td>—</td></tr>
+          <tr><td>表示层</td><td>格式转换、压缩、加密</td><td>—</td></tr>
+          <tr><td>应用层</td><td>实现具体应用功能</td><td>HTTP、FTP、SMTP、DNS</td></tr>
         </table>
-        <div class="callout exam"><div class="callout-title">🎯 高频对比</div><strong>TCP</strong>：面向连接、可靠、有流量控制和拥塞控制（如 HTTP、FTP、SMTP）<br><strong>UDP</strong>：无连接、不可靠、效率高（如 DNS、视频流、SNMP）</div>
+        <h4>TCP/IP 四层与关键协议</h4>
+        <ul>
+          <li>四层：应用层 → 传输层 → <strong>网际层</strong>（IP 层）→ <strong>网络接口层</strong></li>
+          <li>网际层：<strong>IP</strong>（无连接不可靠，核心）、<strong>ICMP</strong>（检测连通性，ping 用它）、<strong>ARP</strong>（IP→物理地址）、<strong>RARP</strong>（物理地址→IP）</li>
+          <li>传输层：<strong>TCP</strong> 可靠（验证机制 + <strong>三次握手</strong>建立连接）；<strong>UDP</strong> 不可靠（只管发送不确认，可能丢包），用于视频音频</li>
+          <li>应用层基于 TCP（可靠）：FTP、HTTP、SMTP/POP3、Telnet；基于 UDP（不可靠）：DHCP、DNS、SNMP、TFTP</li>
+        </ul>
+        <div class="callout exam"><div class="callout-title">🎯 高频对比</div><strong>TCP</strong>：面向连接、可靠、流量/拥塞控制。<strong>UDP</strong>：无连接、不可靠、效率高。DNS 用 UDP（53 端口）是高频陷阱（部分场景 TCP，选择题默认 UDP）。</div>
+        <h4>局域网与广域网协议</h4>
+        <ul>
+          <li>局域网：<strong>IEEE 802.3 以太网 CSMA/CD</strong>（10M→802.3u 快速 100M→802.3z 千兆）、802.5 令牌环；无线局域网 <strong>CSMA/CA</strong></li>
+          <li>广域网：<strong>PPP</strong>（点对点拨号）、<strong>xDSL/ADSL</strong>（上传下载速率不对称）、DDN 数字专线、帧中继</li>
+          <li><strong>DHCP</strong>：动态分配 IP，C/S 模型，<strong>租约默认 8 天</strong>，租约过半申请续租（真题考过"未获响应时获取的地址属于 169.254 自动私有地址段"）</li>
+        </ul>
         <h4>常见协议与端口</h4>
         <ul><li>HTTP 80、HTTPS 443、FTP 21/20、SMTP 25、DNS 53、Telnet 23、SSH 22</li></ul>`
       },
@@ -894,6 +1027,24 @@ A3 传递律：若 X→Y，Y→Z，则 X→Z
 每个子网可用主机数 = 2^(主机位数) - 2（去掉网络号和广播地址）
 CIDR：192.168.1.0/24 → 掩码前 24 位为 1</div>
         <div class="callout tip"><div class="callout-title">💡 快速计算</div>/26 表示借了 2 位（26-24=2），可划分 4 个子网，每个子网 2^6-2=62 个可用主机。</div>
+        <div class="callout warn"><div class="callout-title">⚠️ 细节陷阱</div>主机号全 0（网络地址）和全 1（广播地址）<strong>不能分配</strong>，所以主机数要 −2；而<strong>子网号可以全 0 全 1</strong>，子网数不用 −2（现考法）。</div>
+        <h4>特殊地址与新技术（真题爱考）</h4>
+        <ul>
+          <li><strong>IPv6</strong>：地址长度 <strong>128 位</strong>（IPv4 是 32 位），解决地址枯竭；报文头简化、内置安全（身份认证与隐私）</li>
+          <li><strong>NAT</strong>：地址翻译，把公司内部大量私有地址映射到少量公网 IP 出网，减少公网地址消耗</li>
+          <li><strong>VLAN</strong>：虚拟局域网，逻辑分组不受物理位置限制，工作在第 2/3 层；<strong>一个 VLAN = 一个广播域</strong>，VLAN 间通信靠三层路由器</li>
+          <li><strong>VPN</strong>：在公用网（Internet 等）上构建的逻辑专用网</li>
+          <li>层次化网络三层：<strong>接入层</strong>（用户接入）、<strong>汇聚层</strong>（策略/过滤/寻址）、<strong>核心层</strong>（高速数据交换）</li>
+          <li>默认网关：主机找不到可用网关时发给默认网关；<strong>网关 IP 必须与本机同网段</strong></li>
+        </ul>
+        <h4>冲突域与广播域（必考辨析）</h4>
+        <table>
+          <tr><th>设备</th><th>隔离冲突域</th><th>隔离广播域</th></tr>
+          <tr><td>集线器（物理层）</td><td>✗</td><td>✗</td></tr>
+          <tr><td>交换机/网桥（链路层）</td><td>✓</td><td>✗</td></tr>
+          <tr><td>路由器（网络层）</td><td>✓</td><td>✓</td></tr>
+        </table>
+        <div class="callout tip"><div class="callout-title">💡 记忆</div>集线器下面整体一个冲突域一个广播域；交换机下可以分多个冲突域但仍是一个广播域；路由器全都能隔。</div>
         <h4>网络设备</h4>
         <ul>
           <li><strong>中继器/集线器</strong>：物理层，放大信号</li>
@@ -903,12 +1054,42 @@ CIDR：192.168.1.0/24 → 掩码前 24 位为 1</div>
         </ul>
         <h4>常用网络命令</h4>
         <ul><li><code>ipconfig</code>：查看本机网络配置</li><li><code>ping</code>：测试连通性（基于 ICMP）</li><li><code>tracert</code>：跟踪路由路径</li><li><code>nslookup</code>：查询 DNS</li><li><code>netstat</code>：查看网络连接状态</li></ul>`
+      },
+      {
+        title: '6.3 多媒体基础（每年 2 分左右）',
+        html: `<h3>6.3 多媒体基础</h3>
+        <h4>媒体的五类（考定义配对）</h4>
+        <ul>
+          <li><strong>感觉媒体</strong>：直接作用于感官（视觉/听觉）</li>
+          <li><strong>表示媒体</strong>：数据交换的编码（文字、图形、音频视频编码）</li>
+          <li><strong>表现媒体</strong>：输入输出设备（键盘/麦克风、显示器/打印机）</li>
+          <li><strong>存储媒体</strong>：存储介质（磁盘、光盘、内存）</li>
+          <li><strong>传输媒体</strong>：传输介质（电缆、光纤、双绞线）</li>
+        </ul>
+        <h4>声音数字化</h4>
+        <div class="formula">数字化三步：采样 → 量化 → 编码
+采样频率 ≥ 信号最高频率 × 2 才不失真（人耳 20Hz~20kHz）
+数据传输率(bps) = 采样频率(Hz) × 量化位数(bit) × 声道数
+数据量(Byte) = 数据传输率(bps) × 持续时间(s) ÷ 8</div>
+        <h4>图像与颜色</h4>
+        <ul>
+          <li>颜色三要素：<strong>亮度、色调（类别）、饱和度（深浅）</strong></li>
+          <li>色彩空间：<strong>RGB</strong>（显示器，加法）、<strong>CMY/CMYK</strong>（印刷，减法）、<strong>YUV</strong>（电视，兼容黑白）、HSV（艺术家）</li>
+          <li>图像属性：<strong>分辨率</strong>（dpi，每英寸像素点数）、<strong>像素深度</strong>（每像素二进制位数）</li>
+          <li><strong>矢量图</strong>基本单位是图元；<strong>位图</strong>基本单位是像素；视频/动画基本单元是帧</li>
+        </ul>
+        <div class="callout exam"><div class="callout-title">🎯 真题考法</div>音频容量计算（注意采样率取 2 倍、声道数、时长、B 与 b 换算）和"某媒体属于五类中的哪一类"是两个必考套路。K（大写，存储 1024）与 k（小写，网络 1000）要区分。</div>`
       }
     ],
     quiz: [
       { q: '在 OSI 参考模型中，负责路由选择与 IP 寻址的是（ ）。', options: ['物理层', '数据链路层', '网络层', '传输层'], answer: 2, explain: '网络层负责路由选择和 IP 寻址，典型设备是路由器。' },
-      { q: '将网络 192.168.1.0/24 划分为 /26 的子网，每个子网可用主机数是（ ）。', options: ['62', '64', '126', '128'], answer: 0, explain: '/26 主机位为 32-26=6 位，2^6-2=62 个可用主机。' },
-      { q: '下列协议中，使用 UDP 的是（ ）。', options: ['HTTP', 'FTP', 'DNS', 'SMTP'], answer: 2, explain: 'DNS 通常使用 UDP（端口 53），HTTP/FTP/SMTP 都使用 TCP。' }
+      { q: '将网络 192.168.1.0/24 划分为 /26 的子网，每个子网可用主机数是（ ）。', options: ['62', '64', '126', '128'], answer: 0, explain: '/26 主机位为 32-26=6 位，2^6-2=62 个可用主机（去掉全 0 网络地址和全 1 广播地址）。' },
+      { q: '下列协议中，使用 UDP 的是（ ）。', options: ['HTTP', 'FTP', 'DNS', 'SMTP'], answer: 2, explain: 'DNS 通常使用 UDP（端口 53），HTTP/FTP/SMTP 都使用 TCP。' },
+      { q: '将 IP 地址解析为物理（MAC）地址的协议是（ ）。', options: ['RARP', 'ARP', 'ICMP', 'DHCP'], answer: 1, explain: 'ARP：IP→物理地址；RARP：物理地址→IP。两者方向常互为干扰项。' },
+      { q: '既能隔离冲突域又能隔离广播域的网络设备是（ ）。', options: ['集线器', '网桥', '交换机', '路由器'], answer: 3, explain: '路由器工作在网络层，两者都能隔离；交换机只隔离冲突域；集线器都不隔离。' },
+      { q: 'IPv6 地址的长度是（ ）位。', options: ['32', '64', '128', '256'], answer: 2, explain: 'IPv6 地址 128 位，IPv4 是 32 位；IPv6 还简化了报文头并内置安全性。' },
+      { q: '未经压缩的立体声（2 声道）数字音频，采样频率 44.1kHz、量化位数 16bit，其数据传输率约为（ ）。', options: ['88.2 kbps', '352.8 kbps', '705.6 kbps', '1411.2 kbps'], answer: 3, explain: '数据率 = 44100 × 16 × 2 = 1411200 bps ≈ 1411.2 kbps。公式：采样频率 × 量化位数 × 声道数。' },
+      { q: '印刷行业使用的色彩空间是（ ）。', options: ['RGB', 'YUV', 'CMYK', 'HSV'], answer: 2, explain: 'CMYK 用于印刷（减法混色）；RGB 用于显示器（加法）；YUV 用于电视；HSV 是艺术角度划分。' }
     ]
   },
 
@@ -979,12 +1160,44 @@ CIDR：192.168.1.0/24 → 掩码前 24 位为 1</div>
         </ul>
         <h4>计算机病毒</h4>
         <p>特征：传染性、隐蔽性、潜伏性、破坏性、可触发性。传播途径：U 盘、网络、电子邮件。</p>`
+      },
+      {
+        title: '7.4 威胁名词辨析与病毒实例（真题爱考配对）',
+        html: `<h3>7.4 威胁名词辨析与病毒实例</h3>
+        <h4>安全威胁名词（真题考"某行为属于哪种威胁"）</h4>
+        <table>
+          <tr><th>威胁</th><th>含义</th></tr>
+          <tr><td><strong>拒绝服务</strong></td><td>合法访问被无条件拒绝或推迟（DoS）</td></tr>
+          <tr><td><strong>窃听</strong></td><td>信息从被监视的通信过程中泄露</td></tr>
+          <tr><td><strong>假冒</strong></td><td>一个实体假装成另一个实体</td></tr>
+          <tr><td><strong>否认</strong></td><td>通信一方否认曾发生过此次交换（防否认靠数字签名）</td></tr>
+          <tr><td><strong>截获/修改</strong></td><td>传输中的数据被改变、删除或替代</td></tr>
+          <tr><td><strong>授权侵犯</strong></td><td>用特权系统做未授权的事</td></tr>
+        </table>
+        <h4>防火墙两级（真题考"层次/效率/安全度"）</h4>
+        <ul>
+          <li><strong>网络级防火墙</strong>：层次低、<strong>效率高</strong>、安全强度低——包过滤/状态监测，只查包的外在属性（地址、状态），对应用透明</li>
+          <li><strong>应用级防火墙</strong>：层次高、<strong>效率低</strong>、安全强度高——拆包检查内容；方法：双宿主主机、屏蔽主机网关、<strong>被屏蔽子网（DMZ 非军事区，放 Web/邮件服务器）</strong></li>
+          <li><strong>SSL</strong> 三方面服务：验证用户和服务器合法性、加密数据隐藏传输、保护数据完整性</li>
+        </ul>
+        <div class="callout warn"><div class="callout-title">⚠️ 细节</div>DMZ 中的服务器挡得住来自外部的攻击，<strong>挡不住完全来自内部服务器的攻击</strong>——真题陷阱句。</div>
+        <h4>病毒与木马实例（真题考"某某属于什么病毒"）</h4>
+        <ul>
+          <li><strong>CIH 病毒</strong>：史上<strong>唯一破坏硬件</strong>的病毒</li>
+          <li><strong>宏病毒</strong>：感染 Word/Excel 中的宏（美丽沙、台湾一号）</li>
+          <li><strong>蠕虫病毒</strong>（感染 EXE）：熊猫烧香、尼姆达、冲击波、恶鹰</li>
+          <li><strong>木马</strong>：后门程序，远程控制/盗取信息（QQ 消息尾巴木马、特洛伊木马）；<strong>红色代码 = 蠕虫 + 木马</strong></li>
+          <li>病毒特征完整版：传染性、隐蔽性、潜伏性、破坏性、<strong>针对性、衍生性、寄生性、未知性</strong></li>
+        </ul>`
       }
     ],
     quiz: [
       { q: '下列加密算法中，属于非对称加密的是（ ）。', options: ['DES', 'AES', 'RSA', 'RC4'], answer: 2, explain: 'RSA 是非对称加密算法；DES、AES、RC4 都是对称加密算法。' },
       { q: '数字签名不能实现的功能是（ ）。', options: ['身份认证', '数据完整性验证', '不可抵赖', '数据加密'], answer: 3, explain: '数字签名用于认证身份、验证完整性和不可抵赖，不用于数据加密。' },
-      { q: 'MD5 算法生成的摘要长度是（ ）位。', options: ['64', '128', '160', '256'], answer: 1, explain: 'MD5 生成 128 位（16 字节）摘要；SHA-1 是 160 位。' }
+      { q: 'MD5 算法生成的摘要长度是（ ）位。', options: ['64', '128', '160', '256'], answer: 1, explain: 'MD5 生成 128 位（16 字节）摘要；SHA-1 是 160 位。' },
+      { q: '参与通信交换的一方否认曾发生过此次交换，这种安全威胁称为（ ）。', options: ['假冒', '否认', '窃听', '授权侵犯'], answer: 1, explain: '否认=抵赖曾发生的通信；防范手段是数字签名（不可抵赖性）。' },
+      { q: '关于防火墙，下列说法正确的是（ ）。', options: ['网络级防火墙安全强度高于应用级', '应用级防火墙效率高于网络级', '网络级防火墙效率高但难以过滤伪装的危险包', '应用级防火墙对应用和用户透明'], answer: 2, explain: '网络级（包过滤）效率高、安全强度低，遇到伪装的危险数据包无法过滤；应用级拆包检查内容，安全强度高但效率低。' },
+      { q: '历史上唯一破坏计算机硬件的病毒是（ ）。', options: ['熊猫烧香', 'CIH', '台湾一号', '特洛伊木马'], answer: 1, explain: 'CIH 病毒是史上唯一破坏硬件的病毒；台湾一号是宏病毒；熊猫烧香是蠕虫。' }
     ]
   },
 
@@ -1604,7 +1817,7 @@ CIDR：192.168.1.0/24 → 掩码前 24 位为 1</div>
 
   {
     id: 'm10', title: '知识产权与标准化', icon: '⚖️', score: 3, level: '低',
-    desc: '分值不高但送分，记住保护期限和侵权判定规则即可。',
+    desc: '分值不高但送分：保护期限、著作权归属（单位开发 vs 委托开发）、不受保护情形、商标专利同日申请差异、标准代号。',
     sections: [
       {
         title: '10.1 知识产权',
@@ -1613,72 +1826,90 @@ CIDR：192.168.1.0/24 → 掩码前 24 位为 1</div>
         <ul>
           <li>自动产生：<strong>作品完成即自动享有著作权</strong>，无需登记</li>
           <li>保护期限：公民作品为<strong>作者终生 + 死后 50 年</strong>；法人作品为首次发表后 50 年</li>
-          <li>职务作品：著作权一般归作者，法人有权在业务范围内优先使用</li>
+          <li><strong>著作权归属（真题高频）</strong>：单位开发——合同未规定时默认归<strong>单位</strong>；<strong>委托开发</strong>——合同未规定时默认归<strong>创作方（受托方）个人</strong>。两者方向相反，是最爱考的对比</li>
+        </ul>
+        <h4>不受著作权法保护的情形（真题爱考）</h4>
+        <ul>
+          <li>法律、法规、国家机关的决议决定等官方文件及其译文</li>
+          <li>时事新闻</li>
+          <li><strong>历法、通用数表、通用表格和公式</strong></li>
+          <li>此外注意：<strong>思想、处理过程、操作方法、数学概念不受保护</strong>（保护的是表达不是思想）</li>
         </ul>
         <h4>专利权</h4>
         <ul>
           <li>三种：发明专利、实用新型专利、外观设计专利</li>
           <li>保护期限：发明 <strong>20 年</strong>，实用新型和外观设计 <strong>10 年</strong>（从申请日起算）</li>
-          <li>先申请原则：同样的发明，专利权授予<strong>最先申请</strong>的人</li>
+          <li>先申请原则：同样的发明，专利权授予<strong>最先申请</strong>的人；<strong>同日申请 → 双方协商或抽签</strong></li>
         </ul>
         <h4>商标权</h4>
-        <ul><li>保护期限 <strong>10 年</strong>，可续展（每次 10 年）</li></ul>
-        <h4>商业秘密</h4>
-        <p>不为公众所知悉、能为权利人带来经济利益、经权利人采取保密措施的技术信息和经营信息。</p>
-        <div class="callout exam"><div class="callout-title">🎯 高频题型</div>给出情景判断侵权与否。关键：<strong>合理使用</strong>（如个人学习、教学科研少量使用）不算侵权；未经许可复制、传播、商用算侵权。</div>`
+        <ul>
+          <li>保护期限 <strong>10 年</strong>，可续展（每次 10 年）</li>
+          <li>认定与专利类似（先申请），但<strong>同日申请比专利多一步</strong>：先看谁<strong>先使用</strong> → 都没用/同时用才协商或抽签</li>
+        </ul>
+        <h4>商业秘密与引用</h4>
+        <ul>
+          <li>商业秘密：未公开、带来利益、采取保密措施；<strong>无固定保密时间，由企业自定且不能延长</strong></li>
+          <li>引用资料：只能引用<strong>已发表</strong>作品；限于介绍评论；不构成自己作品的主要部分可适当引用；<strong>不必征得同意、不需支付报酬</strong></li>
+        </ul>
+        <div class="callout exam"><div class="callout-title">🎯 高频题型</div>给出情景判断侵权与否、给期限配对（著作 50 / 发明 20 / 实用新型外观 10 / 商标 10 可续展）、委托开发归属。合理使用（个人学习、教学科研少量使用）不算侵权。</div>`
       },
       {
         title: '10.2 标准化',
         html: `<h3>10.2 标准化</h3>
-        <h4>标准分类</h4>
+        <h4>标准的层级（从国际到项目）</h4>
         <ul>
-          <li><strong>国家标准</strong>：GB（强制性）、GB/T（推荐性）</li>
-          <li><strong>行业标准</strong>：如 GJB（国军标）、YZ（邮政）</li>
-          <li><strong>地方标准</strong>：DB</li>
-          <li><strong>企业标准</strong>：Q</li>
-          <li><strong>国际标准</strong>：ISO、IEC、IEEE</li>
+          <li><strong>国际标准</strong>：ISO、IEC</li>
+          <li><strong>国家标准</strong>：GB（中国）、ANSI（美国）、BS（英国）、JIS（日本）</li>
+          <li><strong>区域标准</strong>：CEN（欧洲）等</li>
+          <li><strong>行业标准</strong>：GJB（中国军标）、IEEE（美国电气电子工程师协会）</li>
+          <li><strong>地方标准</strong>、<strong>企业标准</strong>、项目规范</li>
         </ul>
-        <h4>标准代号</h4>
-        <p>标准编号格式：<code>GB/T 8566-2007</code>，其中 GB/T 为标准代号，8566 为顺序号，2007 为发布年份。</p>`
+        <h4>标准代号（真题考代号配对）</h4>
+        <ul>
+          <li><strong>GB</strong> 强制性国家标准、<strong>GB/T</strong> 推荐性、<strong>GB/Z</strong> 指导性、<strong>GSB</strong> 国家实物标准</li>
+          <li>地方标准：DB + 省级行政区划代码前两位；企业标准：Q/ + 企业代号</li>
+          <li>编号格式：<code>GB/T 8566-2007</code> = 代号 + 顺序号 + 年代号</li>
+        </ul>`
       }
     ],
     quiz: [
       { q: '我国公民的作品著作权保护期限为（ ）。', options: ['作者终生', '作者终生及死后 30 年', '作者终生及死后 50 年', '发表后 50 年'], answer: 2, explain: '公民作品著作权保护期为作者终生及死后 50 年。' },
-      { q: '发明专利权的保护期限是（ ）年。', options: ['10', '15', '20', '50'], answer: 2, explain: '发明专利权保护期 20 年，实用新型和外观设计专利 10 年，均从申请日起算。' }
+      { q: '委托开发的软件，合同未明确约定著作权归属时，著作权默认归（ ）。', options: ['委托方（用户单位）', '受托方（开发方）', '双方共有', '国家'], answer: 1, explain: '委托创作中合同未规定归属时默认归创作方（受托方）；而单位开发（职务作品）默认归单位——方向相反是高频陷阱。' },
+      { q: '下列对象中，受著作权法保护的是（ ）。', options: ['九九乘法口诀表', '时事新闻', '自行创作的软件程序', '数学公式'], answer: 2, explain: '历法、通用数表、通用表格和公式、时事新闻及官方文件不受著作权法保护；自行创作的软件程序是作品，受保护。' },
+      { q: '发明专利权的保护期限是（ ）年。', options: ['10', '15', '20', '50'], answer: 2, explain: '发明专利权保护期 20 年，实用新型和外观设计专利 10 年，均从申请日起算。' },
+      { q: '甲乙两人同日就相同商标提出注册申请且都未使用过，处理方式是（ ）。', options: ['直接抽签决定', '先协商，协商不成抽签', '归先使用者（都未使用则协商后抽签）', '归注册资本更大的一方'], answer: 1, explain: '商标同日申请先比使用（谁先用归谁），都未使用或同时使用则协商，协商不成抽签——比专利多"先使用"一步。' }
     ]
   },
 
   {
     id: 'm11', title: '专业英语', icon: '🔤', score: 5, level: '低',
-    desc: '5 分左右的英文填空，考计算机专业词汇和上下文理解，靠积累。',
+    desc: '5 分左右的英文填空，出题范围基本局限于软件工程与项目管理的基础概念（名词解释范畴），靠积累。',
     sections: [
       {
-        title: '11.1 备考策略与高频词汇',
-        html: `<h3>11.1 备考策略与高频词汇</h3>
-        <p>专业英语通常是一段 200 词左右的短文，留 5 个空选择答案。内容多涉及软件工程、网络、数据库等计算机话题。</p>
+        title: '11.1 备考策略与高频主题',
+        html: `<h3>11.1 备考策略与高频主题</h3>
+        <p>专业英语是一段 200 词左右的短文留 5 个空。出题范围<strong>基本局限于软件工程与项目管理的基础性、概念性知识</strong>，多属名词解释范畴（据《32小时通关》第14小时）。近年高频主题：</p>
+        <ul>
+          <li><strong>软件文档</strong>：为什么写正式文档（记录决策、沟通交流、数据库与检验表）</li>
+          <li><strong>非功能需求四类</strong>：operational（操作环境）、performance（响应时间/容量/可靠性）、security（防破坏防丢失）、cultural/political（文化政治）</li>
+          <li><strong>敏捷/XP</strong>：四大价值观 <strong>simplicity、communication、feedback、courage</strong>（简捷、沟通、反馈、勇气）；需要 full-time customer</li>
+          <li><strong>新技术</strong>：云计算（IT 资源作为服务交付）、大数据、人工智能</li>
+        </ul>
         <h4>高频专业词汇</h4>
         <table>
-          <tr><th>英文</th><th>中文</th></tr>
-          <tr><td>algorithm</td><td>算法</td></tr>
-          <tr><td>abstraction</td><td>抽象</td></tr>
-          <tr><td>encapsulation</td><td>封装</td></tr>
-          <tr><td>inheritance</td><td>继承</td></tr>
-          <tr><td>polymorphism</td><td>多态</td></tr>
-          <tr><td>interface</td><td>接口</td></tr>
-          <tr><td>component</td><td>组件</td></tr>
-          <tr><td>deployment</td><td>部署</td></tr>
-          <tr><td>validation</td><td>验证</td></tr>
-          <tr><td>verification</td><td>确认/验证</td></tr>
-          <tr><td>requirement</td><td>需求</td></tr>
-          <tr><td>specification</td><td>规格说明</td></tr>
-          <tr><td>maintenance</td><td>维护</td></tr>
-          <tr><td>reliability</td><td>可靠性</td></tr>
-          <tr><td>throughput</td><td>吞吐量</td></tr>
-          <tr><td>protocol</td><td>协议</td></tr>
-          <tr><td>transaction</td><td>事务</td></tr>
-          <tr><td>normalization</td><td>规范化</td></tr>
+          <tr><th>英文</th><th>中文</th><th>英文</th><th>中文</th></tr>
+          <tr><td>algorithm</td><td>算法</td><td>requirement</td><td>需求</td></tr>
+          <tr><td>abstraction</td><td>抽象</td><td>specification</td><td>规格说明</td></tr>
+          <tr><td>encapsulation</td><td>封装</td><td>maintenance</td><td>维护</td></tr>
+          <tr><td>inheritance</td><td>继承</td><td>reliability</td><td>可靠性</td></tr>
+          <tr><td>polymorphism</td><td>多态</td><td>throughput</td><td>吞吐量</td></tr>
+          <tr><td>interface</td><td>接口</td><td>protocol</td><td>协议</td></tr>
+          <tr><td>component</td><td>组件</td><td>transaction</td><td>事务</td></tr>
+          <tr><td>deployment</td><td>部署</td><td>normalization</td><td>规范化</td></tr>
+          <tr><td>validation</td><td>确认（做对的产品）</td><td>verification</td><td>验证（把产品做对）</td></tr>
+          <tr><td>architecture</td><td>体系结构</td><td>iterative / incremental</td><td>迭代 / 增量</td></tr>
         </table>
-        <div class="callout tip"><div class="callout-title">💡 做题技巧</div>先看空格前后文的词性搭配（名词/动词/形容词），再结合上下文语义选择。很多空考的是固定搭配和专业术语，不必完全读懂全文。</div>`
+        <div class="callout tip"><div class="callout-title">💡 做题技巧</div>① 先判断空格词性（名词/动词/形容词）；② 结合上下文语义与固定搭配；③ 选项常是同主题术语组（如四个需求类型），回归概念本身；④ 不必完全读懂全文，抓住主题句。</div>`
       }
     ],
     quiz: [

@@ -16,7 +16,8 @@ const AFTERNOON_CHAPTERS = [
           <tr><td>数据流</td><td>箭头</td><td>数据的流向</td></tr>
           <tr><td>数据存储</td><td>平行线/开口矩形</td><td>数据的静态存储（文件、数据库表）</td></tr>
         </table>
-        <div class="callout warn"><div class="callout-title">⚠️ DFD 常见错误（常考题）</div>① 加工只有输入没有输出（"黑洞"）<br>② 加工只有输出没有输入（"奇迹"）<br>③ 数据流直接从外部实体到外部实体<br>④ 数据流直接从外部实体到数据存储<br>⑤ 数据存储之间直接有数据流<br>⑥ 数据流不经过加工直接从存储到外部实体</div>`
+        <div class="callout warn"><div class="callout-title">⚠️ DFD 常见错误（常考题）</div>① 加工只有输入没有输出（"黑洞"）<br>② 加工只有输出没有输入（"奇迹"）<br>③ 数据流直接从外部实体到外部实体<br>④ 数据流直接从外部实体到数据存储<br>⑤ 数据存储之间直接有数据流<br>⑥ 数据流不经过加工直接从存储到外部实体</div>
+        <div class="callout tip"><div class="callout-title">💡 数据存储的读写规则（真题陷阱）</div>在<strong>整套</strong>分层数据流图中，每个数据存储<strong>必须既有读又有写</strong>；但在<strong>某一张子图</strong>中可能只出现读或写。找错误时先用"父图子图数据流平衡"原则核对。</div>`
       },
       {
         title: 'A1.2 解题步骤与套路',
@@ -119,11 +120,20 @@ const AFTERNOON_CHAPTERS = [
           <li>多重度：<code>1</code>、<code>0..1</code>、<code>1..*</code>、<code>*</code></li>
           <li>聚合（空心菱形）vs 组合（实心菱形）：看部分是否能独立存在</li>
         </ul>
+        <h4>序列图与通信图</h4>
+        <ul>
+          <li><strong>序列图（顺序图）</strong>：动态图，按<strong>时间顺序</strong>组织对象交互；主要考察填<strong>对象名</strong>（顶部实体）和<strong>消息名</strong>（箭头上）</li>
+          <li><strong>通信图（协作图）</strong>：序列图的另一种表示，<strong>不强调时间顺序</strong>、强调对象间通信，与序列图统称<strong>交互图</strong>；考察填对象名/消息</li>
+        </ul>
         <h4>活动图与状态图</h4>
         <ul>
-          <li>活动图：描述流程，有起点（实心圆）、终点（同心圆）、判断（菱形）、<strong>分叉/汇合</strong>（粗横线，表示并发）</li>
-          <li>状态图：描述对象状态变化，有初始状态、终止状态、转换（箭头标注事件[条件]/动作）</li>
+          <li>活动图：描述流程，有起点（实心圆）、终点（同心圆）、判断（菱形）、<strong>分岔/汇合</strong>（<strong>水平粗线</strong>，表示并发）</li>
+          <li>状态图：<strong>方框 = 状态</strong>、箭头 = 触发事件[监护条件]/动作、实心圆点 = 起点/终点；考察填<strong>状态名</strong>和<strong>转换条件</strong></li>
         </ul>
+        <h4>多重度含义（考填多重度）</h4>
+        <div class="formula">1：一个对象对应另一个集合中 1 个对象
+0..*：对应 0 个或多个　　1..*：对应 1 个或多个　　*：对应多个</div>
+        <div class="callout tip"><div class="callout-title">💡 关系强弱与符号</div>依赖最弱（虚线箭头）&lt; 关联 &lt; 聚合（空心菱形）&lt; 组合（实心菱形）&lt; 泛化（空心三角）。<strong>菱形一端为整体</strong>。include vs extend 关键看"是否必须"：必须走 = 包含，有条件才走 = 扩展。</div>
         <div class="callout exam"><div class="callout-title">🎯 答题技巧</div>补图题一定<strong>结合说明文字</strong>。文字中出现的名词往往是类/对象/状态，动词往往是方法/用例/转换事件。看图上已有的命名规律保持一致。</div>`
       }
     ],
@@ -174,12 +184,13 @@ for (int i = 1; i <= n; i++)
         html: `<h3>A4.2 算法策略速记</h3>
         <table>
           <tr><th>策略</th><th>特征</th><th>典型应用</th></tr>
-          <tr><td>分治法</td><td>分解→求解→合并，递归</td><td>快排、归并、二分查找</td></tr>
-          <tr><td>贪心法</td><td>每步局部最优</td><td>背包（部分）、最小生成树</td></tr>
-          <tr><td>动态规划</td><td>记录子问题解，填表</td><td>0-1 背包、最长公共子序列</td></tr>
-          <tr><td>回溯法</td><td>试探+回退，递归</td><td>八皇后、组合排列</td></tr>
+          <tr><td>分治法</td><td>分解→求解→合并，子问题独立，递归</td><td>快排、归并、二分查找（"分组解决都是分治"）</td></tr>
+          <tr><td>贪心法</td><td>每步局部最优，<strong>整体不一定最优</strong>、速度快</td><td>部分背包、最小生成树</td></tr>
+          <tr><td>动态规划</td><td>子问题<strong>不独立</strong>、记录子问题解、填表，每步最优保证全局最优</td><td>0-1 背包、最长公共子序列</td></tr>
+          <tr><td>回溯法</td><td>深度优先试探+回退，"通用解题法"</td><td>八皇后、迷宫、组合排列</td></tr>
         </table>
-        <p>下午算法题多数情况下考<strong>动态规划</strong>或<strong>递归/分治</strong>，重点练习填表式 DP 和链表操作。</p>`
+        <div class="formula">时间复杂度从小到大：O(1) &lt; O(log₂n) &lt; O(n) &lt; O(n log₂n) &lt; O(n²) &lt; O(n³) &lt; O(2ⁿ)</div>
+        <div class="callout exam"><div class="callout-title">🎯 真题作答顺序策略（三色笔记总结）</div>① <strong>特殊值计算题先做</strong>（按算法原理直接推导，不需读懂代码）；② <strong>算法策略+时间复杂度题先做</strong>（看关键词辨策略：分组=分治、局部最优=贪心、整体最优=动态规划、迷宫=回溯；复杂度看循环层数，二分必含 log）；③ <strong>代码填空最后做</strong>（但近年答案常能在代码别处"找到原型"，分治类尤其如此）。遇到原理特别复杂的算法题可战略性放弃问题 3。</div>`
       }
     ],
     quiz: [
@@ -212,6 +223,7 @@ class Circle implements Shape {
           <li>抽象类用 <code>abstract</code>，不能实例化</li>
           <li>重载（Overload）vs 重写（Override，加 @Override）</li>
         </ul>
+        <div class="callout warn"><div class="callout-title">⚠️ 抽象类 vs 接口（真题最爱辨析）</div>① 抽象类中<strong>可以有普通方法（有函数体）+ 抽象方法（无函数体，加 abstract）</strong>；接口中的方法<strong>默认全是抽象方法，无需再加任何关键字</strong>。<br>② 子类继承抽象类用 <strong>extends</strong>，实现接口用 <strong>implements</strong>。<br>③ 参数名与成员变量重名时用 <code>this.name = name</code>——填空高频。<br>④ 定义了类的对象必须先 <code>new</code> 初始化；<strong>题目给的类图很重要</strong>，类间关系和方法名都从图里找。</div>
         <h4>集合框架</h4>
         <ul>
           <li><strong>List</strong>：有序可重复（ArrayList 基于数组，LinkedList 基于链表）</li>
