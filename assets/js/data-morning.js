@@ -300,20 +300,71 @@ T = (m + n - 1) × Δt</div>
     desc: '进程与 PV 操作、死锁、存储管理、文件管理——PV 题和银行家算法是必考难点。',
     sections: [
       {
-        title: '4.1 进程与 PV 操作（核心难点）',
+        title: '4.1 进程与 PV 操作（核心难点 · 讲透样板）',
         html: `<h3>4.1 进程与 PV 操作</h3>
-        <h4>进程状态转换</h4>
-        <div class="formula">就绪 →（调度）→ 运行 →（时间片到）→ 就绪
-运行 →（等待 I/O）→ 阻塞 →（I/O 完成）→ 就绪</div>
-        <p>注意：<strong>阻塞态不能直接变运行态</strong>，必须先回到就绪态。</p>
-        <h4>信号量与 PV 操作</h4>
+        <div class="callout tip"><div class="callout-title">🧠 L1 先建立直觉</div>把信号量想象成"门口取号机"：<strong>P 是进来取号，没号就排队等；V 是出去还号，顺便叫醒一个排队的人</strong>。互斥就是"一次只放一个人进去"，同步就是"前一个干完才叫后一个"。</div>
+
+        <h4>L2 精确定义</h4>
+        <h5>进程三态转换</h5>
+        <div class="formula">就绪 →（被调度）→ 运行 →（时间片到）→ 就绪
+运行 →（等待 I/O / 事件）→ 阻塞 →（事件完成）→ 就绪</div>
+        <p>注意方向：<strong>阻塞态不能直接回运行态</strong>，必须先经过就绪态排队。这是选择题高频陷阱。</p>
+
+        <h5>信号量的两类用途</h5>
+        <table>
+          <tr><th>类型</th><th>初值</th><th>作用</th><th>典型场景</th></tr>
+          <tr><td>互斥信号量</td><td>1</td><td>保证同一时刻只有一个进程进入临界区</td><td>共享打印机、共享变量</td></tr>
+          <tr><td>同步信号量</td><td>0 或资源数</td><td>协调先后顺序，表达"等某人做完"</td><td>生产者-消费者、缓冲区空/满</td></tr>
+        </table>
+        <div class="formula">P(S)：S = S - 1；若 S &lt; 0，本进程阻塞（没号了，去排队）
+V(S)：S = S + 1；若 S ≤ 0，唤醒一个等待该信号量的进程（还号并叫人）</div>
+        <p>S &gt; 0 表示可用资源数；S &lt; 0 其绝对值是等待进程数。<strong>P/V 必须成对出现，且都是原子操作</strong>（不可分割）。</p>
+
+        <h4>L3 真题怎么考</h4>
+        <ol>
+          <li><strong>上午单选</strong>：给一段 PV 代码，问"信号量 S 的初值应为多少""S 的含义是什么""空白处填 P 还是 V"</li>
+          <li><strong>上午单选</strong>：给进程状态转换图，问"哪种转换不可能发生"</li>
+          <li><strong>下午偶尔</strong>：结合生产者-消费者伪代码填空</li>
+        </ol>
+        <div class="callout exam"><div class="callout-title">🎯 四步解题法（背下来）</div>
+          <strong>① 判类型</strong>：是"互斥"（抢一个资源）还是"同步"（等一个事件）？<br>
+          <strong>② 定初值</strong>：互斥 = 1；同步 = 0（等事件）或 n（数资源）<br>
+          <strong>③ 排 P 序</strong>：<em>先 P 资源信号量，后 P 互斥信号量</em>（反了会死锁）<br>
+          <strong>④ 配 V 序</strong>：临界区出来先 V(mutex)，再 V(另一信号量)</div>
+        <h5>样板：生产者-消费者</h5>
+        <div class="code">mutex = 1;   // 互斥：缓冲区同一时刻只准一人操作
+empty = n;   // 同步：空缓冲区个数
+full  = 0;   // 同步：满缓冲区个数
+
+producer() {
+  while (1) {
+    生产一个产品;
+    P(empty);   // 先申请空位（资源信号量）
+    P(mutex);   // 再抢缓冲区（互斥信号量）
+    放入产品;
+    V(mutex);   // 先释放缓冲区
+    V(full);    // 再通知消费者有货了
+  }
+}
+consumer() {
+  while (1) {
+    P(full);    // 先申请产品
+    P(mutex);   // 再抢缓冲区
+    取出产品;
+    V(mutex);
+    V(empty);   // 通知生产者有位子了
+  }
+}</div>
+
+        <h4>L4 高频陷阱</h4>
         <ul>
-          <li><strong>互斥信号量</strong>：初值 1，保证同一时刻只有一个进程访问临界资源</li>
-          <li><strong>同步信号量</strong>：初值 0 或资源数，用于协调进程执行顺序</li>
-          <li><strong>P 操作（wait）</strong>：S = S - 1；若 S < 0 则进程阻塞</li>
-          <li><strong>V 操作（signal）</strong>：S = S + 1；若 S ≤ 0 则唤醒一个等待进程</li>
+          <li>❌ 先 P(mutex) 再 P(empty)：占着缓冲区等空位，而空位要靠消费者释放，消费者又进不来 → <strong>死锁</strong></li>
+          <li>❌ 记成"阻塞→运行"：必须经过就绪态，不能直接跳</li>
+          <li>❌ 混淆 S 的正负含义：S&gt;0 是资源数，S&lt;0 绝对值才是等待人数</li>
         </ul>
-        <div class="callout exam"><div class="callout-title">🎯 解题套路</div>生产者-消费者问题：设互斥信号量 mutex=1，空缓冲区 empty=n，满缓冲区 full=0。<br>生产者：P(empty) → P(mutex) → 放入产品 → V(mutex) → V(full)<br>消费者：P(full) → P(mutex) → 取出产品 → V(mutex) → V(empty)<br><strong>顺序不能反：先 P 资源信号量，再 P 互斥信号量，否则会死锁</strong>。</div>`
+        <div class="callout warn"><div class="callout-title">🔑 记忆口诀</div>"<strong>资源在前，互斥在后；出区先放互斥，再放资源</strong>"。P 序反了死锁，V 序反了不一定死锁但会低效。</div>`,
+        examPattern: '上午单选高频（进程状态、信号量初值、PV 填空），下午偶考生产者-消费者伪代码',
+        source: 'S3《软件设计师教程》第 5 版 · 操作系统章节；真题多次出现（经典考点）'
       },
       {
         title: '4.2 死锁',
@@ -711,8 +762,16 @@ CIDR：192.168.1.0/24 → 掩码前 24 位为 1</div>
         <h4>软件质量特性（ISO 9126）</h4>
         <p>功能性、可靠性、易用性、效率、可维护性、可移植性。</p>
         <h4>CMM/CMMI 能力成熟度模型</h4>
-        <div class="formula">1 初始级 → 2 已定义级(可重复) → 3 已定义级 → 4 已管理级 → 5 优化级</div>
-        <p>级别越高，过程越规范、可预测。CMMI 有阶段式（组织级）和连续式（项目级）两种表示。</p>
+        <table>
+          <tr><th>级别</th><th>CMM（阶段式）</th><th>CMMI（阶段式）</th></tr>
+          <tr><td>1</td><td>初始级（Initial）</td><td>初始级（Initial）</td></tr>
+          <tr><td>2</td><td><strong>可重复级</strong>（Repeatable）</td><td><strong>已管理级</strong>（Managed）</td></tr>
+          <tr><td>3</td><td>已定义级（Defined）</td><td>已定义级（Defined）</td></tr>
+          <tr><td>4</td><td>已管理级（Managed）</td><td><strong>量化管理级</strong>（Quantitatively Managed）</td></tr>
+          <tr><td>5</td><td>优化级（Optimizing）</td><td>优化级（Optimizing）</td></tr>
+        </table>
+        <div class="callout warn"><div class="callout-title">⚠️ 别把 CMM 和 CMMI 混了</div>软考常考"CMM 2 级=可重复级"或"CMMI 4 级=量化管理级"。注意 CMM 的 2 级与 CMMI 的 2 级名称不同，这是高频混淆点。</div>
+        <p>级别越高，过程越规范、可预测。CMMI 另有连续式表示（按过程域能力等级 0-3 衡量），阶段式衡量组织整体成熟度。</p>
         <h4>Gantt 图与 PERT 图</h4>
         <ul>
           <li><strong>Gantt 图（甘特图）</strong>：横道图，显示任务时间安排，不能反映任务间依赖关系</li>
