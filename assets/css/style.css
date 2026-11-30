@@ -265,6 +265,9 @@ td { color: var(--text-2); }
 .q-opt.correct { border-color: var(--green); background: rgba(52,201,138,.1); }
 .q-opt.wrong { border-color: var(--red); background: rgba(255,92,114,.1); }
 .q-opt .key { font-weight: 700; color: var(--accent); min-width: 18px; }
+.answer-box { margin-top: 14px; padding: 14px 16px; border-radius: 10px; border: 1px solid var(--border); background: rgba(91,140,255,.06); }
+.answer-title { font-size: 13px; font-weight: 600; color: var(--green); margin-bottom: 8px; }
+.answer-explain { font-size: 13px; line-height: 1.8; color: var(--text-2); }
 .q-explain {
   margin-top: 16px; padding: 14px; border-radius: 9px;
   background: var(--panel-2); font-size: 13px; color: var(--text-2);

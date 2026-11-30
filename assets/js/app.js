@@ -1,7 +1,7 @@
 /* ===== 软考学习站交互逻辑 ===== */
 
 // ---------- 状态管理 ----------
-const STORE_KEY = 'ruankao_sd_progress_v4';
+const STORE_KEY = 'ruankao_sd_progress_v5';
 // 全程复习节点（天）：前期密集建立记忆，后期拉长间隔维持，覆盖到考前
 // 1/3/7/15 建立短期记忆 → 30/60 巩固 → 90/120/150 长期维持
 const REVIEW_INTERVALS = [1, 3, 7, 15, 30, 60, 90, 120, 150];
@@ -16,12 +16,13 @@ function loadProgress() {
   let data = {};
   try {
     const raw = localStorage.getItem(STORE_KEY)
+      || localStorage.getItem('ruankao_sd_progress_v4')
       || localStorage.getItem('ruankao_sd_progress_v3')
       || localStorage.getItem('ruankao_sd_progress_v2')
       || localStorage.getItem('ruankao_sd_progress_v1');
     if (raw) data = JSON.parse(raw);
   } catch (e) {}
-  // 字段迁移：兼容 v1-v3 老数据，补齐 v4 新字段
+  // 字段迁移：兼容 v1-v4 老数据，补齐 v5 新字段
   return Object.assign({
     visited: {},        // 已学模块
     quizScores: {},     // 各模块测验分数
@@ -31,7 +32,8 @@ function loadProgress() {
     theme: 'dark',
     review: {},         // { chapterId: { stage, due } } 间隔复习
     wrongBook: {},      // { chapterId: [qIndex,...] } 错题本
-    realAnswers: {}     // { examId: chosenIndex } 真题精练作答记录
+    realAnswers: {},    // { examId: chosenIndex } 真题精练作答记录
+    bookAnswers: {}     // { bookId: chosenIndex } 解析精练作答记录
   }, data);
 }
 function saveProgress() { localStorage.setItem(STORE_KEY, JSON.stringify(progress)); }
@@ -134,6 +136,10 @@ function renderNav() {
         <span class="ico">📝</span><span>真题精练</span>
         <span class="tag" style="background:rgba(64,158,255,.2);color:var(--blue)">73</span>
       </div>
+      <div class="nav-item ${currentView === 'booktest' ? 'active' : ''}" onclick="navigate('booktest')">
+        <span class="ico">📖</span><span>解析精练</span>
+        <span class="tag" style="background:rgba(129,140,248,.2);color:#a5b4fc">44</span>
+      </div>
     </div>
     <div class="nav-group">
       <div class="nav-label">上午 · 基础知识（75分）</div>
@@ -165,6 +171,9 @@ function renderContent() {
   } else if (currentView === 'realtest') {
     title.textContent = '真题精练';
     content.innerHTML = renderRealExams();
+  } else if (currentView === 'booktest') {
+    title.textContent = '解析精练';
+    content.innerHTML = renderBookExams();
   } else if (currentView.startsWith('chapter:')) {
     const id = currentView.split(':')[1];
     const ch = getChapter(id);
@@ -455,6 +464,69 @@ function renderRealExams() {
       <div class="callout-title">ℹ️ 关于这批真题</div>
       来源为 GitHub 公开题库中的历年真题 PDF（2020下 / 2022上 / 2022下），经文本提取与答案表解析。<strong>图片题已剔除</strong>，少量题干可能有提取残留，请以原卷为准。详细来源与局限见 SOURCES.md。
     </div>`;
+}
+
+let bookFilter = 'all';
+function renderBookExams() {
+  const list = typeof BOOK_QUESTIONS !== 'undefined' ? BOOK_QUESTIONS : [];
+  const counts = list.reduce((a, q) => (a[q.chapter] = (a[q.chapter] || 0) + 1, a), {});
+  const answered = list.filter(q => progress.bookAnswers[q.id] !== undefined).length;
+  const correct = list.filter(q => progress.bookAnswers[q.id] === q.answer).length;
+  const acc = answered ? Math.round(correct / answered * 100) : 0;
+
+  const chips = ['all', ...allChapters().map(c => c.id).filter(id => counts[id])].map(id => {
+    const label = id === 'all' ? '全部' : (getChapter(id)?.title || id);
+    const n = id === 'all' ? list.length : counts[id];
+    return `<span class="filter-chip ${bookFilter === id ? 'on' : ''}" onclick="filterBook('${id}')">${label} · ${n}</span>`;
+  }).join('');
+
+  const shown = list.filter(q => bookFilter === 'all' || q.chapter === bookFilter);
+  const items = shown.map(q => {
+    const picked = progress.bookAnswers[q.id];
+    const done = picked !== undefined;
+    const ok = picked === q.answer;
+    const opts = q.options.map((opt, i) => {
+      let cls = 'q-opt';
+      if (done) { if (i === q.answer) cls += ' correct'; else if (i === picked) cls += ' wrong'; }
+      return `<div class="${cls}" onclick="answerBook('${q.id}',${i})"><span class="key">${'ABCD'[i]}</span><span>${opt}</span></div>`;
+    }).join('');
+    return `<div class="card" style="margin-bottom:14px">
+      <div class="meta">${q.source}${done ? (ok ? ' · <span style="color:var(--green)">✓ 答对</span>' : ' · <span style="color:var(--red)">✗ 答错</span>') : ' · 点击选项作答'}</div>
+      <div class="q-stem" style="margin:10px 0 14px">${q.stem}</div>
+      <div class="q-options">${opts}</div>
+      ${done ? `<div class="answer-box">
+        <div class="answer-title">正确答案：${'ABCD'[q.answer]}. ${q.options[q.answer]}</div>
+        <div class="answer-explain">${q.explain}</div>
+      </div>` : ''}
+    </div>`;
+  }).join('');
+
+  return `
+    <div class="hero">
+      <h1>📖 解析精练</h1>
+      <p>共 ${list.length} 道<strong>带详细解析</strong>的章节练习题，答完立刻看解析。按章节筛选，进度自动保存。</p>
+    </div>
+    <div class="stats">
+      <div class="stat"><div class="num">${list.length}</div><div class="lbl">题目总数</div></div>
+      <div class="stat"><div class="num">${answered}</div><div class="lbl">已作答</div></div>
+      <div class="stat"><div class="num">${acc}%</div><div class="lbl">正确率</div></div>
+    </div>
+    <div class="callout warn" style="margin-bottom:16px">
+      <div class="callout-title">⚠️ 这批题不是真题</div>
+      来自正式出版物《软件设计师考试 32 小时通关》（薛大龙主编，2019 版）的章节练习题，<strong>带完整解析，适合学完一节就练</strong>。真题请去「真题精练」页。两者不要混用估分。
+    </div>
+    <div class="filter-row">${chips}</div>
+    ${items || '<div class="card" style="text-align:center;padding:30px">该章节暂无题目</div>'}
+    <div class="callout tip" style="margin-top:20px">
+      <div class="callout-title">ℹ️ 关于来源</div>
+      从 PDF 文字层提取，题干 / 选项 / 答案 / 解析齐全，已剔除解析过短的残缺题。图片题无法识别，未导入。原书 391 页清洗版存于仓库 <code>notes32/</code>。详细分级见 SOURCES.md。
+    </div>`;
+}
+function filterBook(id) { bookFilter = id; renderContent(); }
+function answerBook(id, i) {
+  progress.bookAnswers[id] = i;
+  saveProgress();
+  renderContent();
 }
 
 function filterReal(id) { realFilter = id; renderContent(); }
