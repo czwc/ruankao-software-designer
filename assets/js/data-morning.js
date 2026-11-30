@@ -666,7 +666,7 @@ CIDR：192.168.1.0/24 → 掩码前 24 位为 1</div>
 
   {
     id: 'm8', title: '软件工程', icon: '🔧', score: 13, level: '高',
-    desc: '上午分值最高的模块（13 分）！开发模型、需求分析、测试、质量、CMM、PERT 全覆盖。',
+    desc: '上午分值最高的模块（13 分）！开发模型、需求分析、设计、测试、关键路径、配置管理、风险、质量与 CMM 全覆盖。',
     sections: [
       {
         title: '8.0 预备课：软件工程到底在解决什么问题',
@@ -898,15 +898,174 @@ CIDR：192.168.1.0/24 → 掩码前 24 位为 1</div>
         <p>每次迭代都是一次完整的软件开发过程，含五个核心工作流：<strong>需求、分析、设计、实现、测试</strong>。</p>
         <div class="callout exam"><div class="callout-title">考法提示</div>UP 常考三大特点、四阶段顺序、五核心工作流。口诀：<strong>用例风险驱动，架构为中心，迭代又增量</strong>。</div>
 
-        <h4>Gantt 图与 PERT 图</h4>
+        <h4>Gantt 图与 PERT 图（先分清，计算在 8.7）</h4>
         <ul>
-          <li><strong>Gantt 图（甘特图）</strong>：横道图，显示任务时间安排，不能反映任务间依赖关系</li>
-          <li><strong>PERT 图</strong>：网络图，能反映任务依赖关系和<strong>关键路径</strong></li>
+          <li><strong>Gantt 图（甘特图/横道图）</strong>：横轴时间、纵轴任务，用横条表示每个任务的起止。<strong>能看并行，但看不出任务间的依赖关系</strong>，也难确定关键路径</li>
+          <li><strong>PERT 图（网络图）</strong>：用有向图表示任务，<strong>能反映依赖关系和关键路径</strong>，但看不出并行关系</li>
         </ul>
-        <div class="formula">PERT 工期估算（三点估算）：
-期望时间 Te = (O + 4M + P) / 6
-（O 乐观时间，M 最可能时间，P 悲观时间）
-标准差 σ = (P - O) / 6</div>`
+        <div class="callout exam"><div class="callout-title">考法</div>题目问"能否看出依赖 / 并行 / 关键路径"，选 Gantt 还是 PERT 就靠这三个词。<br>具体时间参数（ES/EF/LS/LF/松弛时间）怎么算，见下一节 8.7。</div>`
+      },
+      {
+        title: '8.7 关键路径计算（ES/EF/LS/LF/松弛时间）',
+        examPattern: '上午单选高频：给 AOE 网络图，求工期 / 关键路径 / 某活动的松弛时间',
+        source: 'C+《三色笔记》第87页；B-《32小时通关》第79页 5.6.3',
+        html: `<h3>8.7 关键路径计算</h3>
+
+        <div class="callout tip"><div class="callout-title">这一节学完你能干什么</div>
+        给你一张任务网络图，能算出<strong>项目最短工期、哪条是关键路径、每个活动最多能拖几天</strong>。这是软工最高频的计算题，套路固定，练一次就会。</div>
+
+        <h4>先理解"AOE 网"</h4>
+        <p>把一个项目拆成一堆任务，用<strong>箭头表示任务</strong>、<strong>圆圈表示时间点</strong>，连成一张网。箭头上的数字是这个任务要花的天数。</p>
+        <p>有些任务必须排队（做完 A 才能做 B），有些能同时做。关键路径就是<strong>从开始到结束耗时最长的那条链</strong>——它决定了整个项目最快也要这么多天。</p>
+
+        <div class="formula">关键路径 = 网络图中最长的路径，其长度 = 项目最短工期</div>
+
+        <h4>五个时间参数，一次讲透（用装修的例子）</h4>
+        <p>假设装修分 5 步：A 设计3天 → 之后 B 水电4天 和 C 瓦工5天 <strong>可以同时干</strong> → 都做完才能 D 油漆3天 → E 验收1天。</p>
+        <table>
+          <tr><th>参数</th><th>全称</th><th>怎么算</th></tr>
+          <tr><td><strong>ES</strong></td><td>最早开始</td><td>所有前驱里，<strong>最大的 EF</strong>（前面的都做完，最早才能开始）</td></tr>
+          <tr><td><strong>EF</strong></td><td>最早完成</td><td>ES + 本任务工期 DU</td></tr>
+          <tr><td><strong>LF</strong></td><td>最晚完成</td><td>所有后继里，<strong>最小的 LS</strong>（不能耽误后面的）</td></tr>
+          <tr><td><strong>LS</strong></td><td>最晚开始</td><td>LF − 本任务工期 DU</td></tr>
+          <tr><td><strong>松弛</strong></td><td>机动时间</td><td>LS − ES（或 LF − EF）= 这个任务<strong>最多能拖几天</strong></td></tr>
+        </table>
+
+        <div class="callout tip"><div class="callout-title">记忆口诀：正向推最早，反向推最晚</div>
+        <strong>正向（从前向后）</strong>算 ES、EF：取前驱的<strong>最大</strong> EF。<br>
+        <strong>反向（从后向前）</strong>算 LF、LS：取后继的<strong>最小</strong> LS。</div>
+
+        <h4>把例子算完（跟着走一遍）</h4>
+        <p><strong>正向</strong>：A(ES0→EF3) → B(ES3→EF7)、C(ES3→EF8) → D 要等 B、C 都完，ES=max(7,8)=8 → EF11 → E(ES11→EF12)。<strong>总工期 = 12 天</strong>。</p>
+        <p><strong>反向</strong>：E(LF12→LS11) → D(LF11→LS8) → B(LF8→LS4)、C(LF8→LS3) → A(LF=min(4,3)=3→LS0)。</p>
+        <p><strong>松弛</strong>：A=0，B=4−3=<strong>1</strong>，C=0，D=0，E=0。</p>
+        <div class="formula">松弛为 0 的活动连起来 = 关键路径<br>本例：A → C → D → E（12天）　B 能拖 1 天，所以不是关键活动</div>
+
+        <div class="callout exam"><div class="callout-title">三个必背结论</div>
+        ❶ <strong>关键活动</strong>：ES = LS（松弛 = 0）的活动。<br>
+        ❷ <strong>关键路径</strong>：关键活动串成的、耗时最长的路径。<br>
+        ❸ <strong>缩短工期只能压关键路径</strong>；压非关键活动没用，它有松弛。</div>
+
+        <div class="callout warn"><div class="callout-title">最容易踩的坑</div>
+        "关键路径<strong>最长</strong>，工期却<strong>最短</strong>"——不矛盾！路径最长 = 这条链卡得最死 = 项目再快也得这么久。考试爱在这里绕人。</div>`
+      },
+      {
+        title: '8.8 软件配置管理',
+        examPattern: '上午单选：基线的判定、配置项归类、三种配置库的区别',
+        source: 'C+《三色笔记》第88页；B-《32小时通关》5.4',
+        html: `<h3>8.8 软件配置管理（SCM）</h3>
+
+        <div class="callout tip"><div class="callout-title">一句话定位</div>
+        项目越做越大，文档和代码一堆版本，不改乱套就行。配置管理就是<strong>给所有产出物"上户口、管版本、控变更"</strong>。</div>
+
+        <h4>三个核心概念</h4>
+        <ul>
+          <li><strong>基线（Baseline）</strong>：开发阶段末尾的特定点，也叫<strong>里程碑</strong>，标志阶段性成果。<strong>基线一旦形成，改动要走正式变更流程</strong></li>
+          <li><strong>软件配置项（SCI）</strong>：配置管理的<strong>基本单位</strong>。文档、代码、工具、数据都算</li>
+          <li><strong>版本控制</strong>：配置项有三种状态——<strong>草稿 → 正式 → 修改</strong></li>
+        </ul>
+
+        <h4>六类配置项（知道有这回事即可）</h4>
+        <p>环境类、定义类、设计类、编码类、测试类、维护类——对应软件生命周期各阶段。</p>
+
+        <div class="callout exam"><div class="callout-title">🎯 必考：三种配置库</div>
+        <table>
+          <tr><th>库</th><th>给谁用</th><th>管控程度</th></tr>
+          <tr><td><strong>开发库</strong></td><td>开发人员日常写码</td><td>宽松，频繁改</td></tr>
+          <tr><td><strong>受控库</strong></td><td>阶段产品，软件配置管理<strong>管的就是它</strong></td><td>受控，也称软件配置库</td></tr>
+          <tr><td><strong>产品库</strong></td><td>系统测试完成后的最终产品</td><td>最严，等待交付</td></tr>
+        </table>
+        口诀：<strong>开发随便改，受控要审批，产品等交付</strong>。</div>`
+      },
+      {
+        title: '8.9 软件风险管理',
+        examPattern: '上午单选：风险分类、风险曝光度计算、RMMM 属于哪个环节',
+        source: 'C+《三色笔记》第88–89页',
+        html: `<h3>8.9 软件风险管理</h3>
+
+        <h4>风险的两个特性</h4>
+        <div class="formula">不确定性（可能发生也可能不发生）+ 损失（发生了后果严重）</div>
+
+        <h4>三类风险（考分类）</h4>
+        <ul>
+          <li><strong>项目风险</strong>：威胁<strong>项目计划</strong>——预算、进度、人员、资源、需求等问题</li>
+          <li><strong>技术风险</strong>：威胁<strong>质量和交付时间</strong>——设计、实现、接口、验证、技术陈旧</li>
+          <li><strong>商业风险</strong>：威胁<strong>软件生存能力</strong>——市场、策略、销售、管理、预算五种</li>
+        </ul>
+
+        <div class="callout exam"><div class="callout-title">🎯 必考公式：风险曝光度</div>
+        <div class="formula">风险曝光度 = 风险发生的可能性 × 风险发生带来的损失</div>
+        两个都高，曝光度才大，才最该优先处理。</div>
+
+        <h4>风险管理四过程（记顺序）</h4>
+        <div class="formula">风险识别 → 风险预测（估计）→ 风险评估 → 风险控制</div>
+        <p><strong>RMMM 计划</strong>（风险缓解、监控和管理计划）属于<strong>风险控制</strong>环节；风险控制还包括风险避免、风险监控。</p>`
+      },
+      {
+        title: '8.10 成本估算、组织结构与程序设计小组',
+        examPattern: '上午单选：COCOMO 模型分类、估算方法辨析、组织/小组类型',
+        source: 'C+《三色笔记》第86–87页；B-《32小时通关》5.6',
+        html: `<h3>8.10 成本估算、组织结构与程序设计小组</h3>
+
+        <h4>成本估算方法</h4>
+        <ul>
+          <li><strong>自顶向下</strong>（类比）：先定总额，再往下分摊</li>
+          <li><strong>自底向上</strong>：从底层功能点估起，向上累加</li>
+          <li><strong>差别估算</strong>：与旧项目比，相同点直接估、不同点重新估</li>
+          <li><strong>专家估算</strong>：凭专家经验整体估</li>
+        </ul>
+
+        <div class="callout exam"><div class="callout-title">🎯 COCOMO 模型（考层级划分）</div>
+        <table>
+          <tr><th>模型</th><th>特点</th></tr>
+          <tr><td><strong>基本 COCOMO</strong></td><td>静态<strong>单变量</strong>模型，只用代码行 LOC 估算</td></tr>
+          <tr><td><strong>中间 COCOMO</strong></td><td>在基本之上，加入产品/硬件/人员/项目等影响因素调整</td></tr>
+          <tr><td><strong>详细 COCOMO</strong></td><td>再进一步考虑各步骤（分析、设计…）的影响</td></tr>
+        </table>
+        <strong>COCOMO II</strong>（升级版）三个阶段性模型：应用组装模型 → 早期设计阶段模型 → 体系结构阶段模型。<br>
+        <strong>Putnam 模型</strong>：<strong>动态多变量</strong>模型，假设工作量在生命周期中有特定分布（与 COCOMO 静态相对）。</div>
+
+        <h4>项目组织结构</h4>
+        <ul>
+          <li><strong>项目型</strong>：项目经理绝对领导；<strong>职能型</strong>：部门领导为主；<strong>矩阵型</strong>：二者结合，权力分割</li>
+        </ul>
+
+        <h4>程序设计小组三种组织方式</h4>
+        <ul>
+          <li><strong>主程序员制</strong>：主程序员全权负责 + 后援工程师，<strong>适合大规模项目</strong></li>
+          <li><strong>民主制</strong>（无主程序员）：成员平等、全员投票，<strong>适合小规模、用新技术</strong></li>
+          <li><strong>层次式</strong>：组长 → 高级程序员 → 程序员，两级分层</li>
+        </ul>`
+      },
+      {
+        title: '8.11 软件容错与质量度量',
+        examPattern: '上午单选：四种冗余技术辨析、质量模型、SQA 任务、McCabe 复杂度',
+        source: 'C+《三色笔记》第89–91页；B-《32小时通关》5.4/5.7',
+        html: `<h3>8.11 软件容错与质量度量</h3>
+
+        <h4>容错 = 出错时的处理能力，核心手段是"冗余"</h4>
+        <div class="callout exam"><div class="callout-title">🎯 四种冗余（考辨析）</div>
+        <ul>
+          <li><strong>结构冗余</strong>：静态（表决比较、少数服从多数）、动态（多重模块待机备份、故障切换）、混合</li>
+          <li><strong>信息冗余</strong>：数据中加额外信息用于检错纠错，如<strong>校验码</strong></li>
+          <li><strong>时间冗余</strong>：出错后<strong>重复执行</strong>，如回滚</li>
+          <li><strong>冗余附加技术</strong>：实现上述冗余所需的资源和技术（程序、指令、数据、通道）</li>
+        </ul></div>
+
+        <h4>软件质量模型</h4>
+        <ul>
+          <li><strong>ISO/IEC 9126</strong>：六个质量特性——功能性、可靠性、易用性、效率、可维护性、可移植性</li>
+          <li><strong>McCall 模型</strong>：从软件产品的<strong>运行、修正、转移</strong>三个方面确定 <strong>11 个质量特性</strong>；三层框架——质量特性 → 评价准则 → 度量指标</li>
+        </ul>
+
+        <h4>软件质量保证（SQA）3 要点 + 7 任务</h4>
+        <p>要点：满足用户需求、遵循开发标准、满足隐含需求（如可理解性、可维护性）。</p>
+        <p>任务：应用技术方法、正式技术评审、测试、标准实施、控制变更、度量、记录保存和报告。</p>
+
+        <div class="callout exam"><div class="callout-title">🎯 McCabe 环路复杂度（必考计算）</div>
+        <div class="formula">V(G) = m − n + 2 = 判定结点数 + 1
+（m 为有向边数，n 为结点数）</div>
+        对程序流程图：<strong>每条分支边是一条有向边，每条语句框是一个顶点</strong>。达到基本路径覆盖所需的最少测试用例数 = V(G)。</div>`
       }
     ],
     quiz: [
@@ -915,7 +1074,11 @@ CIDR：192.168.1.0/24 → 掩码前 24 位为 1</div>
       { q: '某项目强调每个开发阶段都配套规划对应的测试，开发活动与测试呈 V 字形对应关系，这是（ ）。', options: ['螺旋模型', '喷泉模型', 'V 模型', '增量模型'], answer: 2, explain: 'V 模型的核心就是开发与测试一一对应：需求↔验收、概要设计↔系统、详细设计↔单元。' },
       { q: '【真题 2020年11-16】良好的启发式设计原则上不包括（ ）。', options: ['提高模块独立性', '模块规模越小越好', '模块作用域在其控制域之内', '降低模块接口复杂性'], answer: 1, explain: '真题原题。模块规模应适中，并非越小越好——过小的模块会导致接口复杂、调用开销大。其余三项都是良好的启发式设计原则。' },
       { q: '模块内部各元素彼此结合的紧密程度称为（ ）。', options: ['耦合', '内聚', '聚合', '关联'], answer: 1, explain: '内聚是模块内部联系的紧密程度，耦合是模块之间联系的紧密程度。设计原则是高内聚低耦合。' },
-      { q: '某程序流程图有 10 条边、7 个结点，其 McCabe 环路复杂度是（ ）。', options: ['3', '4', '5', '6'], answer: 2, explain: 'V(G) = 边数 - 结点数 + 2 = 10 - 7 + 2 = 5。' }
+      { q: '某程序流程图有 10 条边、7 个结点，其 McCabe 环路复杂度是（ ）。', options: ['3', '4', '5', '6'], answer: 2, explain: 'V(G) = 边数 - 结点数 + 2 = 10 - 7 + 2 = 5。' },
+      { q: '关于关键路径，下列说法正确的是（ ）。', options: ['关键路径是耗时最短的路径', '关键活动的松弛时间为 0', '缩短非关键活动能缩短总工期', '关键路径可能有多条且长度不同'], answer: 1, explain: '关键活动 ES=LS、松弛时间=0；关键路径是耗时最长的路径，决定最短工期；只有压缩关键路径才能缩短工期；若有多条关键路径，长度必然相同。' },
+      { q: '在软件开发过程中，正在被开发人员频繁修改的、控制宽松的软件配置项应存放在（ ）。', options: ['开发库', '受控库', '产品库', '基线库'], answer: 0, explain: '开发库供开发人员日常使用，修改频繁、控制宽松；受控库存放阶段产品；产品库存放测试完成后的最终产品。' },
+      { q: '某风险发生概率为 0.4，一旦发生将造成 50 万元损失，其风险曝光度为（ ）万元。', options: ['10', '20', '50', '125'], answer: 1, explain: '风险曝光度 = 风险发生可能性 × 风险发生带来的损失 = 0.4 × 50 = 20 万元。' },
+      { q: '采用表决和比较、少数服从多数来容错的技术属于（ ）。', options: ['信息冗余', '时间冗余', '结构冗余', '冗余附加技术'], answer: 2, explain: '结构冗余的静态方式即通过表决比较、少数服从多数；信息冗余如校验码，时间冗余如重复执行/回滚。' }
     ]
   },
 
