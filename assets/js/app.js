@@ -1,19 +1,26 @@
 /* ===== 软考学习站交互逻辑 ===== */
 
 // ---------- 状态管理 ----------
-const STORE_KEY = 'ruankao_sd_progress_v2';
-// 艾宾浩斯复习节点（天）
-const REVIEW_INTERVALS = [1, 3, 7, 15, 30];
+const STORE_KEY = 'ruankao_sd_progress_v3';
+// 全程复习节点（天）：前期密集建立记忆，后期拉长间隔维持，覆盖到考前
+// 1/3/7/15 建立短期记忆 → 30/60 巩固 → 90/120/150 长期维持
+const REVIEW_INTERVALS = [1, 3, 7, 15, 30, 60, 90, 120, 150];
+
+// 考试倒计时与冲刺期判断
+function daysToExam() { return daysBetween(todayStr(), EXAM_DATE); }
+function isSprint() { return daysToExam() <= 30 && daysToExam() > 0; }
 
 let progress = loadProgress();
 
 function loadProgress() {
   let data = {};
   try {
-    const raw = localStorage.getItem(STORE_KEY) || localStorage.getItem('ruankao_sd_progress_v1');
+    const raw = localStorage.getItem(STORE_KEY)
+      || localStorage.getItem('ruankao_sd_progress_v2')
+      || localStorage.getItem('ruankao_sd_progress_v1');
     if (raw) data = JSON.parse(raw);
   } catch (e) {}
-  // 字段迁移：兼容 v1 老数据，补齐 v2 新字段
+  // 字段迁移：兼容 v1/v2 老数据，补齐 v3 新字段
   return Object.assign({
     visited: {},        // 已学模块
     quizScores: {},     // 各模块测验分数
@@ -173,6 +180,14 @@ function renderHome() {
   document.getElementById('countdown').textContent = days;
   document.getElementById('streak').textContent = progress.streak;
 
+  // 距考试阶段提示
+  const dte = daysToExam();
+  const phaseHint = dte > 90
+    ? `📚 当前阶段：<strong>基础学习期</strong>。还有 ${dte} 天，按模块推进，每学完一个就进入全程复习队列。`
+    : dte > 30
+    ? `🔁 当前阶段：<strong>真题巩固期</strong>。还有 ${dte} 天，重点做真题三刷 + 跟住复习排期。`
+    : `🚨 当前阶段：<strong>考前冲刺期</strong>。仅剩 ${dte} 天，每天过一遍全部模块 + 错题本，不再学新内容。`;
+
   // 上午模块卡片
   const morningCards = MORNING_CHAPTERS.map(c => `
     <div class="card" onclick="navigate('chapter:${c.id}')" style="cursor:pointer">
@@ -218,6 +233,11 @@ function renderHome() {
       <p>2027 上半年备考启动 · 系统学完 ${chapters.length} 个模块，两科各 45 分通关。今天也要加油。</p>
     </div>
 
+    <div class="callout tip" style="margin-bottom:22px">
+      <div class="callout-title">${phaseHint}</div>
+      <p style="font-size:12px;color:var(--text-2);margin-top:4px">学过的模块会自动进入<strong>全程复习队列</strong>（1/3/7/15/30/60/90/120/150 天），确保五个月后仍然记得。详见左侧「今日复习」。</p>
+    </div>
+
     <div class="stats">
       <div class="stat-card"><div class="num">${pct}%</div><div class="label">总体进度</div></div>
       <div class="stat-card"><div class="num green">${visited}/${chapters.length}</div><div class="label">已完成模块</div></div>
@@ -248,6 +268,14 @@ function renderReview() {
   const scheduled = Object.keys(progress.review).map(id => ({
     ch: getChapter(id), r: progress.review[id]
   })).filter(x => x.ch).sort((a, b) => a.r.due.localeCompare(b.r.due));
+  const dte = daysToExam();
+
+  // 冲刺期提示：考前 30 天所有模块转入每日回顾
+  const sprintBanner = isSprint() ? `
+    <div class="callout warn" style="margin-bottom:20px">
+      <div class="callout-title">🚨 冲刺期（距考试 ${dte} 天）</div>
+      考前 30 天进入冲刺模式：<strong>每天把所有学过的模块快速过一遍</strong>，重点看错题本。此时不要再学新知识点，只做巩固和真题。
+    </div>` : '';
 
   const dueHtml = due.length ? due.map(x => `
     <div class="card" style="margin-bottom:12px">
@@ -255,7 +283,7 @@ function renderReview() {
         <div class="card-ico">${x.ch.icon}</div>
         <div>
           <h3>${x.ch.title}</h3>
-          <div class="meta">第 ${x.stage + 1} / ${REVIEW_INTERVALS.length} 次复习 · 计划日期 ${x.r.due}</div>
+          <div class="meta">第 ${x.stage + 1} / ${REVIEW_INTERVALS.length} 次复习 · 计划日期 ${x.r.due} · 距上次 ${REVIEW_INTERVALS[x.stage]} 天</div>
         </div>
       </div>
       <p>${x.ch.desc}</p>
@@ -267,28 +295,47 @@ function renderReview() {
     <div class="card" style="text-align:center;padding:40px 20px">
       <div style="font-size:40px;margin-bottom:8px">🎉</div>
       <h3>今天没有待复习内容</h3>
-      <p style="margin-top:6px">学完新模块后，系统会按 1/3/7/15/30 天自动安排复习。</p>
+      <p style="margin-top:6px">学完新模块后，系统会按 1/3/7/15/30/60/90/120/150 天全程安排复习。</p>
     </div>`;
 
-  const scheduleHtml = scheduled.length ? scheduled.map(x => `
-    <li class="${x.r.due <= todayStr() ? 'checked' : ''}" style="cursor:default">
+  const scheduleHtml = scheduled.length ? scheduled.map(x => {
+    const overdue = x.r.due <= todayStr();
+    return `<li class="${overdue ? 'checked' : ''}" style="cursor:default">
       <span class="checkbox">✓</span>
-      <span style="flex:1">${x.ch.icon} ${x.ch.title}</span>
+      <span style="flex:1">${x.ch.icon} ${x.ch.title}${overdue ? ' <span style="color:var(--orange);font-size:11px">待复习</span>' : ''}</span>
       <span style="font-size:11px;color:var(--text-3)">${x.r.due} · 第${x.r.stage + 1}次</span>
-    </li>`).join('') : '<li style="color:var(--text-3);font-size:13px">暂无排期，先去学一个模块吧。</li>';
+    </li>`;
+  }).join('') : '<li style="color:var(--text-3);font-size:13px">暂无排期，先去学一个模块吧。</li>';
 
   return `
     <div class="hero">
       <h1>🔁 今日复习</h1>
-      <p>按艾宾浩斯遗忘曲线安排：1 天 → 3 天 → 7 天 → 15 天 → 30 天。复习不是重读，是主动回忆。</p>
+      <p>全程间隔复习：1/3/7/15 天建立记忆 → 30/60 天巩固 → 90/120/150 天维持，一直覆盖到考前。复习不是重读，是主动回忆。</p>
     </div>
+    ${sprintBanner}
     <div class="section-title">今天该复习（${due.length} 项）</div>
     ${dueHtml}
     <div class="section-title">全部复习排期</div>
     <div class="card"><ul class="checklist">${scheduleHtml}</ul></div>
+
+    <div class="section-title">为什么这样安排（解决"五个月后还记得吗"）</div>
+    <div class="card">
+      <p style="font-size:13px;color:var(--text-2);margin-bottom:12px">艾宾浩斯遗忘曲线：学完不复习，1 天后忘 60%，1 个月后只剩 20-30%。间隔重复能把这个曲线"拉平"，但必须<strong>持续到考前</strong>——这就是把节点从 5 个扩展到 9 个、覆盖 150 天的原因。</p>
+      <table>
+        <tr><th>阶段</th><th>间隔</th><th>目的</th></tr>
+        <tr><td>初期（1-15天）</td><td>1/3/7/15 天</td><td>对抗快速遗忘，建立初始记忆</td></tr>
+        <tr><td>中期（30-60天）</td><td>30/60 天</td><td>巩固，把短期记忆转长期</td></tr>
+        <tr><td>后期（90-150天）</td><td>90/120/150 天</td><td>长期维持，防止考前断片</td></tr>
+        <tr><td>冲刺（考前30天）</td><td>每天</td><td>全面回顾 + 真题 + 错题</td></tr>
+      </table>
+    </div>
     <div class="callout tip" style="margin-top:20px">
-      <div class="callout-title">💡 怎么复习才有效</div>
-      别从头读一遍。先遮住内容，自己说出 3 个关键点 → 再做该模块测验 → 错的进错题本。主动回忆比重复阅读有效得多。
+      <div class="callout-title">💡 每次复习怎么做（15 分钟/模块）</div>
+      ① <strong>主动回忆</strong>：遮住内容，先说出这个模块的 3-5 个核心考点（说不出来=没记住，重点标记）<br>
+      ② <strong>做测验</strong>：做该模块测验，检验是否真会（看懂≠会做）<br>
+      ③ <strong>看错题</strong>：错题本里这个模块的题，重做一遍<br>
+      ④ <strong>打卡</strong>：点"复习完成"，系统自动排下一次。<br>
+      记住：<strong>主动回忆 + 做题</strong> 的效果远好于把笔记重读一遍。
     </div>`;
 }
 

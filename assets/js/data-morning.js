@@ -15,7 +15,7 @@ const MORNING_CHAPTERS = [
           <li><strong>补码</strong>：正数同原码；负数=反码末位 +1。<em>±0 表示唯一</em>，这是补码最大的优点，也是考试最爱考的点。</li>
           <li><strong>移码</strong>：补码符号位取反，常用于浮点数阶码。<em>±0 表示唯一</em>。</li>
         </ul>
-        <div class="callout exam"><div class="callout-title">🎯 真题套路</div>"±0 编码相同的是？" → 答案一定是<strong>补码和移码</strong>（因为只有这两个 0 的表示唯一）。</div>
+        <div class="callout exam"><div class="callout-title">🎯 高频考法</div>"±0 编码相同的是？" → 答案一定是<strong>补码和移码</strong>（因为只有这两个 0 的表示唯一）。此题见希赛考试简介例题 / 51CTO【2020 冲刺模拟一】，<em>属模拟题非官方真题</em>，但知识点本身是标准结论。</div>
         <h4>定点数与浮点数</h4>
         <p>定点数：小数点位置固定（纯小数或纯整数）。浮点数：<code>N = 2^E × F</code>，E 为阶码（决定范围），F 为尾数（决定精度）。</p>
         <div class="formula">浮点数对阶：小阶向大阶看齐（尾数右移，阶码增大）</div>
@@ -364,7 +364,7 @@ consumer() {
         </ul>
         <div class="callout warn"><div class="callout-title">🔑 记忆口诀</div>"<strong>资源在前，互斥在后；出区先放互斥，再放资源</strong>"。P 序反了死锁，V 序反了不一定死锁但会低效。</div>`,
         examPattern: '上午单选高频（进程状态、信号量初值、PV 填空），下午偶考生产者-消费者伪代码',
-        source: 'S3《软件设计师教程》第 5 版 · 操作系统章节；真题多次出现（经典考点）'
+        source: '教材标准结论（操作系统·进程管理）；⚠️ 具体年份题号待真题核对'
       },
       {
         title: '4.2 死锁',
