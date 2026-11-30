@@ -172,7 +172,7 @@ T = (m + n - 1) × Δt</div>
 
   {
     id: 'm3', title: '数据结构与算法', icon: '🌳', score: 9, level: '高',
-    desc: '线性表、栈队列、树图、查找排序、算法策略——上午 9 分，也是下午算法题的基础，必须吃透。',
+    desc: '线性表、栈队列、串数组广义表、树图、查找排序、算法策略与拓展——上午 9 分，也是下午算法题的基础。含真题必考的树度推导、图边数公式。',
     sections: [
       {
         title: '3.1 线性表、栈与队列',
@@ -197,11 +197,24 @@ T = (m + n - 1) × Δt</div>
       {
         title: '3.2 树与二叉树（高频）',
         html: `<h3>3.2 树与二叉树</h3>
+        <h4>树的基本概念</h4>
+        <ul>
+          <li><strong>结点的度</strong>：该结点的子树个数；<strong>树的度</strong>：所有结点度的<strong>最大值</strong></li>
+          <li><strong>叶子结点</strong>：度为 0 的结点；<strong>分支结点</strong>：度不为 0</li>
+          <li><strong>深度（高度）</strong>：树的最大层数，根为第 1 层</li>
+        </ul>
+        <div class="formula">任意树的核心等式（真题高频）：
+总结点数 n = 所有结点的度数之和 + 1
+（因为除根外每个结点恰有一个双亲，故边数 = n - 1 = 度数之和）
+推导出求叶子数：
+n₀ = 1 + Σ (度数i − 1) × (度为 i 的结点数)</div>
+        <div class="callout exam"><div class="callout-title">🎯 2022 年真题</div>树 T 度为 4：度 4 的 7 个、度 3 的 5 个、度 2 的 8 个、度 1 的 10 个，求叶子数。<br>n₀ = 1 + (4−1)×7 + (3−1)×5 + (2−1)×8 + (1−1)×10 = 1+21+10+8 = <strong>40</strong>。<br>来源：C+《三色笔记》第101页；教材第3章。</div>
         <h4>二叉树的重要性质</h4>
         <div class="formula">1. 第 i 层最多有 2^(i-1) 个结点
 2. 深度为 k 的二叉树最多有 2^k - 1 个结点
-3. 叶子结点数 n0 = 度为 2 的结点数 n2 + 1
-4. 完全二叉树：n 个结点，深度 = ⌊log2(n)⌋ + 1</div>
+3. 叶子结点数 n0 = 度为 2 的结点数 n2 + 1（二叉树特例，是上式在"度≤2"时的简化）
+4. 完全二叉树：n 个结点，深度 = ⌊log2(n)⌋ + 1
+5. 完全二叉树编号 i（从 1 开始）：双亲 ⌊i/2⌋，左孩子 2i，右孩子 2i+1（超 n 则无）</div>
         <h4>遍历（必考）</h4>
         <ul>
           <li><strong>前序</strong>（根左右）：根 → 左子树 → 右子树</li>
@@ -210,24 +223,48 @@ T = (m + n - 1) × Δt</div>
           <li><strong>层次遍历</strong>：用队列实现</li>
         </ul>
         <div class="callout exam"><div class="callout-title">🎯 经典题型</div>给前序 + 中序，求后序；或给中序 + 后序，求前序。<strong>关键：必须有中序才能唯一确定一棵二叉树</strong>（前序+后序不行）。</div>
+        <h4>线索二叉树</h4>
+        <ul>
+          <li>目的：在遍历时能直接找到某结点的<strong>前驱和后继</strong>（普通二叉链表只能找到孩子）</li>
+          <li>n 个结点的二叉链表有 <strong>n+1 个空指针域</strong>，用它存放前驱/后继，并加标志位区分"孩子"还是"线索"</li>
+        </ul>
+        <h4>树的存储与转换</h4>
+        <ul>
+          <li>树的存储：双亲表示法、孩子表示法、<strong>孩子兄弟表示法</strong>（左孩子-右兄弟）</li>
+          <li>树/森林 ↔ 二叉树：用"左孩子右兄弟"法转换；树转换后二叉树根<strong>一定没有右子树</strong></li>
+        </ul>
+        <div class="callout"><div class="callout-title">📌 来源</div>C+《三色笔记》第104–107页；B-《32小时通关》第49–51页；A 级教材第3章书页133、143。</div>
         <h4>哈夫曼树（最优二叉树）</h4>
         <ul>
-          <li>带权路径长度 WPL 最小的二叉树</li>
+          <li>带权路径长度 WPL 最小的二叉树；WPL = Σ(叶子权值 × 到根路径长度)</li>
           <li>构造：每次取权值最小的两棵树合并，直到只剩一棵</li>
+          <li>n 个叶子构造出的哈夫曼树共 <strong>2n−1</strong> 个结点，其中 n−1 个度为 2</li>
           <li>应用：哈夫曼编码（前缀编码，用于数据压缩）</li>
         </ul>
         <h4>二叉排序树（BST）与平衡二叉树</h4>
         <ul>
-          <li>BST：左子树 < 根 < 右子树，查找效率 O(log n)，最坏 O(n)</li>
+          <li>BST：左子树 &lt; 根 &lt; 右子树，查找效率 O(log n)，最坏 O(n)</li>
           <li>AVL 树：任一结点左右子树高度差 ≤ 1，查找稳定 O(log n)</li>
         </ul>`
       },
       {
         title: '3.3 图',
         html: `<h3>3.3 图</h3>
+        <h4>基本概念（真题考点）</h4>
+        <div class="formula">n 个顶点的边数：
+无向完全图：n(n−1)/2 条边
+有向完全图：n(n−1) 条边
+无向连通图 G：最少 n−1 条边（树），最多 n(n−1)/2 条边</div>
+        <div class="callout exam"><div class="callout-title">🎯 真题</div>"某简单无向连通图 G 的顶点数为 n，则 G 最少和最多分别有（ ）条边" → 最少 n−1，最多 n(n−1)/2。</div>
+        <ul>
+          <li><strong>度</strong>：无向图中顶点的边数；有向图分<strong>出度</strong>（发出边）和<strong>入度</strong>（进入边），度 = 出度 + 入度</li>
+          <li>邻接矩阵中：第 i 行非 0 元素个数 = 顶点 i 的<strong>出度</strong>，第 j 列 = 入度</li>
+          <li><strong>连通分量</strong>：无向图的极大连通子图；<strong>强连通分量</strong>：有向图的极大强连通子图</li>
+          <li><strong>网</strong>：边带权值的图</li>
+        </ul>
         <h4>存储方式</h4>
         <ul>
-          <li><strong>邻接矩阵</strong>：二维数组，适合稠密图，空间 O(n²)</li>
+          <li><strong>邻接矩阵</strong>：二维数组，适合稠密图，空间 O(n²)。无向图的邻接矩阵对称</li>
           <li><strong>邻接表</strong>：链表数组，适合稀疏图，空间 O(n+e)</li>
         </ul>
         <h4>遍历</h4>
@@ -255,9 +292,9 @@ T = (m + n - 1) × Δt</div>
         html: `<h3>3.4 查找与排序</h3>
         <h4>查找</h4>
         <ul>
-          <li><strong>顺序查找</strong>：O(n)</li>
-          <li><strong>二分查找</strong>：O(log n)，前提是<strong>有序顺序表</strong>（必须有序且顺序存储）</li>
-          <li><strong>哈希查找</strong>：O(1) 理想情况。哈希函数构造：直接定址、除留余数、平方取中。冲突处理：线性探测、链地址法</li>
+          <li><strong>顺序查找</strong>：O(n)，平均查找长度 ASL = (n+1)/2</li>
+          <li><strong>二分查找</strong>：O(log n)，前提是<strong>有序顺序表</strong>（必须有序且顺序存储）。查找过程可用一棵<strong>判定树</strong>描述，判定树是平衡二叉树</li>
+          <li><strong>哈希查找</strong>：O(1) 理想情况。哈希函数构造：直接定址、除留余数、平方取中。冲突处理：<strong>线性探测法、伪随机数法、再散列法、链地址法</strong></li>
         </ul>
         <h4>排序算法对比（必背表）</h4>
         <table>
@@ -269,8 +306,10 @@ T = (m + n - 1) × Δt</div>
           <tr><td>简单选择</td><td>O(n²)</td><td>O(n²)</td><td>O(1)</td><td>不稳定</td></tr>
           <tr><td>堆排序</td><td>O(n log n)</td><td>O(n log n)</td><td>O(1)</td><td>不稳定</td></tr>
           <tr><td>归并排序</td><td>O(n log n)</td><td>O(n log n)</td><td>O(n)</td><td>稳定</td></tr>
+          <tr><td>基数排序</td><td>O(d(n+r))</td><td>O(d(n+r))</td><td>O(n+r)</td><td>稳定</td></tr>
         </table>
-        <div class="callout exam"><div class="callout-title">🎯 高频结论</div>① 平均最快：快速排序；② 最坏仍是 O(n log n)：堆排序、归并排序；③ 稳定排序：插入、冒泡、归并、基数；④ 空间 O(1)：插入、冒泡、选择、希尔、堆。</div>`
+        <p style="color:var(--muted);font-size:0.9em">基数排序：d 为关键字位数，r 为基数（如十进制 r=10）。它<strong>不基于关键字比较</strong>，适合元素多、关键字少的序列。</p>
+        <div class="callout exam"><div class="callout-title">🎯 高频结论</div>① 平均最快：快速排序；② 最坏仍是 O(n log n)：堆排序、归并排序；③ 稳定排序：插入、冒泡、归并、基数（真题考过"哪个是稳定排序"→冒泡）；④ 空间 O(1)：插入、冒泡、选择、希尔、堆；⑤ 插入、冒泡在<strong>基本有序</strong>时可达 O(n)。</div>`
       },
       {
         title: '3.5 算法策略与复杂度',
@@ -285,13 +324,81 @@ T = (m + n - 1) × Δt</div>
           <li><strong>回溯法</strong>：试探 + 失败回退，深度优先搜索解空间树。典型：八皇后、迷宫</li>
           <li><strong>分支限界法</strong>：广度优先搜索解空间树，用限界函数剪枝</li>
         </ul>
-        <div class="callout tip"><div class="callout-title">💡 区分贪心与动态规划</div>贪心：当前最优，不回头；动态规划：记录所有子问题最优解，全局最优。能用贪心的问题通常有"最优子结构 + 贪心选择性质"。</div>`
+        <div class="callout tip"><div class="callout-title">💡 区分贪心与动态规划</div>贪心：当前最优，不回头；动态规划：记录所有子问题最优解，全局最优。能用贪心的问题通常有"最优子结构 + 贪心选择性质"。</div>
+        <h4>算法的 5 个特性与复杂度阶</h4>
+        <ul>
+          <li>算法 5 特性：<strong>有穷性、确定性、可行性、输入、输出</strong></li>
+          <li>复杂度增长率排序：O(1) &lt; O(log₂n) &lt; O(n) &lt; O(nlog₂n) &lt; O(n²) &lt; O(n³) &lt; O(2ⁿ)</li>
+        </ul>
+        <div class="callout"><div class="callout-title">📌 来源</div>C+《三色笔记》第110、114页；B-《32小时通关》第8小时。</div>`
+      },
+      {
+        title: '3.6 串、数组与广义表',
+        html: `<h3>3.6 串、数组与广义表</h3>
+        <h4>串与模式匹配</h4>
+        <ul>
+          <li><strong>串</strong>：仅由字符构成的有限序列。<strong>空串</strong>长度 0；<strong>空格串</strong>由空格组成（占字符长度）；<strong>子串</strong>是连续字符序列，空串是任意串的子串</li>
+          <li><strong>模式匹配</strong>：找子串在主串中第一次出现的位置</li>
+          <li><strong>BF 算法</strong>：朴素匹配，逐个比较，失配时主串指针回溯，最坏 O(mn)</li>
+          <li><strong>KMP 算法</strong>：改进点——失配时<strong>主串指针不回溯</strong>，利用"部分匹配"把模式串向右滑动。关键是构造 next 数组</li>
+        </ul>
+        <h4>数组存储地址计算（真题计算题）</h4>
+        <div class="formula">二维数组 A[m][n]，每元素占 L 个单元，首元素地址 Loc(a₁₁)：
+行主序：Loc(aᵢⱼ) = Loc(a₁₁) + [(i−1)×n + (j−1)] × L
+列主序：Loc(aᵢⱼ) = Loc(a₁₁) + [(j−1)×m + (i−1)] × L</div>
+        <div class="callout"><div class="callout-title">⚠️ 小心教辅笔误</div>B-《32小时通关》第48页列主序公式第二个系数误写为 (j−1)，正确应为 <strong>(i−1)</strong>。已对照 A 级教材标准公式修正，记入 ERRATA。</div>
+        <h4>矩阵与广义表</h4>
+        <ul>
+          <li><strong>特殊矩阵</strong>（对称/三角/对角）：元素分布有规律，可压缩存储</li>
+          <li><strong>稀疏矩阵</strong>：非零元素远少于零且无规律，用<strong>三元组</strong>（行，列，值）存储</li>
+          <li><strong>广义表</strong>：线性表的推广，元素可以是单元素（原子）或子表。记 LS=(a₁,…,aₙ)</li>
+          <li><strong>长度</strong> = 最外层元素个数；<strong>深度</strong> = 括号的最大重数（原子深度 0，空表深度 1）</li>
+          <li><strong>head(LS)</strong> 取表头（第一个元素，可为子表）；<strong>tail(LS)</strong> 取表尾（其余元素构成的表，<strong>必是表</strong>）</li>
+        </ul>
+        <div class="callout"><div class="callout-title">📌 来源</div>C+《三色笔记》第102–103页；B-《32小时通关》第47–49页；A 级教材第3章。</div>`
+      },
+      {
+        title: '3.7 算法拓展：概率、近似与智能优化',
+        html: `<h3>3.7 算法拓展</h3>
+        <h4>概率算法（四类，真题考概念辨析）</h4>
+        <ul>
+          <li><strong>数值概率算法</strong>：求数值问题的近似解</li>
+          <li><strong>蒙特卡洛算法</strong>：求精确解，但<strong>可能</strong>以小概率出错</li>
+          <li><strong>拉斯维加斯算法</strong>：<strong>不会</strong>得到错误解（要么正确要么不给出）</li>
+          <li><strong>舍伍德算法</strong>：<strong>总能</strong>求得一个正确解</li>
+        </ul>
+        <div class="callout tip"><div class="callout-title">💡 易混辨析</div>蒙特卡洛 = 可能错；拉斯维加斯 = 绝不错（可能算不出）；舍伍德 = 一定对。关键词抓"是否会出错"。</div>
+        <h4>近似算法</h4>
+        <ul>
+          <li>放弃最优解，用<strong>近似最优解</strong>换取时间复杂度降低</li>
+          <li>两个衡量标准：时间复杂度必须是<strong>多项式阶</strong>；解的近似程度（与最优解的差有界）</li>
+        </ul>
+        <h4>数据挖掘算法</h4>
+        <ul>
+          <li><strong>分类</strong>（有监督）：决策树、朴素贝叶斯、BP、SVM</li>
+          <li><strong>关联规则</strong>（无监督）：Apriori、FP-growth（啤酒尿布）</li>
+          <li><strong>聚类</strong>（无监督）：物以类聚，分划分/层次/密度/网格方法</li>
+        </ul>
+        <h4>智能优化算法</h4>
+        <ul>
+          <li><strong>遗传算法</strong>：模拟"优胜劣汰、适者生存"</li>
+          <li><strong>模拟退火</strong>：模拟物理退火，加温→等温→冷却三阶段</li>
+          <li><strong>禁忌搜索</strong>：模拟人类智力，局部邻域搜索的扩展</li>
+          <li><strong>蚁群算法</strong>：找优化路径的概率型算法；<strong>粒子群</strong>：模拟鸟群觅食</li>
+        </ul>
+        <div class="callout"><div class="callout-title">📌 来源</div>C+《三色笔记》第115–117页；A 级教材第3章"算法分析"。</div>`
       }
     ],
     quiz: [
       { q: '设一棵二叉树有 10 个度为 2 的结点，则该二叉树中叶子结点的个数为（ ）。', options: ['9', '10', '11', '12'], answer: 2, explain: '由性质 n0 = n2 + 1，叶子结点数 = 10 + 1 = 11。' },
       { q: '下列排序算法中，最坏情况下时间复杂度仍为 O(n log n) 且空间复杂度为 O(1) 的是（ ）。', options: ['快速排序', '归并排序', '堆排序', '冒泡排序'], answer: 2, explain: '堆排序最坏 O(n log n) 且空间 O(1)；归并排序空间 O(n)；快排最坏 O(n²)。' },
-      { q: '若对一棵二叉排序树进行（ ）遍历，可得到一个有序序列。', options: ['前序', '中序', '后序', '层次'], answer: 1, explain: '二叉排序树左子树 < 根 < 右子树，中序遍历（左根右）结果为递增有序序列。' }
+      { q: '若对一棵二叉排序树进行（ ）遍历，可得到一个有序序列。', options: ['前序', '中序', '后序', '层次'], answer: 1, explain: '二叉排序树左子树 < 根 < 右子树，中序遍历（左根右）结果为递增有序序列。' },
+      { q: '已知树 T 的度为 4，度 4 的结点 7 个、度 3 的 5 个、度 2 的 8 个、度 1 的 10 个，则叶子结点数是（ ）。', options: ['30', '35', '40', '49'], answer: 2, explain: 'n₀ = 1 + (4−1)×7 + (3−1)×5 + (2−1)×8 + 0×10 = 1+21+10+8 = 40。（2022年真题）', source: 'B+《2022上半年真题》' },
+      { q: '某简单无向连通图 G 有 n 个顶点，则 G 最少和最多分别有（ ）条边。', options: ['n−1 和 n(n−1)/2', 'n 和 n(n−1)', 'n−1 和 n(n−1)', 'n 和 n(n−1)/2'], answer: 0, explain: '连通图最少是树，n−1 条边；最多是无向完全图，n(n−1)/2 条边。', source: 'B+《2022下半年真题》' },
+      { q: '下列排序算法中，属于稳定排序的是（ ）。', options: ['快速排序', '堆排序', '冒泡排序', '简单选择排序'], answer: 2, explain: '冒泡、直接插入、归并、基数是稳定排序；快排、堆、选择、希尔不稳定。（2022年真题）', source: 'B+《2022上半年真题》' },
+      { q: 'KMP 算法相比朴素模式匹配算法的主要改进是（ ）。', options: ['主串指针失配时不回溯', '模式串指针失配时不回溯', '不需要构造 next 数组', '时间复杂度降为 O(1)'], answer: 0, explain: 'KMP 失配时利用部分匹配结果滑动模式串，主串指针不回溯，避免重复比较。' },
+      { q: '广义表 LS=(a,(b,c)) 的长度和深度分别是（ ）。', options: ['2 和 2', '2 和 3', '3 和 2', '4 和 2'], answer: 0, explain: '长度是最外层元素个数（a 和子表 (b,c) 共 2 个）；深度是括号最大重数（2 层）。' },
+      { q: '拉斯维加斯算法的特点是（ ）。', options: ['可能给出错误解', '总能求得正确解', '绝不会得到不正确解', '只求数值近似解'], answer: 2, explain: '拉斯维加斯算法绝不会得到错误解（要么正确要么无解）；蒙特卡洛可能出错；舍伍德总能求得正确解。' }
     ]
   },
 
