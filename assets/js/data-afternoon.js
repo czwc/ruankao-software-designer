@@ -71,6 +71,24 @@ const AFTERNOON_CHAPTERS = [
           <li>判断关系模式属于第几范式，如不满足 3NF 如何进行模式分解</li>
           <li>SQL 填空：补全 SELECT 语句，常考 GROUP BY、HAVING、连接查询、子查询</li>
         </ul>`
+      },
+      {
+        title: 'A2.3 SQL 填空套路与易失分点',
+        html: `<h3>A2.3 SQL 填空套路与易失分点</h3>
+        <h4>填空题套路（真题原型）</h4>
+        <ul>
+          <li>聚合+别名：<code>SELECT AVG(工资) AS 平均工资, MAX(工资) - MIN(工资) AS 差值</code>——注意是 <strong>列表达式 AS 别名</strong>，不是别名 AS 表达式</li>
+          <li>多表连接条件：<code>WHERE Students.身份证号 = Teachers.身份证号 AND Students.类别='研究生'</code>——连接条件与筛选条件用 <strong>AND</strong> 连接（OR 是高频错项）</li>
+          <li>集合查询：<code>(子查询1) INTERSECT (子查询2)</code> 求交集；UNION 并、EXCEPT 差</li>
+          <li>字符串值必须带引号：<code>性别='女'</code>，数字不用：<code>工资>=3500</code>（引号缺失是高频错项）</li>
+        </ul>
+        <h4>易失分点</h4>
+        <ul>
+          <li><strong>弱实体</strong>：依赖其他实体存在（如"家属"依赖"职工"），转换时把所有者实体的主键并入弱实体的关系模式作为主键的一部分</li>
+          <li>联系有属性时别忘写进转换后的关系模式（m:n 联系表尤其常见）</li>
+          <li>主属性 = 出现在<strong>任何</strong>候选码中的属性，不是只指主码</li>
+        </ul>
+        <div class="callout exam"><div class="callout-title">🎯 2020 真题风格</div>"查询既是女教师又是研究生且工资≥3500 的人"→ 用 INTERSECT 交两个子查询；"在读研究生的教师平均工资"→ AVG(工资) AS 别名 + 连接条件 AND 类别='研究生'。</div>`
       }
     ],
     quiz: [

@@ -668,70 +668,120 @@ CSCAN 单向扫描：只单向移动</div>
 
   {
     id: 'm5', title: '数据库系统', icon: '🗄️', score: 6, level: '高',
-    desc: 'E-R 模型、关系代数、SQL、范式、并发控制——上午 6 分 + 下午数据库设计必答题，双重重要。',
+    desc: 'E-R 模型、关系代数、SQL、范式、并发控制、分布式数据库——上午 6 分 + 下午数据库设计必答题，双重重要。',
     sections: [
       {
         title: '5.1 数据库基础与 E-R 模型',
         html: `<h3>5.1 数据库基础与 E-R 模型</h3>
+        <h4>基本概念</h4>
+        <ul>
+          <li><strong>DBS（数据库系统）</strong> = 数据库 + 硬件 + 软件 + 人员（DBA、系统分析员、应用程序员、最终用户）</li>
+          <li><strong>DBMS 功能</strong>：数据定义、数据库操作、运行管理、组织存储管理、建立和维护</li>
+          <li><strong>DBMS 分类</strong>：关系数据库系统 RDBS、面向对象数据库系统 OODBS、对象关系数据库系统 ORDBS</li>
+        </ul>
         <h4>三级模式两级映像</h4>
         <ul>
-          <li><strong>外模式</strong>（用户视图）→ <strong>概念模式</strong>（逻辑结构）→ <strong>内模式</strong>（物理存储）</li>
+          <li><strong>概念模式</strong>（模式）：全体数据的逻辑结构和特征描述，只涉及行的描述不涉及值</li>
+          <li><strong>外模式</strong>（用户模式/子模式）：用户与数据库系统的接口</li>
+          <li><strong>内模式</strong>（存储模式）：数据物理结构和存储方式的描述</li>
           <li>外模式/概念模式映像 → 保证<strong>逻辑独立性</strong></li>
           <li>概念模式/内模式映像 → 保证<strong>物理独立性</strong></li>
         </ul>
         <h4>数据模型</h4>
         <ul>
-          <li><strong>关系模型</strong>：二维表，目前主流</li>
-          <li><strong>层次模型</strong>：树形结构</li>
-          <li><strong>网状模型</strong>：图形结构</li>
+          <li><strong>概念数据模型</strong>（信息模型）：按用户观点建模，如 E-R 模型，用于数据库设计</li>
+          <li><strong>基本数据模型</strong>：按计算机观点建模，用于 DBMS 实现——层次（树）、网状（图）、关系（二维表）、面向对象</li>
+          <li><strong>三要素</strong>：数据结构、数据操作、数据的约束条件</li>
         </ul>
         <h4>E-R 模型（下午必考）</h4>
         <ul>
           <li><strong>实体</strong>（矩形）、<strong>属性</strong>（椭圆）、<strong>联系</strong>（菱形）</li>
           <li>联系类型：1:1、1:n、m:n</li>
+          <li>属性分类：<strong>简单/复合</strong>（可否再分）、<strong>单值/多值</strong>（双椭圆）、<strong>NULL 属性</strong>、<strong>派生属性</strong>（虚椭圆，可由其他属性导出，如"年龄"可由出生日期导出）</li>
+          <li>扩充 E-R 模型：<strong>弱实体</strong>（双矩形，依赖其他实体存在）、特殊化、概括、聚集</li>
           <li>E-R 图转关系模式：每个实体转一个关系；1:1 联系合并到任一方；1:n 联系在 n 方加外键；<strong>m:n 联系必须单独转成关系模式</strong>，主键是双方主键的组合</li>
         </ul>
-        <div class="callout exam"><div class="callout-title">🎯 下午题套路</div>补充 E-R 图中的实体/联系、判断联系类型、把 E-R 图转成关系模式并指出主键外键。看到 m:n 就要想到单独建表。</div>`
+        <div class="callout exam"><div class="callout-title">🎯 下午题套路</div>补充 E-R 图中的实体/联系、判断联系类型、把 E-R 图转成关系模式并指出主键外键。看到 m:n 就要想到单独建表；看到"双矩形/双椭圆/虚椭圆"要能说出弱实体/多值属性/派生属性。</div>`
       },
       {
         title: '5.2 关系代数与 SQL',
         html: `<h3>5.2 关系代数与 SQL</h3>
+        <h4>关系的基本概念</h4>
+        <ul>
+          <li><strong>元数（目/度）</strong>：属性的个数；<strong>基数</strong>：元组的个数</li>
+          <li><strong>候选码</strong>：能唯一标识元组的属性或属性组；多个候选码中选定一个为<strong>主码</strong></li>
+          <li><strong>主属性</strong>：包含在任何一个候选码中的属性；其余为非主属性</li>
+          <li><strong>外码</strong>：不是本关系的码，但是其他关系的码</li>
+          <li><strong>全码</strong>：所有属性组共同构成候选码（如"学生选课"若只有学号+课号两列时…实际全码典型例：关系模式只有码本身）</li>
+          <li>三种关系类型：基本关系（基表）、查询表、<strong>视图表（虚表，只存定义）</strong></li>
+        </ul>
+        <h4>三类完整性约束</h4>
+        <ul>
+          <li><strong>实体完整性</strong>：主属性不能取空值</li>
+          <li><strong>参照完整性</strong>：外码的值要么为空，要么等于被参照关系中某个元组的主码值</li>
+          <li><strong>用户自定义完整性</strong>：针对具体应用的语义约束</li>
+        </ul>
         <h4>关系代数运算</h4>
         <ul>
-          <li><strong>并（∪）、交（∩）、差（−）</strong>：集合运算，要求属性个数和类型相同</li>
-          <li><strong>投影（π）</strong>：选择列（垂直方向）</li>
-          <li><strong>选择（σ）</strong>：选择行（水平方向）</li>
-          <li><strong>连接（⋈）</strong>：按条件合并两个关系。自然连接会去掉重复属性</li>
-          <li><strong>除（÷）</strong>：用于"全部"类查询（如"选修了所有课程的学生"）</li>
+          <li><strong>5 种基本运算</strong>：并（∪）、差（−）、广义笛卡尔积（×）、投影（π，垂直选列）、选择（σ，水平选行）</li>
+          <li><strong>扩展运算</strong>：交（∩）、连接（⋈）、除（÷，用于"全部/所有"类查询）</li>
+          <li><strong>自然连接</strong>：按同名属性相等连接，并<strong>去掉重复列</strong></li>
+          <li><strong>外连接</strong>（处理缺失信息，填 NULL）：<strong>左外连接</strong>保留左表全部元组、<strong>右外连接</strong>保留右表全部元组、<strong>全外连接</strong>两者都保留</li>
         </ul>
-        <h4>SQL 语句</h4>
+        <h4>SQL 体系结构与常用语句</h4>
+        <ul>
+          <li>SQL 三级模式对应：<strong>视图 → 外模式，基本表 → 模式，存储文件 → 内模式</strong></li>
+          <li><strong>视图</strong>：从一个或多个基本表/视图导出的<strong>虚拟表</strong>，数据库只存其<strong>定义</strong>（存放在数据字典中），查询时动态生成</li>
+          <li><strong>索引</strong>：CREATE [UNIQUE] [CLUSTER] INDEX——UNIQUE 唯一索引；CLUSTER 聚集索引（索引项顺序与物理顺序一致）</li>
+          <li><strong>访问控制</strong>：GRANT 授权 / REVOKE 收权；WITH GRANT OPTION 允许转授；PUBLIC 授予全体用户</li>
+        </ul>
         <div class="code">-- 基本查询
 SELECT 列名 FROM 表名 WHERE 条件 GROUP BY 列名 HAVING 条件 ORDER BY 列名;
 
 -- 示例：查询每个部门平均工资大于 8000 的部门
 SELECT dept, AVG(salary) FROM emp
-GROUP BY dept HAVING AVG(salary) > 8000;</div>
-        <div class="callout warn"><div class="callout-title">⚠️ 易错点</div>WHERE 是对分组<strong>前</strong>的记录过滤，HAVING 是对分组<strong>后</strong>的组过滤。聚合函数（COUNT/SUM/AVG/MAX/MIN）不能出现在 WHERE 中。</div>`
+GROUP BY dept HAVING AVG(salary) > 8000;
+
+-- 集合查询：INTERSECT 交、UNION 并、EXCEPT 差（真题考过 INTERSECT）
+(SELECT 身份证号, 姓名 FROM Students WHERE 性别='女')
+INTERSECT
+(SELECT 身份证号, 姓名 FROM Teachers WHERE 工资>=3500);</div>
+        <div class="callout warn"><div class="callout-title">⚠️ 易错点</div>① WHERE 过滤分组<strong>前</strong>的记录，HAVING 过滤分组<strong>后</strong>的组；聚合函数不能出现在 WHERE 中。② 空值在聚集函数中被忽略，但 GROUP BY 时 NULL 作为一个独立的组。③ LIKE 中 % 匹配任意串、_ 匹配单个字符。④ 视图是"虚拟表"，真题考过"数据字典中保存的是视图定义"。</div>`
       },
       {
         title: '5.3 规范化理论（重点）',
         html: `<h3>5.3 规范化理论</h3>
         <h4>函数依赖</h4>
         <ul>
-          <li><strong>完全函数依赖</strong>：属性 B 完全依赖于属性组 A 的整体</li>
-          <li><strong>部分函数依赖</strong>：B 只依赖于 A 的一部分</li>
-          <li><strong>传递函数依赖</strong>：A→B, B→C，则 C 传递依赖于 A</li>
+          <li><strong>平凡依赖</strong>：X→Y 且 Y ⊆ X（如 学号→学号）；<strong>非平凡依赖</strong>：Y 不属于 X——讨论规范化时默认指非平凡依赖</li>
+          <li><strong>完全函数依赖</strong>：属性 B 依赖于属性组 A 的整体，去掉任一真子集都不成立</li>
+          <li><strong>部分函数依赖</strong>：B 只依赖于 A 的一部分（复合码时才可能出现）</li>
+          <li><strong>传递函数依赖</strong>：X→Y，Y⇏X，Y→Z，则 Z 传递依赖于 X（注意 Y 不能反过来决定 X）</li>
         </ul>
+        <h4>Armstrong 公理系统</h4>
+        <div class="formula">三条推理规则：
+A1 自反律：若 Y ⊆ X，则 X→Y
+A2 增广律：若 X→Y，则 XZ→YZ
+A3 传递律：若 X→Y，Y→Z，则 X→Z
+三条推导规则：合并规则、伪传递规则、分解规则</div>
+        <h4>求候选码（真题计算题方法）</h4>
+        <div class="callout tip"><div class="callout-title">💡 实用套路</div>① 把属性按 F 中的出现情况分类：只在箭头左边出现（L 类，必在候选码中）、只在右边出现（R 类，必不在）、两边都有（LR 类）、都不出现（N 类，必在候选码中）；② L 类 + N 类属性求闭包，若已覆盖全部属性，它们就是唯一候选码；否则逐个加入 LR 类属性再试。</div>
         <h4>范式（从低到高）</h4>
         <table>
           <tr><th>范式</th><th>要求</th></tr>
-          <tr><td>1NF</td><td>属性不可再分（消除重复组）</td></tr>
+          <tr><td>1NF</td><td>属性不可再分（原子性）</td></tr>
           <tr><td>2NF</td><td>在 1NF 基础上，消除非主属性对码的<strong>部分依赖</strong></td></tr>
           <tr><td>3NF</td><td>在 2NF 基础上，消除非主属性对码的<strong>传递依赖</strong></td></tr>
-          <tr><td>BCNF</td><td>在 3NF 基础上，消除主属性对码的部分和传递依赖</td></tr>
+          <tr><td>BCNF</td><td>每个决定因素（X→Y 的 X）都必须包含码，消除主属性对码的部分和传递依赖</td></tr>
         </table>
-        <p>规范化过程通过<strong>模式分解</strong>实现，把低范式关系分解成多个高范式关系，减少数据冗余和更新异常。</p>
-        <div class="callout"><div class="callout-title">📌 判断口诀</div>1NF 看属性是否原子；2NF 看是否存在"部分依赖"（复合主键时特别容易出现）；3NF 看是否存在"传递依赖"。</div>`
+        <p>产生冗余和异常的两个根源：<strong>部分依赖</strong>和<strong>传递依赖</strong>。规范化通过<strong>模式分解</strong>实现。</p>
+        <h4>模式分解的三种等价情况</h4>
+        <ul>
+          <li>分解具有<strong>无损连接性</strong>（不丢失信息，可通过自然连接恢复原关系）</li>
+          <li>分解<strong>保持函数依赖</strong>（F 在各子模式上的投影并起来语义等价）</li>
+          <li>既无损连接又保持函数依赖（最理想）</li>
+        </ul>
+        <div class="callout"><div class="callout-title">📌 判断口诀</div>1NF 看属性是否原子；2NF 看是否存在"部分依赖"（复合主键时特别容易出现）；3NF 看是否存在"传递依赖"；BCNF 看所有箭头左边是否都含码。</div>`
       },
       {
         title: '5.4 并发控制与事务',
@@ -752,16 +802,57 @@ GROUP BY dept HAVING AVG(salary) > 8000;</div>
         </ul>
         <h4>封锁协议</h4>
         <ul>
-          <li><strong>共享锁（S 锁/读锁）</strong>：可多个事务同时加</li>
-          <li><strong>排他锁（X 锁/写锁）</strong>：只允许一个事务加</li>
-          <li><strong>两段锁协议</strong>：加锁阶段和解锁阶段分开，可保证可串行化调度</li>
-        </ul>`
+          <li><strong>共享锁（S 锁/读锁）</strong>：加 S 锁后只能读不能改，其他事务也只能再加 S 锁</li>
+          <li><strong>排他锁（X 锁/写锁）</strong>：只允许一个事务加，加 X 锁后其他事务不能加任何锁</li>
+          <li><strong>三级封锁协议</strong>：一级——修改前加 X 锁直到事务结束（解决<strong>丢失修改</strong>）；二级——一级 + 读前加 S 锁读完即释放（解决<strong>读脏数据</strong>，但不保证可重复读）；三级——一级 + 读前加 S 锁直到事务结束（解决<strong>丢失修改、读脏数据、不可重复读</strong>全部三个）</li>
+          <li><strong>两段锁协议</strong>：加锁阶段和解锁阶段分开，可保证可串行化调度（但不保证不发生死锁）</li>
+        </ul>
+        <h4>故障类型与备份恢复</h4>
+        <ul>
+          <li><strong>四类故障</strong>：事务内部故障（运算溢出、死锁被选为牺牲品）、系统故障/软故障（停电、OS 故障）、介质故障/硬故障（磁盘损坏，几率小但破坏性最大）、计算机病毒</li>
+          <li>恢复的基本原理：<strong>建立数据冗余</strong>，手段是<strong>数据转储</strong> + <strong>登记日志文件</strong></li>
+          <li>转储方式：<strong>静态</strong>（期间禁止存取/修改）/ <strong>动态</strong>（允许）；<strong>海量</strong>（每次全量）/ <strong>增量</strong>（只转上次转储后更新的数据）</li>
+          <li><strong>事务恢复三步骤</strong>：反向扫描日志找该事务的更新操作 → 执行逆操作 → 继续反向扫描直到事务开始标志</li>
+        </ul>
+        <div class="callout exam"><div class="callout-title">🎯 记忆点</div>"软故障=系统故障，硬故障=介质故障；介质故障发生几率小但破坏性最大"——这三个对应关系上午直接考概念。</div>`
+      },
+      {
+        title: '5.5 分布式数据库与数据仓库',
+        html: `<h3>5.5 分布式数据库与数据仓库</h3>
+        <h4>分布式数据库的四种透明性（高频选择题）</h4>
+        <table>
+          <tr><th>透明级别</th><th>用户不需要知道什么</th></tr>
+          <tr><td><strong>分片透明</strong>（级别最高）</td><td>逻辑上访问的表具体是怎么分块存储的</td></tr>
+          <tr><td><strong>复制透明</strong></td><td>数据复制到哪些节点、如何复制</td></tr>
+          <tr><td><strong>位置透明</strong></td><td>数据存放的物理位置</td></tr>
+          <tr><td><strong>逻辑透明</strong>（级别最低）</td><td>局部场地使用的是哪种数据模型</td></tr>
+        </table>
+        <h4>分布式数据库四性质</h4>
+        <ul>
+          <li><strong>共享性</strong>：数据存储在不同结点、数据共享</li>
+          <li><strong>自治性</strong>：每结点对本地数据独立管理</li>
+          <li><strong>可用性</strong>：某场地故障时可用其他场地的副本，整个系统不瘫痪（<strong>真题考过</strong>）</li>
+          <li><strong>分布性</strong>：数据在不同场地上存储</li>
+        </ul>
+        <p>体系结构：全局外模式 → 全局概念模式 → <strong>分片模式</strong> → <strong>分布模式</strong> → 局部概念模式 → 局部内模式（全局的多四层）。</p>
+        <h4>数据仓库</h4>
+        <ul>
+          <li><strong>四大特征</strong>：面向主题的、集成的、相对稳定的、<strong>反映历史变化</strong>的数据集合，用于支持管理决策</li>
+          <li><strong>ETL</strong>：抽取 Extraction、转换 Transformation、加载 Loading</li>
+          <li><strong>三类</strong>：企业仓库、数据集市、虚拟仓库</li>
+        </ul>
+        <div class="callout exam"><div class="callout-title">🎯 高频辨析</div>"分片透明 > 复制透明 > 位置透明 > 逻辑透明"——透明级别越高，用户越省心。真题常给一句描述让你选是哪种透明或哪个性质（如"副本可用"=可用性）。</div>`
       }
     ],
     quiz: [
       { q: '在 E-R 模型向关系模式转换时，m:n 联系应（ ）。', options: ['合并到任一端实体', '合并到 n 端实体', '单独转换为一个关系模式', '忽略不处理'], answer: 2, explain: 'm:n 联系必须单独转换为一个关系模式，其主键是两端实体主键的组合。' },
       { q: '关系模式 R 满足 1NF，且不存在非主属性对码的部分函数依赖，则 R 最高满足（ ）。', options: ['1NF', '2NF', '3NF', 'BCNF'], answer: 1, explain: '消除非主属性对码的部分函数依赖即达到 2NF。' },
-      { q: '事务的"要么全做，要么全不做"体现的是（ ）特性。', options: ['原子性', '一致性', '隔离性', '持久性'], answer: 0, explain: '原子性（Atomicity）要求事务是不可分割的工作单位，要么全部执行，要么全部不执行。' }
+      { q: '事务的"要么全做，要么全不做"体现的是（ ）特性。', options: ['原子性', '一致性', '隔离性', '持久性'], answer: 0, explain: '原子性（Atomicity）要求事务是不可分割的工作单位，要么全部执行，要么全部不执行。' },
+      { q: '关系模式 R<U,F>，U={A,B,C,D}，F={A→BC, B→D}，则 R 的候选码为（ ）。', options: ['A', 'B', 'C', 'D'], answer: 0, explain: 'A 只出现在依赖左部（L类）必入候选码；求闭包 A⁺={A,B,C,D} 已覆盖全部属性，故候选码唯一为 A。方法：L类+N类属性入码，求闭包验证。' },
+      { q: '"当某一场地故障时，系统可以使用其他场地上的副本而不至于使整个系统瘫痪"，这是分布式数据库的（ ）。', options: ['共享性', '自治性', '可用性', '分布性'], answer: 2, explain: '可用性指某场地故障时系统可使用其他场地上的副本继续运行。（2020 下真题）' },
+      { q: '为 user 表创建 user1 视图后，数据字典中保存的是（ ）。', options: ['user1 视图中的全部数据', 'user1 视图的定义', 'user 表的副本', '查询结果缓存'], answer: 1, explain: '视图是虚拟表，数据库只存放视图的定义（在数据字典中），数据仍存于基本表，查询时动态生成。（真题）' },
+      { q: '三级封锁协议中，能同时防止丢失修改、读脏数据和不可重复读的是（ ）。', options: ['一级封锁协议', '二级封锁协议', '三级封锁协议', '一级加二级'], answer: 2, explain: '三级封锁协议在读数据前加 S 锁且直到事务结束才释放，可防止全部三类数据不一致。' },
+      { q: '在 E-R 图中，用双椭圆表示的属性是（ ）。', options: ['派生属性', '多值属性', '复合属性', 'NULL 属性'], answer: 1, explain: 'E-R 图构件：双椭圆=多值属性，虚椭圆=派生属性，双矩形=弱实体集。' }
     ]
   },
 
