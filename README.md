@@ -18,6 +18,9 @@ ruankao-software-designer/
 │       ├── data-afternoon.js   # 下午 6 道大题专项 + 测验题
 │       ├── data-exam-bank.js   # ★ 73 道历年真题原题（2020下/2022上/2022下）
 │       └── app.js              # 交互逻辑（导航 / 进度 / 刷题 / 复习 / 错题本 / 真题）
+├── notes/                      # ★ 130 页《三色笔记》清洗版（7 个分卷 + 逐页索引）
+│   ├── INDEX.md                # 逐页定位表：查考点在哪一页
+│   └── notes-XXX-XXX.md        # 按页切分的笔记全文
 └── README.md
 ```
 

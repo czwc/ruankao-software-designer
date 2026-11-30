@@ -775,7 +775,7 @@ CIDR：192.168.1.0/24 → 掩码前 24 位为 1</div>
           <tr><td><strong>迭代</strong></td><td>反复打磨</td><td>需求不完全明确 —— 做一版、改一版，越来越完整</td></tr>
           <tr><td><strong>增量</strong></td><td>一块一块加</td><td>项目大、想早点用上 —— 先交核心功能，再逐步加</td></tr>
           <tr><td><strong>螺旋</strong></td><td>每轮都查风险</td><td>大型、高风险 —— 瀑布+原型+<strong>风险分析</strong></td></tr>
-          <tr><td><strong>V 模型</strong></td><td>测试跟着开发走</td><td>强调早规划测试 —— 需求↔验收，设计↔单元</td></tr>
+          <tr><td><strong>V 模型</strong></td><td>瀑布的变体，测试跟着开发走</td><td>强调早规划测试 —— 需求↔验收，设计↔单元</td></tr>
           <tr><td><strong>喷泉</strong></td><td>面向对象、无间隙</td><td>面向对象项目 —— 各阶段没有明显界限</td></tr>
         </table>
 
@@ -891,6 +891,13 @@ CIDR：192.168.1.0/24 → 掩码前 24 位为 1</div>
         </table>
         <div class="callout warn"><div class="callout-title">⚠️ 别把 CMM 和 CMMI 混了</div>软考常考"CMM 2 级=可重复级"或"CMMI 4 级=量化管理级"。注意 CMM 的 2 级与 CMMI 的 2 级名称不同，这是高频混淆点。</div>
         <p>级别越高，过程越规范、可预测。CMMI 另有连续式表示（按过程域能力等级 0-3 衡量），阶段式衡量组织整体成熟度。</p>
+
+        <h4>统一过程 UP（补充自《三色笔记》第 82 页）</h4>
+        <p>UP 是一种开发过程，三大特点：<strong>用例和风险驱动、以架构为中心、迭代并且增量</strong>。</p>
+        <div class="formula">四个阶段：起始（确认需求、风险评估）→ 精化（需求分析与架构设计）→ 构建（产生实现模型）→ 移交（β测试、交付系统）</div>
+        <p>每次迭代都是一次完整的软件开发过程，含五个核心工作流：<strong>需求、分析、设计、实现、测试</strong>。</p>
+        <div class="callout exam"><div class="callout-title">考法提示</div>UP 常考三大特点、四阶段顺序、五核心工作流。口诀：<strong>用例风险驱动，架构为中心，迭代又增量</strong>。</div>
+
         <h4>Gantt 图与 PERT 图</h4>
         <ul>
           <li><strong>Gantt 图（甘特图）</strong>：横道图，显示任务时间安排，不能反映任务间依赖关系</li>
