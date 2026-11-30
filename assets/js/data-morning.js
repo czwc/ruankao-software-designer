@@ -669,59 +669,151 @@ CIDR：192.168.1.0/24 → 掩码前 24 位为 1</div>
     desc: '上午分值最高的模块（13 分）！开发模型、需求分析、测试、质量、CMM、PERT 全覆盖。',
     sections: [
       {
-        title: '8.1 软件开发模型（第一课·四层讲透）',
-        examPattern: '上午单选 1-2 题：给场景关键词选模型；下午试题一 DFD 背景',
-        source: 'S3《软件设计师教程》第5版 · 软件过程；B+级真题 2020年11-29（喷泉模型）',
-        html: `<h3>8.1 软件开发模型</h3>
+        title: '8.0 预备课：软件工程到底在解决什么问题',
+        examPattern: '无直接考题 · 但决定你能否听懂后面所有章节',
+        source: 'S3《软件设计师教程》第5版 · 软件工程概述（概念性铺垫）',
+        html: `<h3>8.0 预备课：先别背模型，先搞懂问题</h3>
 
-        <div class="callout tip"><div class="callout-title">L1 直觉 · 一句话先有感觉</div>
-        开发模型就是"做软件的套路"。同样盖一栋楼，有人必须图纸定死才动工（瀑布），有人先搭个样板间给你看（原型），有人边住边改（迭代），有人先把最要紧的房间装好让你搬进去（增量）。<strong>考题本质：给你一句场景描述，问你用的是哪种套路。</strong></div>
+        <div class="callout tip"><div class="callout-title">这一节只有一个任务</div>
+        让你明白「软件开发模型」这个词是怎么来的。<strong>看完这一节，你不需要记住任何模型名字。</strong></div>
 
-        <h4>L2 原理 · 七大模型对比表（教材口径）</h4>
-        <table>
-          <tr><th>模型</th><th>核心特征（记忆点）</th><th>适用 / 不适用</th></tr>
-          <tr><td><strong>瀑布</strong></td><td>阶段线性顺序，前一阶段完成才进下一阶段</td><td>需求明确稳定；<strong>不适应变化</strong>，问题后期才暴露</td></tr>
-          <tr><td><strong>迭代</strong></td><td>反复精化，每次迭代产出更完整的版本</td><td>需求不完全明确，逐步完善</td></tr>
-          <tr><td><strong>增量</strong></td><td>分批交付，先交核心功能，再逐步加</td><td>大型项目需尽早交付核心；与迭代区别：<strong>增量是"分块给"，迭代是"反复改"</strong></td></tr>
-          <tr><td><strong>原型</strong></td><td>快速造一个能看的样品，用户看了才说清需求</td><td><strong>需求不明确</strong>；原型不是最终产品，验证完通常丢弃</td></tr>
-          <tr><td><strong>螺旋</strong></td><td>瀑布 + 原型 + <strong>每轮都做风险分析</strong></td><td>大型、高风险项目；看到"风险"两字优先想它</td></tr>
-          <tr><td><strong>V 模型</strong></td><td>开发与测试一一对应（需求↔验收，概要设计↔系统，详细设计↔单元）</td><td>强调测试贯穿、早规划测试</td></tr>
-          <tr><td><strong>喷泉</strong></td><td><strong>面向对象</strong>，以用户需求为动力，迭代且<strong>各阶段无明显界限</strong>（无间隙），支持重用</td><td>面向对象项目；特点不含"阶段界限明显"</td></tr>
-        </table>
+        <h4>先从一件真实的事说起</h4>
+        <p>假设你和一个朋友合伙写一个点餐小程序。你们商量了一句"能点菜、能结账"，就各自开工了。</p>
+        <p>三周后你把页面做好了，他才发现他以为的"点菜"是要能按桌号下单。你们互相怨，重写一遍。又过两周，客户说"其实我还想要会员折扣"——改动更大了。</p>
+        <p>最后你们熬了三个月，交付的东西跟客户想要的还是对不上。</p>
 
-        <h4>敏捷家族（高频，单独记）</h4>
-        <ul>
-          <li><strong>Scrum</strong>：Sprint 固定迭代、每日站会、产品负责人(PO)、Scrum Master、产品待办列表</li>
-          <li><strong>XP 极限编程</strong>：结对编程、TDD 测试驱动、持续集成、重构、简单设计</li>
-          <li><strong>敏捷宣言</strong>：个体互动 > 流程工具；可工作软件 > 详尽文档；客户合作 > 合同谈判；响应变化 > 遵循计划</li>
-        </ul>
+        <h4>问题出在哪？</h4>
+        <p>不是代码写得不好。是<strong>做事没有章法</strong>：需求没说清就开工、问题拖到最后才发现、变化来了不知道怎么接。</p>
+        <p>软件越大，这种混乱越致命。于是有人专门研究"怎么让写软件这件事变得可控"，这就是<strong>软件工程</strong>。</p>
 
-        <div class="callout exam"><div class="callout-title">L3 考法 · 真题怎么问（结论先行）</div>
-        <strong>看到这些关键词，直接条件反射：</strong><br>
-        "需求不明确 / 用户说不清" → <strong>原型</strong>（或敏捷）<br>
-        "风险分析 / 高风险" → <strong>螺旋</strong><br>
-        "测试与开发对应 / 尽早测试" → <strong>V 模型</strong><br>
-        "面向对象 / 无间隙 / 阶段界限模糊" → <strong>喷泉</strong><br>
-        "分批交付 / 核心功能先上线" → <strong>增量</strong><br>
-        "反复修改 / 逐步精化" → <strong>迭代</strong><br>
-        "需求明确、阶段固定" → <strong>瀑布</strong><br>
-        <span style="color:var(--text-3)">解题步骤：圈场景关键词 → 匹配上面映射 → 排除法看选项措辞。</span></div>
+        <div class="formula">软件工程 = 用一套有章法的流程，代替靠个人天赋和碰运气</div>
 
-        <div class="callout exam"><div class="callout-title">🎯 真题锚点 · 2020年11月 第29题</div>
-        喷泉模型是一种适合于面向（　）开发方法的软件过程模型。<br>
-        A.对象　B.数据　C.数据流　D.事件<br>
-        <strong>答案 A（对象）</strong>。同题第二问"特点不包括"答案是"开发活动之间存在明显的界限"——喷泉恰恰是<strong>无间隙</strong>的。<br>
-        <span style="color:var(--text-3)">（注：该真题 PDF 提取时把相邻两题的文字连在了一起，此处取可靠的第一空；请以原卷为准。）</span></div>
+        <h4>那「开发模型」又是什么？</h4>
+        <p>章法说起来抽象，落到具体做法上，就变成一个个套路：<strong>先做什么、后做什么、什么时候算完成、需求变了怎么办</strong>。这些套路，就叫「开发模型」。</p>
+        <p>你可以把它理解成<strong>做软件的几种"路线图"</strong>。不同的路线，适合的场景不同。</p>
 
-        <div class="callout warn"><div class="callout-title">L4 陷阱 · 三个最易错点</div>
-        ❶ <strong>迭代 vs 增量</strong>：迭代是"反复改同一块"，增量是"一块一块加"。题干出现"逐步精化/反复"选迭代，"分批/核心先行"选增量。<br>
-        ❷ <strong>原型要做出来给人看，但验证完就丢</strong>，不是交付品——这个坑考过"原型即为最终系统"的错误说法。<br>
-        ❸ <strong>喷泉 ≠ 瀑布</strong>：喷泉是无间隙、面向对象；瀑布是阶段界限分明。二者几乎相反。<br>
-        <strong>口诀</strong>：需求不清找原型，风险当头用螺旋；测试对应是 V 型，对象无隙是喷泉。</div>`
+        <div class="callout exam"><div class="callout-title">现在你只需要记住这一句</div>
+        <strong>开发模型 = 做软件的路线图，规定步骤顺序和应对变化的方式。</strong><br>
+        考试不会问你这句定义，但后面所有模型题，本质都是"给你一个场景，问你该走哪条路线"。</div>
+
+        <div class="callout tip"><div class="callout-title">准备好了吗</div>
+        下一节 <strong>8.1 只讲瀑布模型</strong>——最古老、最好懂的一条路线。一次只学一个，学完你就知道这类题怎么做了。</div>`
       },
       {
-        title: '8.2 需求分析',
-        html: `<h3>8.2 需求分析</h3>
+        title: '8.1 瀑布模型（第一课：一次只学一个）',
+        examPattern: '上午单选：给场景关键词选模型 · "需求明确、阶段固定" → 瀑布',
+        source: 'S3《软件设计师教程》第5版 · 瀑布模型；B+级真题 2020年11-29（模型辨析类）',
+        html: `<h3>8.1 瀑布模型</h3>
+
+        <div class="callout tip"><div class="callout-title">这节课只做一件事</div>
+        把瀑布模型讲透。<strong>其他六个模型这节课一律不讲</strong>，下一课再说。你现在不需要对比，只需要认识这一个。</div>
+
+        <h4>一句话认识它</h4>
+        <p>瀑布模型就是<strong>像盖楼一样，一步做完才做下一步，绝不回头</strong>。</p>
+        <p>瀑布的水只会往下流，流到底就结束了——这个名字就是这么来的。</p>
+
+        <h4>用写论文来理解（你可能经历过）</h4>
+        <table>
+          <tr><th>论文的阶段</th><th>瀑布模型的对应阶段</th><th>必须交的东西</th></tr>
+          <tr><td>想清楚写什么</td><td>需求分析</td><td>需求说明书</td></tr>
+          <tr><td>列大纲、定结构</td><td>概要设计</td><td>设计文档</td></tr>
+          <tr><td>细化每一章怎么写</td><td>详细设计</td><td>详细设计文档</td></tr>
+          <tr><td>动笔写</td><td>编码实现</td><td>程序代码</td></tr>
+          <tr><td>检查修改</td><td>测试</td><td>测试报告</td></tr>
+          <tr><td>提交、以后再看</td><td>运行维护</td><td>——</td></tr>
+        </table>
+        <p>关键规则：<strong>上一阶段的"交的东西"没完成，就不准进下一阶段</strong>。就像论文大纲没定，不许开始写正文。</p>
+
+        <div class="formula">需求分析 → 概要设计 → 详细设计 → 编码 → 测试 → 维护<br>（单向、顺序、每阶段有明确产出）</div>
+
+        <h4>它的好处（为什么曾经最流行）</h4>
+        <ul>
+          <li>简单：每一步该干什么清清楚楚</li>
+          <li>好管：进度看得见，文档齐全</li>
+          <li>适合<strong>需求一开始就明确、几乎不变</strong>的项目</li>
+        </ul>
+
+        <h4>它的致命问题（考试最爱考）</h4>
+        <ul>
+          <li><strong>怕变化</strong>：需求中途变了，前面全白做，改起来代价极大</li>
+          <li><strong>问题暴露太晚</strong>：bug 要到测试阶段才发现，而那时已经写完了，返工贵</li>
+          <li><strong>用户很晚才见到东西</strong>：做完才能看，发现不对已经来不及</li>
+        </ul>
+
+        <div class="callout exam"><div class="callout-title">考试怎么考你（本课重点）</div>
+        题干出现这些词，就是在说瀑布：<br>
+        <strong>"需求明确" / "需求稳定" / "阶段顺序固定" / "前一阶段完成后才进入下一阶段"</strong><br><br>
+        <strong>做一道最简单的：</strong><br>
+        某项目需求明确且基本不变，开发过程严格按阶段顺序推进，最适合的开发模型是（　）。<br>
+        A. 原型模型　B. 瀑布模型　C. 螺旋模型　D. 敏捷开发<br>
+        <strong>答案 B。</strong>理由：需求明确 + 阶段固定 = 瀑布的两个招牌特征。<br>
+        <span style="color:var(--text-3)">这题在章节测验里也有，学完这节就去做第 1 题。</span></div>
+
+        <div class="callout warn"><div class="callout-title">一个最容易踩的坑</div>
+        别把瀑布和"落后/不好"划等号。它<strong>在需求稳定的项目里依然是最优解</strong>——比如写一个接口规范固定的底层模块。<br>
+        考试问的是"适合什么场景"，不是"哪个模型更先进"。</div>
+
+        <div class="callout tip"><div class="callout-title">这一课你只要带走三句话</div>
+        ❶ 瀑布 = 单向顺序、一步做完才做下一步。<br>
+        ❷ 优点：简单好管；缺点：怕变化、问题暴露晚。<br>
+        ❸ 看到"需求明确、阶段固定" → 选瀑布。<br><br>
+        就这些。下一课我们再看需求不明确时该怎么办（原型、迭代、增量）。</div>`
+      },
+      {
+        title: '8.2 其余六种模型（第二课，学完 8.1 再来看）',
+        examPattern: '上午单选 1-2 题：给场景关键词选模型',
+        source: 'S3《软件设计师教程》第5版 · 软件过程；B+级真题 2020年11-29（喷泉模型）',
+        html: `<h3>8.2 其余六种模型</h3>
+
+        <div class="callout tip"><div class="callout-title">先确认一件事</div>
+        如果你还没学 8.1（瀑布模型），<strong>先回去学那一节</strong>。这一课默认你已经知道瀑布是什么，我们只讲它"应付不了变化"时，人们又想出了哪些别的路线。</div>
+
+        <h4>六个模型，各记住一个钩子就够</h4>
+        <table>
+          <tr><th>模型</th><th>记住这一个词</th><th>什么时候选它</th></tr>
+          <tr><td><strong>原型</strong></td><td>做个样品给人看</td><td>用户说不清要什么 —— 先做个能看的，让他看了再说</td></tr>
+          <tr><td><strong>迭代</strong></td><td>反复打磨</td><td>需求不完全明确 —— 做一版、改一版，越来越完整</td></tr>
+          <tr><td><strong>增量</strong></td><td>一块一块加</td><td>项目大、想早点用上 —— 先交核心功能，再逐步加</td></tr>
+          <tr><td><strong>螺旋</strong></td><td>每轮都查风险</td><td>大型、高风险 —— 瀑布+原型+<strong>风险分析</strong></td></tr>
+          <tr><td><strong>V 模型</strong></td><td>测试跟着开发走</td><td>强调早规划测试 —— 需求↔验收，设计↔单元</td></tr>
+          <tr><td><strong>喷泉</strong></td><td>面向对象、无间隙</td><td>面向对象项目 —— 各阶段没有明显界限</td></tr>
+        </table>
+
+        <div class="callout warn"><div class="callout-title">头号坑：迭代 vs 增量</div>
+        这两个最容易混，用方向区分：<br>
+        <strong>迭代 = 纵向反复打磨同一块</strong>（同一块越改越精细）<br>
+        <strong>增量 = 横向一块一块加</strong>（先给核心，再给别的）<br>
+        题干说"反复精化/逐步完善" → 迭代；说"分批交付/核心先行" → 增量。</div>
+
+        <h4>敏捷家族（单独记，别和上面混）</h4>
+        <ul>
+          <li><strong>Scrum</strong>：固定长度的 Sprint 迭代、每日站会、产品负责人(PO)、Scrum Master</li>
+          <li><strong>XP 极限编程</strong>：结对编程、TDD 测试驱动、持续集成、重构</li>
+          <li><strong>敏捷宣言</strong>：个体互动 > 流程工具；可工作软件 > 详尽文档；响应变化 > 遵循计划</li>
+        </ul>
+
+        <div class="callout exam"><div class="callout-title">关键词 → 模型 速查表</div>
+        "需求不明确 / 用户说不清" → <strong>原型</strong><br>
+        "风险分析 / 高风险" → <strong>螺旋</strong><br>
+        "测试与开发对应 / 尽早测试" → <strong>V 模型</strong><br>
+        "面向对象 / 无间隙" → <strong>喷泉</strong><br>
+        "分批交付 / 核心先上线" → <strong>增量</strong><br>
+        "反复修改 / 逐步精化" → <strong>迭代</strong><br>
+        "需求明确 / 阶段固定" → <strong>瀑布</strong></div>
+
+        <div class="callout exam"><div class="callout-title">真题锚点 · 2020年11月 第29题</div>
+        喷泉模型是一种适合于面向（　）开发方法的软件过程模型。<br>
+        A.对象　B.数据　C.数据流　D.事件<br>
+        <strong>答案 A（对象）</strong>。同题第二问"特点不包括"的答案是"开发活动之间存在明显的界限"——喷泉恰恰是<strong>无间隙</strong>的。<br>
+        <span style="color:var(--text-3)">（注：该真题 PDF 提取时把相邻两题文字连在了一起，此处取可靠的第一空；请以原卷为准。）</span></div>
+
+        <div class="callout tip"><div class="callout-title">总口诀</div>
+        需求不清找原型，风险当头用螺旋；<br>
+        测试对应是 V 型，对象无隙是喷泉。</div>`
+      },
+      {
+        title: '8.3 需求分析',
+        html: `<h3>8.3 需求分析</h3>
         <h4>需求分类</h4>
         <ul>
           <li><strong>功能需求</strong>：系统要做什么</li>
@@ -740,8 +832,8 @@ CIDR：192.168.1.0/24 → 掩码前 24 位为 1</div>
         <p>建立需求与后续设计、代码、测试用例之间的对应关系，便于变更影响分析。</p>`
       },
       {
-        title: '8.3 软件设计',
-        html: `<h3>8.3 软件设计</h3>
+        title: '8.4 软件设计',
+        html: `<h3>8.4 软件设计</h3>
         <h4>内聚与耦合（必考）</h4>
         <div class="callout exam"><div class="callout-title">🎯 核心原则：高内聚、低耦合</div></div>
         <p><strong>内聚</strong>（模块内部联系紧密程度，越高越好）：偶然内聚 < 逻辑内聚 < 时间内聚 < 过程内聚 < 通信内聚 < 顺序内聚 < <strong>功能内聚</strong>（最高）</p>
@@ -755,8 +847,8 @@ CIDR：192.168.1.0/24 → 掩码前 24 位为 1</div>
         <p>基于数据流图，通过<strong>变换分析</strong>或<strong>事务分析</strong>把 DFD 转换为结构图。</p>`
       },
       {
-        title: '8.4 软件测试',
-        html: `<h3>8.4 软件测试</h3>
+        title: '8.5 软件测试',
+        html: `<h3>8.5 软件测试</h3>
         <h4>测试层级</h4>
         <table>
           <tr><th>测试</th><th>对象</th><th>依据</th></tr>
@@ -777,8 +869,8 @@ CIDR：192.168.1.0/24 → 掩码前 24 位为 1</div>
         <ul><li><strong>α 测试</strong>：开发方内部模拟用户测试</li><li><strong>β 测试</strong>：真实用户在实际环境测试</li></ul>`
       },
       {
-        title: '8.5 软件质量、维护与项目管理',
-        html: `<h3>8.5 软件质量、维护与项目管理</h3>
+        title: '8.6 软件质量、维护与项目管理',
+        html: `<h3>8.6 软件质量、维护与项目管理</h3>
         <h4>软件维护类型</h4>
         <ul>
           <li><strong>正确性维护</strong>：修复 bug</li>
