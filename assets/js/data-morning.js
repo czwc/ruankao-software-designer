@@ -1084,110 +1084,197 @@ CIDR：192.168.1.0/24 → 掩码前 24 位为 1</div>
 
   {
     id: 'm9', title: '面向对象与 UML/设计模式', icon: '🧩', score: 11, level: '高',
-    desc: '上午 11 分 + 下午 UML 建模必答题。设计模式和 UML 图是重中之重。',
+    desc: '上午 11 分 + 下午 UML 建模必答题。多态分类、UML 13图、23种设计模式、OOA/OOD 全覆盖。',
     sections: [
       {
         title: '9.1 面向对象基础',
+        examPattern: '上午单选：多态分类、静/动态绑定、对象三组成、类的三种类型',
+        source: 'A《教程》第5版 书页354；C+《三色笔记》第37页；B-《32小时通关》7.1.1',
         html: `<h3>9.1 面向对象基础</h3>
+        <div class="formula">面向对象 = 对象 + 类 + 继承 + 消息通信</div>
+
         <h4>三大特性</h4>
         <ul>
-          <li><strong>封装</strong>：隐藏对象内部实现，只暴露接口</li>
-          <li><strong>继承</strong>：子类复用父类属性和方法，分单继承和多继承</li>
-          <li><strong>多态</strong>：同一消息不同对象有不同响应。分<strong>编译时多态</strong>（重载）和<strong>运行时多态</strong>（重写/覆盖，通过动态绑定实现）</li>
+          <li><strong>封装</strong>：隐藏对象内部实现，只暴露接口。目的是让使用者和生产者分离</li>
+          <li><strong>继承</strong>：子类复用父类属性和方法，是类之间的一种关系</li>
+          <li><strong>多态</strong>：不同对象收到<strong>同一消息</strong>产生不同反应。<strong>由继承机制支持</strong></li>
         </ul>
+
+        <div class="callout exam"><div class="callout-title">🎯 教材原文：多态四分法（书页354，真题考过）</div>
+        多态分两大类四小类：<br>
+        <strong>通用的</strong>：❶ 参数多态（最纯粹，如泛型/模板）　❷ 包含多态（父子类型，最常见）<br>
+        <strong>特定的</strong>：❸ 过载多态（同名不同上下文）　❹ 强制多态（强制类型转换）<br>
+        <span style="color:var(--text-3)">另一常见问法：编译时多态=重载，运行时多态=重写（覆盖），靠动态绑定实现。</span></div>
+
+        <h4>静态绑定 vs 动态绑定（考概念）</h4>
+        <ul>
+          <li><strong>静态类型</strong>：编译时确定；<strong>动态类型</strong>：运行时确定</li>
+          <li><strong>静态绑定</strong>：编译时就绑定好方法；<strong>动态绑定</strong>：运行时按对象实际类型决定调用哪个方法，<strong>支持多态</strong></li>
+        </ul>
+
         <h4>核心概念</h4>
         <ul>
-          <li><strong>对象</strong>：类的实例，有状态（属性）和行为（方法）</li>
-          <li><strong>类</strong>：对象的抽象描述</li>
-          <li><strong>抽象</strong>：忽略细节，提取本质特征</li>
-          <li><strong>接口</strong>：操作的规范，不含实现</li>
-          <li><strong>消息</strong>：对象间交互的方式</li>
+          <li><strong>对象</strong>：基本运行实体，是类的实例。由<strong>对象名（标识）、属性、方法</strong>三部分组成</li>
+          <li><strong>类</strong>：对象的抽象；<strong>抽象</strong>：忽略细节提取本质；<strong>接口</strong>：操作规范不含实现；<strong>消息</strong>：对象间通信的构造</li>
         </ul>
-        <div class="callout"><div class="callout-title">📌 重载 vs 重写</div>重载（Overload）：同一类中同名不同参数，<strong>编译时</strong>多态；<br>重写（Override）：子类重新定义父类方法，<strong>运行时</strong>多态。</div>`
+
+        <div class="callout exam"><div class="callout-title">🎯 类的三种类型（真题考点）</div>
+        <ul>
+          <li><strong>实体类</strong>：对必须存储的信息建模，需<strong>长久保存</strong>（如"客户""订单"）</li>
+          <li><strong>边界类</strong>：系统<strong>内部与外部</strong>主角之间交互建模（如界面、接口）</li>
+          <li><strong>控制类</strong>：对一个/几个用例特有的<strong>控制行为</strong>建模，用例执行中被动出现</li>
+        </ul></div>
+
+        <div class="callout"><div class="callout-title">📌 重载 vs 重写（别混）</div>重载（Overload）：同一类中同名不同参数，<strong>编译时</strong>多态，与父子无关；<br>重写/覆盖（Override）：子类重新定义父类方法，同名同参，<strong>运行时</strong>多态。</div>`
       },
       {
         title: '9.2 UML 建模（下午必考）',
+        examPattern: '上午单选：四事物/四关系、图与视图对应、消息箭头；下午：补类图/用例图/活动图',
+        source: 'C+《三色笔记》第38–43页；B-《32小时通关》7.2；A《教程》第5版 第7章',
         html: `<h3>9.2 UML 建模</h3>
-        <h4>UML 图分类</h4>
+        <div class="callout tip"><div class="callout-title">先记住这句话</div>UML 是<strong>统一建模语言</strong>，和具体程序设计语言<strong>无关</strong>。它用图形把系统"画"出来。</div>
+
+        <h4>UML 三要素与四事物、四关系（上午高频）</h4>
+        <div class="formula">三要素：基本构造块 + 支配构造块的规则 + 公共机制<br>基本构造块：事物 + 关系 + 图</div>
         <table>
-          <tr><th>类型</th><th>包含图形</th></tr>
-          <tr><td>静态图（结构）</td><td>类图、对象图、包图、组件图、部署图</td></tr>
-          <tr><td>动态图（行为）</td><td>用例图、序列图（顺序图）、协作图、状态图、活动图</td></tr>
+          <tr><th>四种事物</th><th>作用</th><th>例子</th></tr>
+          <tr><td>结构事物</td><td>模型的<strong>静态</strong>部分</td><td>类、接口、用例、构件</td></tr>
+          <tr><td>行为事物</td><td>模型的<strong>动态</strong>部分</td><td>交互、活动、状态机</td></tr>
+          <tr><td>分组事物</td><td>模型的<strong>组织</strong>部分</td><td>包</td></tr>
+          <tr><td>注释事物</td><td>模型的<strong>解释</strong>部分</td><td>注解</td></tr>
         </table>
-        <h4>常用 UML 图详解</h4>
+        <p><strong>四种关系</strong>：<strong>依赖、关联、泛化、实现</strong>。其中关联分为组合和聚合（都是部分-整体，<strong>组合更强</strong>）。</p>
+
+        <h4>13 种图与五种视图（背这张表）</h4>
+        <table>
+          <tr><th>视图</th><th>包含的图</th></tr>
+          <tr><td>静态/结构</td><td>类图、对象图、构件图（组件图）、部署图、包图、组合结构图</td></tr>
+          <tr><td>动态/行为</td><td>用例图、活动图、状态图</td></tr>
+          <tr><td>交互图（属行为）</td><td>序列图（顺序图）、通信图（协作图）、交互概览图、时序图</td></tr>
+        </table>
+        <div class="callout exam"><div class="callout-title">🎯 图的关键词对应（选图题秒杀）</div>
+        对象随时间交互 → <strong>序列图</strong>；强调对象组织 → <strong>通信/协作图</strong>；单个对象状态变化 → <strong>状态图</strong>；业务流程+并发 → <strong>活动图</strong>；软件模块结构 → <strong>构件图</strong>；硬件节点部署 → <strong>部署图</strong>；某时刻对象快照 → <strong>对象图</strong>。</div>
+
+        <h4>三个高频细节（下午题常考）</h4>
         <ul>
-          <li><strong>用例图</strong>：描述系统功能需求，元素：参与者（Actor）、用例（Use Case）、关系（关联、包含 include、扩展 extend、泛化）</li>
-          <li><strong>类图</strong>：描述类的属性、方法以及类间关系（关联、聚合、组合、继承、依赖）</li>
-          <li><strong>序列图</strong>：按时间顺序描述对象间消息传递，强调<strong>时间顺序</strong></li>
-          <li><strong>协作图</strong>：强调对象间的<strong>组织关系</strong></li>
-          <li><strong>状态图</strong>：描述对象状态随事件的变化，针对<strong>单个对象</strong></li>
-          <li><strong>活动图</strong>：描述业务流程或活动流程，类似流程图，支持<strong>并发</strong></li>
-          <li><strong>组件图</strong>：描述软件组件的物理结构</li>
-          <li><strong>部署图</strong>：描述系统在硬件上的部署</li>
+          <li><strong>序列图消息箭头</strong>：同步消息=<strong>实心三角</strong>（阻塞等待返回）；异步消息=<strong>空心箭头</strong>；返回消息=<strong>虚线</strong>。序列图特有<strong>生命线</strong>和<strong>控制焦点</strong></li>
+          <li><strong>活动图</strong>：分岔与汇合是一条<strong>水平粗线</strong>，分支数=可同时运行的线程数，分岔下的活动可<strong>并行</strong></li>
+          <li><strong>用例图关系</strong>：包含 include = <strong>必须做</strong>；扩展 extend = <strong>可做可不做</strong>；泛化 = 一般/特殊</li>
         </ul>
-        <div class="callout exam"><div class="callout-title">🎯 下午题型</div>题目给出不完整的 UML 图（类图/用例图/活动图/状态图），要求补充缺失的类、方法、关系或状态。重点复习类图（多重度、关系类型）和用例图（include/extend 区别）。</div>
-        <h4>类之间的关系</h4>
+
+        <h4>类之间的关系（下午补类图必考）</h4>
         <ul>
           <li><strong>关联</strong>：普通联系，可带多重度（1、1..*、0..1 等）</li>
-          <li><strong>聚合</strong>：弱"整体-部分"，部分可独立存在（空心菱形）</li>
-          <li><strong>组合</strong>：强"整体-部分"，部分不能独立存在（实心菱形）</li>
-          <li><strong>依赖</strong>：临时使用关系（虚线箭头）</li>
-          <li><strong>泛化</strong>：继承关系（空心三角箭头）</li>
-        </ul>`
+          <li><strong>聚合</strong>：弱"整体-部分"，部分<strong>可独立存在</strong>（空心菱形）</li>
+          <li><strong>组合</strong>：强"整体-部分"，部分<strong>不能独立存在</strong>（实心菱形）</li>
+          <li><strong>依赖</strong>：临时使用（虚线箭头）</li>
+          <li><strong>泛化</strong>：继承（空心三角箭头）</li>
+        </ul>
+        <div class="callout tip"><div class="callout-title">下午题型</div>给不完整的类图/用例图/活动图，补类、方法、关系或状态。重点练类图（多重度+关系类型）和用例图（include/extend）。</div>`
       },
       {
-        title: '9.3 设计模式（重点 7 种）',
-        html: `<h3>9.3 设计模式</h3>
-        <p>设计模式分为三大类：<strong>创建型、结构型、行为型</strong>（GoF 23 种）。软考重点考下面几种：</p>
-        <h4>创建型模式</h4>
-        <ul>
-          <li><strong>单例模式（Singleton）</strong>：保证一个类只有一个实例。应用：配置管理器、线程池</li>
-          <li><strong>工厂方法（Factory Method）</strong>：子类决定创建哪种对象</li>
-          <li><strong>抽象工厂（Abstract Factory）</strong>：创建一系列相关对象</li>
-          <li><strong>建造者（Builder）</strong>：分步骤构建复杂对象</li>
-          <li><strong>原型模式（Prototype）</strong>：通过克隆创建对象</li>
-        </ul>
-        <h4>结构型模式</h4>
-        <ul>
-          <li><strong>适配器（Adapter）</strong>：转换接口，使不兼容的类能一起工作</li>
-          <li><strong>装饰器（Decorator）</strong>：动态地给对象增加职责，比继承更灵活</li>
-          <li><strong>代理（Proxy）</strong>：为对象提供代理以控制访问</li>
-          <li><strong>外观/门面（Facade）</strong>：为复杂子系统提供统一简单接口</li>
-        </ul>
-        <h4>行为型模式</h4>
-        <ul>
-          <li><strong>观察者（Observer）</strong>：一对多依赖，主题变化时通知所有观察者。应用：事件监听、MVC</li>
-          <li><strong>策略（Strategy）</strong>：定义算法族，可相互替换</li>
-          <li><strong>命令（Command）</strong>：把请求封装成对象</li>
-          <li><strong>责任链（Chain of Responsibility）</strong>：多个处理器依次处理请求</li>
-          <li><strong>状态（State）</strong>：状态改变时行为随之改变</li>
-          <li><strong>模板方法（Template Method）</strong>：定义算法骨架，子类实现具体步骤</li>
-        </ul>
-        <div class="callout exam"><div class="callout-title">🎯 高频考点</div>单例模式（全局唯一实例）、观察者模式（发布-订阅）、适配器模式（接口转换）、装饰器模式（动态扩展）、工厂模式（对象创建）是历年选择题和下午 Java/C++ 题的高频考点。</div>`
+        title: '9.3 设计模式（23 种全表 + 考法关键词）',
+        examPattern: '上午单选：给"意图/场景"选模式（几乎每年必考）；下午 Java/C++ 代码实现',
+        source: 'C+《三色笔记》第43–60页；B-《32小时通关》7.3；A《教程》第5版 书页398',
+        html: `<h3>9.3 设计模式（GoF 23 种）</h3>
+        <div class="callout tip"><div class="callout-title">考法就一种：给场景关键词，选模式</div>
+        不用背类图结构，<strong>把每个模式的"钩子词"记住</strong>就行。题干出现那个词，直接选。<strong>粗体是重点模式</strong>。</div>
+
+        <h4>创建型 5 种（解决"怎么创建对象"）</h4>
+        <table>
+          <tr><th>模式</th><th>钩子词（看到就选它）</th></tr>
+          <tr><td><strong>抽象工厂</strong> Abstract Factory</td><td>创建<strong>一系列</strong>相关对象，不指定具体类；多个产品系列</td></tr>
+          <tr><td><strong>建造者</strong> Builder</td><td><strong>复杂对象</strong>的构建与表示分离；同样构建过程得到不同表示</td></tr>
+          <tr><td><strong>工厂方法</strong> Factory Method</td><td><strong>子类决定</strong>实例化哪个类；实例化延迟到子类</td></tr>
+          <tr><td>原型 Prototype</td><td><strong>克隆/复制</strong>原型创建新对象；类的实例只有几种状态组合</td></tr>
+          <tr><td><strong>单例</strong> Singleton</td><td>保证<strong>唯一实例</strong> + 全局访问点（配置管理器、线程池）</td></tr>
+        </table>
+
+        <h4>结构型 7 种（解决"类与对象怎么组合"）</h4>
+        <table>
+          <tr><th>模式</th><th>钩子词</th></tr>
+          <tr><td><strong>适配器</strong> Adapter</td><td><strong>接口转换</strong>，让不兼容的类能一起工作</td></tr>
+          <tr><td><strong>桥接</strong> Bridge</td><td><strong>抽象与实现分离</strong>，都可独立变化；不要固定绑定</td></tr>
+          <tr><td>组合 Composite</td><td><strong>树形结构</strong>、部分-整体；单个对象和组合对象使用一致</td></tr>
+          <tr><td><strong>装饰器</strong> Decorator</td><td><strong>动态</strong>给对象加职责；不能/不宜用子类扩展时</td></tr>
+          <tr><td>外观 Facade</td><td>为复杂子系统提供<strong>统一简单接口</strong></td></tr>
+          <tr><td>享元 Flyweight</td><td><strong>大量细粒度对象</strong>共享，减少内存开销</td></tr>
+          <tr><td>代理 Proxy</td><td>为对象提供<strong>代理以控制访问</strong>（远程/虚/保护/智能引用）</td></tr>
+        </table>
+
+        <h4>行为型 11 种（解决"对象间职责与交互"）</h4>
+        <table>
+          <tr><th>模式</th><th>钩子词</th></tr>
+          <tr><td>责任链 Chain of Responsibility</td><td>多个对象依次处理请求，<strong>连成链</strong>，不指定接收者</td></tr>
+          <tr><td>命令 Command</td><td>把请求<strong>封装成对象</strong>；支持撤销/重做、日志</td></tr>
+          <tr><td>解释器 Interpreter</td><td>语言需要解释，句子表示为<strong>抽象语法树</strong></td></tr>
+          <tr><td>迭代器 Iterator</td><td><strong>顺序访问</strong>聚合对象元素，不暴露内部表示</td></tr>
+          <tr><td>中介者 Mediator</td><td>用<strong>中介对象</strong>封装交互，对象间不直接引用；降低多对象通信复杂度</td></tr>
+          <tr><td>备忘录 Memento</td><td>保存对象内部状态，可<strong>恢复</strong>到先前状态，不破坏封装</td></tr>
+          <tr><td><strong>观察者</strong> Observer</td><td><strong>一对多</strong>依赖，状态改变自动通知（发布-订阅、MVC）</td></tr>
+          <tr><td>状态 State</td><td>内部状态改变时<strong>行为随之改变</strong>；消除庞大分支语句</td></tr>
+          <tr><td><strong>策略</strong> Strategy</td><td>定义<strong>算法族可互换</strong>；不同促销/打折方式</td></tr>
+          <tr><td>模板方法 Template Method</td><td>定义<strong>算法骨架</strong>，具体步骤延迟到子类</td></tr>
+          <tr><td>访问者 Visitor</td><td>不改变元素类，对其做<strong>很多不同且不相关的操作</strong></td></tr>
+        </table>
+
+        <div class="callout exam"><div class="callout-title">🎯 三组最容易混的（真题反复考）</div>
+        ❶ <strong>适配器 vs 桥接</strong>：适配器=接口不兼容要转换；桥接=抽象与实现分离各自变化。<br>
+        ❷ <strong>装饰 vs 代理</strong>：装饰=加功能；代理=控访问。<br>
+        ❸ <strong>中介者 vs 观察者</strong>：中介者把通信<strong>集中</strong>到中介对象；观察者把通信<strong>分布</strong>到各观察者。</div>
+        <div class="callout tip"><div class="callout-title">口诀速记</div>
+        创建：抽工建原单；结构：适桥组装外享代；行为：责命解迭中备观状策模访。</div>`
       },
       {
         title: '9.4 面向对象分析与设计',
+        examPattern: '上午单选：OOA 五活动辨识、SOLID/包设计原则判断、OO 测试层次',
+        source: 'A《教程》第5版 书页354/357；C+《三色笔记》第37–38页；B-《32小时通关》7.1.2',
         html: `<h3>9.4 面向对象分析与设计（OOA/OOD）</h3>
-        <h4>OOA 五个步骤</h4>
-        <ol>
-          <li>识别对象</li><li>识别类</li><li>识别属性</li><li>识别方法</li><li>识别关系</li>
-        </ol>
-        <h4>OOD 原则</h4>
+
+        <div class="callout warn"><div class="callout-title">📌 必背：OOA 五个活动（教材原文，考试按这个答）</div>
+        <div class="formula">认定对象 → 组织对象 → 描述对象间的相互作用 → 确定对象的操作 → 定义对象的内部信息</div>
+        这五个是教材标准表述，选择题常打乱顺序或换词迷惑你。OOA 的目的是<strong>理解问题</strong>（搞清楚软件要做什么），不考虑怎么实现。</div>
+
+        <h4>OOD 原则：SOLID 五大原则（类设计）</h4>
         <ul>
-          <li><strong>单一职责原则（SRP）</strong>：一个类只负责一项职责</li>
-          <li><strong>开放-封闭原则（OCP）</strong>：对扩展开放，对修改封闭</li>
-          <li><strong>里氏替换原则（LSP）</strong>：子类可替换父类</li>
-          <li><strong>依赖倒置原则（DIP）</strong>：依赖抽象而非具体</li>
-          <li><strong>接口隔离原则（ISP）</strong>：用多个小接口代替大接口</li>
-          <li><strong>迪米特法则（LoD）</strong>：最少知道原则</li>
+          <li><strong>单一职责（SRP）</strong>：一个类只负责一项职责</li>
+          <li><strong>开放-封闭（OCP）</strong>：对扩展开放，对修改封闭</li>
+          <li><strong>里氏替换（LSP）</strong>：子类可替换父类</li>
+          <li><strong>接口隔离（ISP）</strong>：用多个小接口代替大接口</li>
+          <li><strong>依赖倒置（DIP）</strong>：依赖抽象而非具体</li>
         </ul>
-        <p>记忆口诀：<strong>SOLID</strong> —— SRP、OCP、LSP、ISP、DIP。</p>`
+        <p>口诀：<strong>SOLID</strong>。另有<strong>迪米特法则（LoD）</strong>：最少知道原则。</p>
+
+        <div class="callout exam"><div class="callout-title">🎯 教材补充：包设计 6 原则（书页357，易考）</div>
+        <ul>
+          <li><strong>重用发布等价原则（REP）</strong>：重用的粒度就是发布的粒度</li>
+          <li><strong>共同封闭原则（CCP）</strong>：包中类对同类性质的变化应共同封闭（一起改）</li>
+          <li><strong>共同重用原则（CRP）</strong>：包中类应共同重用</li>
+          <li><strong>无环依赖原则（ADP）</strong>：包之间不能循环依赖</li>
+          <li><strong>稳定依赖原则（SDP）</strong>：朝稳定方向依赖</li>
+          <li><strong>稳定抽象原则（SAP）</strong>：包的抽象程度与其稳定程度一致</li>
+        </ul></div>
+
+        <h4>面向对象测试四层次（高频考点）</h4>
+        <table>
+          <tr><th>层次</th><th>测什么</th><th>对应传统测试</th></tr>
+          <tr><td>算法层</td><td>类中每个方法</td><td>单元测试</td></tr>
+          <tr><td>类层</td><td>同类方法与属性的相互作用</td><td>模块测试（OO 特有）</td></tr>
+          <tr><td>模板层</td><td>一组协同类之间的相互作用</td><td>集成测试</td></tr>
+          <tr><td>系统层</td><td>组装成完整系统</td><td>系统测试</td></tr>
+        </table>
+        <div class="callout warn"><div class="callout-title">易混：OOA vs OOD</div>
+        OOA <strong>理解问题</strong>、描述"做什么"，不关注技术实现；OOD <strong>设计解决方案</strong>、<strong>要考虑实现细节</strong>。真题："面向对象设计一般不关注技术细节"——❌ 错。</div>`
       }
     ],
     quiz: [
       { q: 'UML 中，描述对象之间消息传递时间顺序的图是（ ）。', options: ['类图', '用例图', '序列图', '状态图'], answer: 2, explain: '序列图（顺序图）按时间顺序描述对象间的消息传递。' },
       { q: '保证一个类仅有一个实例，并提供一个访问它的全局访问点，这是（ ）模式。', options: ['工厂方法', '单例模式', '观察者模式', '适配器模式'], answer: 1, explain: '单例模式（Singleton）保证类只有一个实例，并提供全局访问点。' },
-      { q: '"对扩展开放，对修改封闭"是（ ）原则。', options: ['单一职责', '开放-封闭', '里氏替换', '依赖倒置'], answer: 1, explain: '开放-封闭原则（OCP）：软件实体应对扩展开放，对修改封闭。' }
+      { q: '"对扩展开放，对修改封闭"是（ ）原则。', options: ['单一职责', '开放-封闭', '里氏替换', '依赖倒置'], answer: 1, explain: '开放-封闭原则（OCP）：软件实体应对扩展开放，对修改封闭。' },
+      { q: '面向对象分析（OOA）包含的五个活动，正确的是（ ）。', options: ['认定对象、组织对象、描述对象间相互作用、确定对象操作、定义对象内部信息', '识别对象、识别类、识别属性、识别方法、识别关系', '需求分析、概要设计、详细设计、编码、测试', '对象、类、继承、消息、多态'], answer: 0, explain: '教材原文：OOA 五活动为认定对象→组织对象→描述对象间的相互作用→确定对象的操作→定义对象的内部信息。B 是常见错误说法。' },
+      { q: 'Cardelli 和 Wegner 把多态分为通用和特定两类，下列属于"通用多态"的是（ ）。', options: ['过载多态', '强制多态', '参数多态', '重写多态'], answer: 2, explain: '通用多态包括参数多态、包含多态；特定多态包括过载多态、强制多态。参数多态是最纯粹的多态。' },
+      { q: '当想使用一个已经存在的类，但其接口不符合需求时，应采用（ ）模式。', options: ['桥接', '适配器', '装饰', '享元'], answer: 1, explain: '适配器模式将一个类的接口转换成客户希望的另一个接口，使接口不兼容的类能一起工作。桥接是抽象与实现分离。' },
+      { q: '用一个中介对象来封装一系列对象交互，使各对象无需显式相互引用，这是（ ）模式。', options: ['观察者', '中介者', '代理', '命令'], answer: 1, explain: '中介者模式用中介对象封装交互、降低耦合；观察者是一对多通知，通信是分布式的，两者常作为对比考查。' }
     ]
   },
 
