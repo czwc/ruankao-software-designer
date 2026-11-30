@@ -21,6 +21,10 @@ ruankao-software-designer/
 │       └── app.js              # 交互逻辑（导航 / 进度 / 刷题 / 复习 / 错题本 / 题库）
 ├── notes/                      # ★ 131 页《三色笔记》清洗版（7 分卷 + 逐页索引）
 ├── notes32/                    # ★ 391 页《32 小时通关》清洗版（10 分卷 + 逐页索引）
+├── tools/textbook5/            # ★ 官方第5版教材（687页扫描版）按需解码工具
+│   ├── README.md               # 使用方法 + 技术原理 + 已核验页码
+│   ├── render-page.js          # 按 PDF 页码解码任意页为 PNG
+│   └── obj-index.json          # 645 个图片对象索引
 └── README.md
 ```
 
