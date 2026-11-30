@@ -1,7 +1,7 @@
 /* ===== 软考学习站交互逻辑 ===== */
 
 // ---------- 状态管理 ----------
-const STORE_KEY = 'ruankao_sd_progress_v3';
+const STORE_KEY = 'ruankao_sd_progress_v4';
 // 全程复习节点（天）：前期密集建立记忆，后期拉长间隔维持，覆盖到考前
 // 1/3/7/15 建立短期记忆 → 30/60 巩固 → 90/120/150 长期维持
 const REVIEW_INTERVALS = [1, 3, 7, 15, 30, 60, 90, 120, 150];
@@ -16,11 +16,12 @@ function loadProgress() {
   let data = {};
   try {
     const raw = localStorage.getItem(STORE_KEY)
+      || localStorage.getItem('ruankao_sd_progress_v3')
       || localStorage.getItem('ruankao_sd_progress_v2')
       || localStorage.getItem('ruankao_sd_progress_v1');
     if (raw) data = JSON.parse(raw);
   } catch (e) {}
-  // 字段迁移：兼容 v1/v2 老数据，补齐 v3 新字段
+  // 字段迁移：兼容 v1-v3 老数据，补齐 v4 新字段
   return Object.assign({
     visited: {},        // 已学模块
     quizScores: {},     // 各模块测验分数
@@ -29,7 +30,8 @@ function loadProgress() {
     streak: 0,          // 连续天数
     theme: 'dark',
     review: {},         // { chapterId: { stage, due } } 间隔复习
-    wrongBook: {}       // { chapterId: [qIndex,...] } 错题本
+    wrongBook: {},      // { chapterId: [qIndex,...] } 错题本
+    realAnswers: {}     // { examId: chosenIndex } 真题精练作答记录
   }, data);
 }
 function saveProgress() { localStorage.setItem(STORE_KEY, JSON.stringify(progress)); }
@@ -128,6 +130,10 @@ function renderNav() {
       <div class="nav-item ${currentView === 'plan' ? 'active' : ''}" onclick="navigate('plan')">
         <span class="ico">📅</span><span>复习计划</span>
       </div>
+      <div class="nav-item ${currentView === 'realtest' ? 'active' : ''}" onclick="navigate('realtest')">
+        <span class="ico">📝</span><span>真题精练</span>
+        <span class="tag" style="background:rgba(64,158,255,.2);color:var(--blue)">73</span>
+      </div>
     </div>
     <div class="nav-group">
       <div class="nav-label">上午 · 基础知识（75分）</div>
@@ -156,6 +162,9 @@ function renderContent() {
   } else if (currentView === 'wrong') {
     title.textContent = '错题本';
     content.innerHTML = renderWrongBook();
+  } else if (currentView === 'realtest') {
+    title.textContent = '真题精练';
+    content.innerHTML = renderRealExams();
   } else if (currentView.startsWith('chapter:')) {
     const id = currentView.split(':')[1];
     const ch = getChapter(id);
@@ -393,6 +402,65 @@ function removeWrong(chId, qIdx) {
   progress.wrongBook[chId] = arr.filter(i => i !== qIdx);
   saveProgress();
   renderNav();
+  renderContent();
+}
+
+// ---------- 真题精练（来自公开真题库，非自编题） ----------
+let realFilter = 'all';
+
+function renderRealExams() {
+  const list = typeof REAL_EXAMS !== 'undefined' ? REAL_EXAMS : [];
+  const counts = list.reduce((a, q) => (a[q.chapter] = (a[q.chapter] || 0) + 1, a), {});
+  const answered = list.filter(q => progress.realAnswers[q.id] !== undefined).length;
+  const correct = list.filter(q => progress.realAnswers[q.id] === q.answer).length;
+  const acc = answered ? Math.round(correct / answered * 100) : 0;
+
+  const chips = ['all', ...allChapters().map(c => c.id).filter(id => counts[id])].map(id => {
+    const label = id === 'all' ? '全部' : (getChapter(id)?.title || id);
+    const n = id === 'all' ? list.length : counts[id];
+    return `<span class="filter-chip ${realFilter === id ? 'on' : ''}" onclick="filterReal('${id}')">${label} · ${n}</span>`;
+  }).join('');
+
+  const shown = list.filter(q => realFilter === 'all' || q.chapter === realFilter);
+  const items = shown.map(q => {
+    const picked = progress.realAnswers[q.id];
+    const done = picked !== undefined;
+    const ok = picked === q.answer;
+    const opts = q.options.map((opt, i) => {
+      let cls = 'q-opt';
+      if (done) { if (i === q.answer) cls += ' correct'; else if (i === picked) cls += ' wrong'; }
+      return `<div class="${cls}" onclick="answerReal('${q.id}',${i})"><span class="key">${'ABCD'[i]}</span><span>${opt}</span></div>`;
+    }).join('');
+    return `<div class="card" style="margin-bottom:14px">
+      <div class="meta">${q.source} · 第 ${q.no} 题${done ? (ok ? ' · <span style="color:var(--green)">✓ 答对</span>' : ' · <span style="color:var(--red)">✗ 答错</span>') : ''}</div>
+      <div class="q-stem" style="margin:10px 0 14px">${q.stem}</div>
+      <div class="q-options">${opts}</div>
+      ${done ? `<div style="font-size:12px;color:var(--text-3);margin-top:10px">正确答案：${'ABCD'[q.answer]}. ${q.options[q.answer]}</div>` : ''}
+    </div>`;
+  }).join('');
+
+  return `
+    <div class="hero">
+      <h1>📝 真题精练</h1>
+      <p>共 ${list.length} 道上午真题，按章节筛选。点击选项立即判分，作答记录自动保存。</p>
+    </div>
+    <div class="stats">
+      <div class="stat"><div class="num">${list.length}</div><div class="lbl">真题总数</div></div>
+      <div class="stat"><div class="num">${answered}</div><div class="lbl">已作答</div></div>
+      <div class="stat"><div class="num">${acc}%</div><div class="lbl">正确率</div></div>
+    </div>
+    <div class="filter-row">${chips}</div>
+    ${items || '<div class="card" style="text-align:center;padding:30px">该章节暂无可提取真题</div>'}
+    <div class="callout tip" style="margin-top:20px">
+      <div class="callout-title">ℹ️ 关于这批真题</div>
+      来源为 GitHub 公开题库中的历年真题 PDF（2020下 / 2022上 / 2022下），经文本提取与答案表解析。<strong>图片题已剔除</strong>，少量题干可能有提取残留，请以原卷为准。详细来源与局限见 SOURCES.md。
+    </div>`;
+}
+
+function filterReal(id) { realFilter = id; renderContent(); }
+function answerReal(id, i) {
+  progress.realAnswers[id] = i;
+  saveProgress();
   renderContent();
 }
 
