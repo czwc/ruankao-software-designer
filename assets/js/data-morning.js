@@ -1,0 +1,927 @@
+/* ===== 上午《基础知识》11 大模块知识点 ===== */
+const MORNING_CHAPTERS = [
+  {
+    id: 'm1', title: '计算机组成与体系结构', icon: '🖥️', score: 6, level: '中',
+    desc: '数据表示、运算、CPU、存储层次、流水线、可靠性——上午 6 分左右，概念多但套路固定。',
+    sections: [
+      {
+        title: '1.1 数据的表示（必考）',
+        html: `<h3>1.1 数据的表示</h3>
+        <p>计算机内部所有信息都用二进制表示。软考常考<strong>原码、反码、补码、移码</strong>以及<strong>浮点数</strong>。</p>
+        <h4>四种机器数的关系（n 位字长）</h4>
+        <ul>
+          <li><strong>原码</strong>：最高位为符号位（0 正 1 负），其余位表示数值绝对值。<em>+0 和 -0 有两种表示</em>。</li>
+          <li><strong>反码</strong>：正数同原码；负数符号位不变，其余位按位取反。<em>+0 和 -0 有两种表示</em>。</li>
+          <li><strong>补码</strong>：正数同原码；负数=反码末位 +1。<em>±0 表示唯一</em>，这是补码最大的优点，也是考试最爱考的点。</li>
+          <li><strong>移码</strong>：补码符号位取反，常用于浮点数阶码。<em>±0 表示唯一</em>。</li>
+        </ul>
+        <div class="callout exam"><div class="callout-title">🎯 真题套路</div>"±0 编码相同的是？" → 答案一定是<strong>补码和移码</strong>（因为只有这两个 0 的表示唯一）。</div>
+        <h4>定点数与浮点数</h4>
+        <p>定点数：小数点位置固定（纯小数或纯整数）。浮点数：<code>N = 2^E × F</code>，E 为阶码（决定范围），F 为尾数（决定精度）。</p>
+        <div class="formula">浮点数对阶：小阶向大阶看齐（尾数右移，阶码增大）</div>
+        <ul>
+          <li>阶码全 0 且尾数全 0 → 机器零</li>
+          <li>尾数用补码表示时，规格化要求：最高数值位与符号位<strong>不同</strong></li>
+          <li>溢出判断：运算结果超出表示范围。双符号位 01 为正溢出，10 为负溢出</li>
+        </ul>
+        <h4>校验码（高频）</h4>
+        <ul>
+          <li><strong>奇偶校验</strong>：只能检 1 位错，不能纠错</li>
+          <li><strong>海明码</strong>：能纠 1 位错、检 2 位错。若信息位 k 位，校验位 r 位，需满足 <code>2^r ≥ k + r + 1</code></li>
+          <li><strong>CRC 循环冗余校验</strong>：用模 2 除法，余数作校验码，常用于网络传输</li>
+        </ul>`
+      },
+      {
+        title: '1.2 CPU 与流水线',
+        html: `<h3>1.2 CPU 与流水线</h3>
+        <p>CPU 由<strong>运算器 + 控制器 + 寄存器组</strong>组成。运算器负责算术逻辑运算，控制器负责取指、译码、发出控制信号。</p>
+        <h4>CISC 与 RISC（必考对比）</h4>
+        <table>
+          <tr><th>对比项</th><th>CISC（复杂指令集）</th><th>RISC（精简指令集）</th></tr>
+          <tr><td>指令数量</td><td>多，几百条</td><td>少，几十到百余条</td></tr>
+          <tr><td>指令长度</td><td>不固定</td><td>固定，格式规整</td></tr>
+          <tr><td>寻址方式</td><td>多</td><td>少</td></tr>
+          <tr><td>实现</td><td>微程序控制</td><td>硬布线逻辑为主</td></tr>
+          <tr><td>流水线</td><td>不易实现</td><td>容易实现</td></tr>
+          <tr><td>代表</td><td>x86</td><td>ARM、MIPS、RISC-V</td></tr>
+        </table>
+        <h4>流水线时间计算（年年考）</h4>
+        <div class="formula">流水线执行 n 条指令，m 段，每段时间 Δt：
+T = (m + n - 1) × Δt</div>
+        <p>如果不采用流水线，顺序执行时间为 <code>T_seq = n × m × Δt</code>。</p>
+        <div class="callout tip"><div class="callout-title">💡 加速比</div>加速比 = 顺序时间 / 流水线时间 = (n×m) / (m+n-1)。当 n 很大时，加速比趋近于 m。</div>
+        <h4>流水线冒险（Hazard）</h4>
+        <ul>
+          <li><strong>结构冒险</strong>：资源冲突（如访存与取指同时）</li>
+          <li><strong>数据冒险</strong>：后一条指令需要前一条的结果（可用转发/旁路解决）</li>
+          <li><strong>控制冒险</strong>：分支指令导致流水线断流（可用分支预测）</li>
+        </ul>`
+      },
+      {
+        title: '1.3 存储系统',
+        html: `<h3>1.3 存储系统</h3>
+        <p>存储层次（从快到慢、从小到大）：<strong>寄存器 → Cache → 主存 → 辅存（磁盘）</strong>。</p>
+        <h4>Cache（高速缓存）</h4>
+        <ul>
+          <li>由<strong>相联存储器</strong>实现，存放主存中最近常用的数据和指令副本</li>
+          <li>命中率：CPU 访问的数据在 Cache 中的比例</li>
+          <li>替换算法：<strong>近期最少使用（LRU）</strong>最常用，还有 FIFO、随机法</li>
+          <li>写策略：写回法（Write-back）、写直达法（Write-through）</li>
+          <li>平均访问时间：<code>T_avg = H×T_cache + (1-H)×T_main</code></li>
+        </ul>
+        <div class="callout exam"><div class="callout-title">🎯 易错点</div>Cache 的容量<strong>不是</strong>越大越好（成本上升），其设计思想是在合理成本下提高命中率。</div>
+        <h4>主存与地址计算</h4>
+        <div class="formula">芯片数 = 目标容量 ÷ 单片容量
+例：用 4K×8bit 芯片构成 7000H~EFFFH（共 32KB）空间 → 8 片</div>
+        <p><strong>虚拟存储器</strong>：由操作系统和硬件共同管理，把主存和辅存统一管理，解决主存容量不足问题。分<strong>页式、段式、段页式</strong>。</p>`
+      },
+      {
+        title: '1.4 可靠性与性能评价',
+        html: `<h3>1.4 可靠性与性能评价</h3>
+        <h4>串联与并联系统可靠度</h4>
+        <div class="formula">串联系统：R = R1 × R2 × ... × Rn（任一失效则系统失效）
+并联系统：R = 1 - (1-R1)(1-R2)...(1-Rn)（全部失效才失效）</div>
+        <h4>性能评价指标</h4>
+        <ul>
+          <li><strong>MIPS</strong>：每秒百万条指令数</li>
+          <li><strong>MFLOPS</strong>：每秒百万次浮点运算</li>
+          <li><strong>Amdahl 定律</strong>：加速比 = 1 / [(1-F) + F/S]，其中 F 为可改进部分比例，S 为改进倍数。<em>重点：提升非瓶颈部分收益有限</em></li>
+          <li><strong>吞吐率 vs 响应时间</strong>：吞吐率越高不一定响应时间越短</li>
+        </ul>`
+      }
+    ],
+    quiz: [
+      { q: '计算机中采用原码、反码、补码和移码表示数据，其中 ±0 编码相同的是（ ）。', options: ['原码和补码', '反码和补码', '补码和移码', '原码和移码'], answer: 2, explain: '补码和移码中 0 的表示唯一，原码和反码中 ±0 有两种表示。' },
+      { q: '若用 4K×8bit 的存储器芯片构成地址 7000H 至 EFFFH 的内存空间，至少需要（ ）片。', options: ['4', '6', '8', '16'], answer: 2, explain: 'EFFFH - 7000H + 1 = 8000H = 32768 字节 = 32KB。4K×8bit = 4KB，32KB / 4KB = 8 片。' },
+      { q: '下列关于 RISC 的叙述中，错误的是（ ）。', options: ['指令数量少', '指令长度固定', '多采用硬布线逻辑', '寻址方式复杂多样'], answer: 3, explain: 'RISC 的特点是寻址方式少、指令格式规整，便于流水线实现。' }
+    ]
+  },
+
+  {
+    id: 'm2', title: '程序设计语言', icon: '⌨️', score: 6, level: '中',
+    desc: '文法、有限自动机、正规式、参数传递、编译过程——偏理论，但题目套路极其固定。',
+    sections: [
+      {
+        title: '2.1 编译与解释',
+        html: `<h3>2.1 编译与解释</h3>
+        <ul>
+          <li><strong>编译程序</strong>：将高级语言源程序一次性翻译成目标程序，之后直接执行目标程序（如 C/C++）</li>
+          <li><strong>解释程序</strong>：逐句翻译逐句执行，不产生目标程序（如 Python、Basic）</li>
+          <li>编译方式执行效率高，解释方式灵活、可移植性好</li>
+        </ul>
+        <h4>编译过程的六个阶段</h4>
+        <div class="formula">词法分析 → 语法分析 → 语义分析 → 中间代码生成 → 代码优化 → 目标代码生成</div>
+        <ul>
+          <li><strong>词法分析</strong>：识别单词（token），依据<strong>正规式</strong></li>
+          <li><strong>语法分析</strong>：判断语法结构是否正确，依据<strong>上下文无关文法</strong></li>
+          <li><strong>语义分析</strong>：检查类型匹配、语义正确性</li>
+          <li><strong>符号表</strong>和<strong>错误处理</strong>贯穿全过程</li>
+        </ul>`
+      },
+      {
+        title: '2.2 文法与自动机（重点）',
+        html: `<h3>2.2 文法与自动机</h3>
+        <h4>文法的分类（Chomsky  hierarchy）</h4>
+        <table>
+          <tr><th>类型</th><th>名称</th><th>描述能力</th><th>对应自动机</th></tr>
+          <tr><td>0 型</td><td>短语文法</td><td>图灵机</td><td>图灵机</td></tr>
+          <tr><td>1 型</td><td>上下文有关文法</td><td>上下文有关</td><td>线性有界自动机</td></tr>
+          <tr><td>2 型</td><td>上下文无关文法</td><td>程序设计语言语法</td><td>下推自动机</td></tr>
+          <tr><td>3 型</td><td>正规文法</td><td>词法规则</td><td>有限自动机</td></tr>
+        </table>
+        <div class="callout exam"><div class="callout-title">🎯 记忆口诀</div>0-1-2-3 对应：图灵 - 线性有界 - 下推 - 有限自动机。考"上下文无关文法"→ 一定选"下推自动机"。</div>
+        <h4>有限自动机</h4>
+        <ul>
+          <li><strong>DFA（确定有限自动机）</strong>：每个状态对同一输入符号只有唯一后继</li>
+          <li><strong>NFA（不确定有限自动机）</strong>：可有多个后继，可有 ε 转移</li>
+          <li>DFA 与 NFA 识别能力<strong>等价</strong>（都识别正规集），但 DFA 效率更高</li>
+          <li>NFA 确定化 → 子集构造法；DFA 最小化 → 状态合并</li>
+        </ul>
+        <h4>正规式与有限自动机的等价性</h4>
+        <p>正规式 <code>(a|b)*abb</code> 表示：以 abb 结尾的、由 a 和 b 组成的任意字符串。任何正规式都可转换为有限自动机，反之亦然。</p>`
+      },
+      {
+        title: '2.3 参数传递与语言特性',
+        html: `<h3>2.3 参数传递</h3>
+        <table>
+          <tr><th>传递方式</th><th>特点</th></tr>
+          <tr><td>传值（值调用）</td><td>形参是副本，函数内修改不影响实参</td></tr>
+          <tr><td>传址（引用调用）</td><td>传地址，函数内修改<strong>会影响</strong>实参</td></tr>
+          <tr><td>传名</td><td>Algol 60 特色，用实参表达式替换形参</td></tr>
+        </table>
+        <p>C 语言默认是<strong>传值</strong>，想修改实参必须传指针（地址）。C++ 增加了引用（&），Java 基本类型传值、对象传引用的副本。</p>
+        <h4>常见语言特点</h4>
+        <ul>
+          <li><strong>Fortran</strong>：科学计算，早期语言</li>
+          <li><strong>COBOL</strong>：商业数据处理</li>
+          <li><strong>Pascal</strong>：结构化，教学常用</li>
+          <li><strong>Lisp</strong>：函数式语言</li>
+          <li><strong>Prolog</strong>：逻辑式语言</li>
+          <li><strong>C/C++</strong>：过程式 + 面向对象，指针灵活</li>
+          <li><strong>Java</strong>：面向对象，跨平台（JVM），自动内存管理</li>
+          <li><strong>Python</strong>：解释型，动态类型</li>
+        </ul>`
+      }
+    ],
+    quiz: [
+      { q: '编译程序的过程正确的顺序是（ ）。', options: ['词法→语法→语义→中间代码→优化→目标代码', '语法→词法→语义→优化→中间代码→目标代码', '词法→语义→语法→中间代码→目标代码→优化', '语义→词法→语法→优化→中间代码→目标代码'], answer: 0, explain: '编译六阶段：词法分析→语法分析→语义分析→中间代码生成→代码优化→目标代码生成。' },
+      { q: '与上下文无关文法对应的自动机是（ ）。', options: ['有限自动机', '下推自动机', '图灵机', '线性有界自动机'], answer: 1, explain: '2 型上下文无关文法对应下推自动机；3 型正规文法对应有限自动机。' },
+      { q: '在 C 语言中，函数调用时默认的参数传递方式是（ ）。', options: ['传值', '传址', '传名', '引用'], answer: 0, explain: 'C 语言默认传值，形参是实参的副本，函数内修改形参不影响实参。' }
+    ]
+  },
+
+  {
+    id: 'm3', title: '数据结构与算法', icon: '🌳', score: 9, level: '高',
+    desc: '线性表、栈队列、树图、查找排序、算法策略——上午 9 分，也是下午算法题的基础，必须吃透。',
+    sections: [
+      {
+        title: '3.1 线性表、栈与队列',
+        html: `<h3>3.1 线性表、栈与队列</h3>
+        <h4>顺序表 vs 链表</h4>
+        <table>
+          <tr><th>对比</th><th>顺序表（数组）</th><th>链表</th></tr>
+          <tr><td>存储</td><td>连续空间</td><td>离散空间，靠指针连接</td></tr>
+          <tr><td>随机访问</td><td>O(1)，支持</td><td>O(n)，不支持</td></tr>
+          <tr><td>插入删除</td><td>O(n)，需移动元素</td><td>O(1)（已知位置时）</td></tr>
+          <tr><td>空间</td><td>可能有浪费/溢出</td><td>动态分配，需额外指针域</td></tr>
+        </table>
+        <h4>栈与队列</h4>
+        <ul>
+          <li><strong>栈</strong>：后进先出（LIFO）。应用：表达式求值、函数调用、括号匹配、深度优先搜索</li>
+          <li><strong>队列</strong>：先进先出（FIFO）。应用：广度优先搜索、打印缓冲、消息队列</li>
+          <li><strong>循环队列</strong>：解决假溢出。队空：front == rear；队满：(rear+1)%m == front（牺牲一个空间）</li>
+          <li>元素个数 = (rear - front + m) % m</li>
+        </ul>
+        <div class="callout"><div class="callout-title">📌 表达式转换</div>中缀转后缀（逆波兰式）用栈。例如 <code>a+b*c</code> 的后缀式是 <code>abc*+</code>。后缀式求值也用栈。</div>`
+      },
+      {
+        title: '3.2 树与二叉树（高频）',
+        html: `<h3>3.2 树与二叉树</h3>
+        <h4>二叉树的重要性质</h4>
+        <div class="formula">1. 第 i 层最多有 2^(i-1) 个结点
+2. 深度为 k 的二叉树最多有 2^k - 1 个结点
+3. 叶子结点数 n0 = 度为 2 的结点数 n2 + 1
+4. 完全二叉树：n 个结点，深度 = ⌊log2(n)⌋ + 1</div>
+        <h4>遍历（必考）</h4>
+        <ul>
+          <li><strong>前序</strong>（根左右）：根 → 左子树 → 右子树</li>
+          <li><strong>中序</strong>（左根右）：左子树 → 根 → 右子树。二叉排序树中序遍历结果是<strong>有序序列</strong></li>
+          <li><strong>后序</strong>（左右根）：左子树 → 右子树 → 根</li>
+          <li><strong>层次遍历</strong>：用队列实现</li>
+        </ul>
+        <div class="callout exam"><div class="callout-title">🎯 经典题型</div>给前序 + 中序，求后序；或给中序 + 后序，求前序。<strong>关键：必须有中序才能唯一确定一棵二叉树</strong>（前序+后序不行）。</div>
+        <h4>哈夫曼树（最优二叉树）</h4>
+        <ul>
+          <li>带权路径长度 WPL 最小的二叉树</li>
+          <li>构造：每次取权值最小的两棵树合并，直到只剩一棵</li>
+          <li>应用：哈夫曼编码（前缀编码，用于数据压缩）</li>
+        </ul>
+        <h4>二叉排序树（BST）与平衡二叉树</h4>
+        <ul>
+          <li>BST：左子树 < 根 < 右子树，查找效率 O(log n)，最坏 O(n)</li>
+          <li>AVL 树：任一结点左右子树高度差 ≤ 1，查找稳定 O(log n)</li>
+        </ul>`
+      },
+      {
+        title: '3.3 图',
+        html: `<h3>3.3 图</h3>
+        <h4>存储方式</h4>
+        <ul>
+          <li><strong>邻接矩阵</strong>：二维数组，适合稠密图，空间 O(n²)</li>
+          <li><strong>邻接表</strong>：链表数组，适合稀疏图，空间 O(n+e)</li>
+        </ul>
+        <h4>遍历</h4>
+        <ul>
+          <li><strong>深度优先搜索（DFS）</strong>：类似树的前序遍历，用栈</li>
+          <li><strong>广度优先搜索（BFS）</strong>：类似树的层次遍历，用队列</li>
+        </ul>
+        <h4>最小生成树（Prim 与 Kruskal）</h4>
+        <ul>
+          <li><strong>Prim</strong>：从某点出发，每次选与当前生成树相连的最小边，适合稠密图</li>
+          <li><strong>Kruskal</strong>：按权值从小到大选边，避开回路，适合稀疏图</li>
+          <li>n 个顶点的最小生成树有 <strong>n-1</strong> 条边</li>
+        </ul>
+        <h4>拓扑排序与关键路径</h4>
+        <ul>
+          <li><strong>AOV 网</strong>（顶点表示活动）→ 拓扑排序。若存在有向环则无法完成拓扑排序</li>
+          <li><strong>AOE 网</strong>（边表示活动）→ 关键路径。关键路径是<strong>最长路径</strong>，决定项目最短工期</li>
+          <li>关键活动：最早开始时间 = 最迟开始时间的活动</li>
+        </ul>
+        <h4>最短路径</h4>
+        <ul><li><strong>Dijkstra</strong>：单源最短路径（一个点到其他所有点），贪心策略</li><li><strong>Floyd</strong>：任意两点间最短路径，动态规划</li></ul>`
+      },
+      {
+        title: '3.4 查找与排序',
+        html: `<h3>3.4 查找与排序</h3>
+        <h4>查找</h4>
+        <ul>
+          <li><strong>顺序查找</strong>：O(n)</li>
+          <li><strong>二分查找</strong>：O(log n)，前提是<strong>有序顺序表</strong>（必须有序且顺序存储）</li>
+          <li><strong>哈希查找</strong>：O(1) 理想情况。哈希函数构造：直接定址、除留余数、平方取中。冲突处理：线性探测、链地址法</li>
+        </ul>
+        <h4>排序算法对比（必背表）</h4>
+        <table>
+          <tr><th>排序</th><th>平均时间</th><th>最坏</th><th>空间</th><th>稳定性</th></tr>
+          <tr><td>直接插入</td><td>O(n²)</td><td>O(n²)</td><td>O(1)</td><td>稳定</td></tr>
+          <tr><td>希尔排序</td><td>O(n^1.3)</td><td>—</td><td>O(1)</td><td>不稳定</td></tr>
+          <tr><td>冒泡排序</td><td>O(n²)</td><td>O(n²)</td><td>O(1)</td><td>稳定</td></tr>
+          <tr><td>快速排序</td><td>O(n log n)</td><td>O(n²)</td><td>O(log n)</td><td>不稳定</td></tr>
+          <tr><td>简单选择</td><td>O(n²)</td><td>O(n²)</td><td>O(1)</td><td>不稳定</td></tr>
+          <tr><td>堆排序</td><td>O(n log n)</td><td>O(n log n)</td><td>O(1)</td><td>不稳定</td></tr>
+          <tr><td>归并排序</td><td>O(n log n)</td><td>O(n log n)</td><td>O(n)</td><td>稳定</td></tr>
+        </table>
+        <div class="callout exam"><div class="callout-title">🎯 高频结论</div>① 平均最快：快速排序；② 最坏仍是 O(n log n)：堆排序、归并排序；③ 稳定排序：插入、冒泡、归并、基数；④ 空间 O(1)：插入、冒泡、选择、希尔、堆。</div>`
+      },
+      {
+        title: '3.5 算法策略与复杂度',
+        html: `<h3>3.5 算法策略与复杂度</h3>
+        <h4>时间复杂度</h4>
+        <p>关注循环层数与规模增长关系：单层循环 O(n)，双层嵌套 O(n²)，每层减半 O(log n)。</p>
+        <h4>五大算法策略</h4>
+        <ul>
+          <li><strong>分治法</strong>：把问题分成若干结构相似的子问题，递归求解再合并。典型：快速排序、归并排序、二分查找</li>
+          <li><strong>贪心法</strong>：每步都选当前最优，不求全局最优。典型：Prim、Kruskal、Dijkstra、哈夫曼编码</li>
+          <li><strong>动态规划</strong>：记录子问题结果避免重复计算，自底向上。典型：背包问题、Floyd、最长公共子序列</li>
+          <li><strong>回溯法</strong>：试探 + 失败回退，深度优先搜索解空间树。典型：八皇后、迷宫</li>
+          <li><strong>分支限界法</strong>：广度优先搜索解空间树，用限界函数剪枝</li>
+        </ul>
+        <div class="callout tip"><div class="callout-title">💡 区分贪心与动态规划</div>贪心：当前最优，不回头；动态规划：记录所有子问题最优解，全局最优。能用贪心的问题通常有"最优子结构 + 贪心选择性质"。</div>`
+      }
+    ],
+    quiz: [
+      { q: '设一棵二叉树有 10 个度为 2 的结点，则该二叉树中叶子结点的个数为（ ）。', options: ['9', '10', '11', '12'], answer: 2, explain: '由性质 n0 = n2 + 1，叶子结点数 = 10 + 1 = 11。' },
+      { q: '下列排序算法中，最坏情况下时间复杂度仍为 O(n log n) 且空间复杂度为 O(1) 的是（ ）。', options: ['快速排序', '归并排序', '堆排序', '冒泡排序'], answer: 2, explain: '堆排序最坏 O(n log n) 且空间 O(1)；归并排序空间 O(n)；快排最坏 O(n²)。' },
+      { q: '若对一棵二叉排序树进行（ ）遍历，可得到一个有序序列。', options: ['前序', '中序', '后序', '层次'], answer: 1, explain: '二叉排序树左子树 < 根 < 右子树，中序遍历（左根右）结果为递增有序序列。' }
+    ]
+  },
+
+  {
+    id: 'm4', title: '操作系统', icon: '⚙️', score: 6, level: '高',
+    desc: '进程与 PV 操作、死锁、存储管理、文件管理——PV 题和银行家算法是必考难点。',
+    sections: [
+      {
+        title: '4.1 进程与 PV 操作（核心难点）',
+        html: `<h3>4.1 进程与 PV 操作</h3>
+        <h4>进程状态转换</h4>
+        <div class="formula">就绪 →（调度）→ 运行 →（时间片到）→ 就绪
+运行 →（等待 I/O）→ 阻塞 →（I/O 完成）→ 就绪</div>
+        <p>注意：<strong>阻塞态不能直接变运行态</strong>，必须先回到就绪态。</p>
+        <h4>信号量与 PV 操作</h4>
+        <ul>
+          <li><strong>互斥信号量</strong>：初值 1，保证同一时刻只有一个进程访问临界资源</li>
+          <li><strong>同步信号量</strong>：初值 0 或资源数，用于协调进程执行顺序</li>
+          <li><strong>P 操作（wait）</strong>：S = S - 1；若 S < 0 则进程阻塞</li>
+          <li><strong>V 操作（signal）</strong>：S = S + 1；若 S ≤ 0 则唤醒一个等待进程</li>
+        </ul>
+        <div class="callout exam"><div class="callout-title">🎯 解题套路</div>生产者-消费者问题：设互斥信号量 mutex=1，空缓冲区 empty=n，满缓冲区 full=0。<br>生产者：P(empty) → P(mutex) → 放入产品 → V(mutex) → V(full)<br>消费者：P(full) → P(mutex) → 取出产品 → V(mutex) → V(empty)<br><strong>顺序不能反：先 P 资源信号量，再 P 互斥信号量，否则会死锁</strong>。</div>`
+      },
+      {
+        title: '4.2 死锁',
+        html: `<h3>4.2 死锁</h3>
+        <h4>死锁产生的四个必要条件</h4>
+        <ol>
+          <li><strong>互斥条件</strong>：资源不能共享</li>
+          <li><strong>请求和保持条件</strong>：持有资源的同时请求新资源</li>
+          <li><strong>不可剥夺条件</strong>：资源不能被强行抢占</li>
+          <li><strong>环路等待条件</strong>：进程形成环形等待链</li>
+        </ol>
+        <p>四个条件<strong>同时满足</strong>才会死锁，破坏任一条件即可预防。</p>
+        <h4>银行家算法（必考计算）</h4>
+        <p>核心思想：分配资源前先"试探"，检查分配后系统是否仍处于<strong>安全状态</strong>（存在一个安全序列，使所有进程都能完成）。若安全则分配，否则拒绝。</p>
+        <div class="formula">Need[i][j] = Max[i][j] - Allocation[i][j]
+找安全序列：从 Finish=false 的进程中找 Need ≤ Work 的，
+执行后 Work += Allocation，重复直到全部 Finish=true</div>
+        <h4>死锁处理策略</h4>
+        <ul><li>预防：静态策略，破坏必要条件</li><li>避免：银行家算法，动态检查</li><li>检测与解除：允许死锁发生，检测到后撤销进程或剥夺资源</li></ul>`
+      },
+      {
+        title: '4.3 存储管理',
+        html: `<h3>4.3 存储管理</h3>
+        <h4>分页与分段</h4>
+        <ul>
+          <li><strong>分页</strong>：按固定大小划分，由系统决定，目的是提高内存利用率。地址 = 页号 + 页内偏移</li>
+          <li><strong>分段</strong>：按程序逻辑结构划分，由程序员决定，便于共享和保护。地址 = 段号 + 段内偏移</li>
+          <li><strong>段页式</strong>：先分段再分页，结合两者优点</li>
+        </ul>
+        <h4>页面置换算法（必考）</h4>
+        <ul>
+          <li><strong>最佳置换（OPT）</strong>：淘汰以后最长时间不用的页，理论上最优但无法实现</li>
+          <li><strong>先进先出（FIFO）</strong>：淘汰最早进入的页，可能产生 Belady 异常（页面增多缺页反而增加）</li>
+          <li><strong>最近最久未用（LRU）</strong>：淘汰最长时间未被访问的页，效果接近 OPT</li>
+        </ul>
+        <h4>磁盘调度算法</h4>
+        <ul>
+          <li><strong>先来先服务（FCFS）</strong>：公平但效率低</li>
+          <li><strong>最短寻道时间优先（SSTF）</strong>：可能饥饿</li>
+          <li><strong>扫描（SCAN/电梯算法）</strong>：来回扫描，无饥饿</li>
+          <li><strong>单向扫描（CSCAN）</strong>：只单向移动</li>
+        </ul>`
+      },
+      {
+        title: '4.4 文件管理',
+        html: `<h3>4.4 文件管理</h3>
+        <h4>文件的物理结构</h4>
+        <ul>
+          <li><strong>顺序结构</strong>：连续存放，适合顺序访问</li>
+          <li><strong>链接结构</strong>：用指针链接，适合顺序访问，不支持随机访问</li>
+          <li><strong>索引结构</strong>：建立索引表，支持随机访问</li>
+        </ul>
+        <h4>索引文件结构</h4>
+        <div class="formula">若每个索引块可存 k 个地址：
+直接索引可寻址 k 块，一级间接 k² 块，二级间接 k³ 块</div>
+        <h4>位示图（高频计算）</h4>
+        <p>用二进制位表示磁盘块是否空闲，0 空闲 1 已分配。已知字号和位号可换算盘块号：<code>块号 = 字号 × 字长 + 位号</code>。</p>
+        <h4>树形目录结构</h4>
+        <ul><li>绝对路径：从根目录开始</li><li>相对路径：从当前目录开始</li><li>优点：层次清晰，便于管理和查找</li></ul>`
+      }
+    ],
+    quiz: [
+      { q: '进程从阻塞状态转换到就绪状态，是由于（ ）。', options: ['被调度程序选中', '时间片用完', '等待的事件已发生', '执行了 P 操作'], answer: 2, explain: '阻塞→就绪是因为等待的事件（如 I/O 完成）发生。注意阻塞不能直接转运行。' },
+      { q: '下列页面中，（ ）算法可能产生 Belady 异常。', options: ['OPT', 'LRU', 'FIFO', 'LFU'], answer: 2, explain: 'FIFO 算法可能出现分配的物理块增多但缺页次数反而增加的 Belady 异常。' },
+      { q: '死锁产生的必要条件不包括（ ）。', options: ['互斥条件', '请求和保持条件', '不可剥夺条件', '同步条件'], answer: 3, explain: '死锁四个必要条件：互斥、请求和保持、不可剥夺、环路等待。同步不是。' }
+    ]
+  },
+
+  {
+    id: 'm5', title: '数据库系统', icon: '🗄️', score: 6, level: '高',
+    desc: 'E-R 模型、关系代数、SQL、范式、并发控制——上午 6 分 + 下午数据库设计必答题，双重重要。',
+    sections: [
+      {
+        title: '5.1 数据库基础与 E-R 模型',
+        html: `<h3>5.1 数据库基础与 E-R 模型</h3>
+        <h4>三级模式两级映像</h4>
+        <ul>
+          <li><strong>外模式</strong>（用户视图）→ <strong>概念模式</strong>（逻辑结构）→ <strong>内模式</strong>（物理存储）</li>
+          <li>外模式/概念模式映像 → 保证<strong>逻辑独立性</strong></li>
+          <li>概念模式/内模式映像 → 保证<strong>物理独立性</strong></li>
+        </ul>
+        <h4>数据模型</h4>
+        <ul>
+          <li><strong>关系模型</strong>：二维表，目前主流</li>
+          <li><strong>层次模型</strong>：树形结构</li>
+          <li><strong>网状模型</strong>：图形结构</li>
+        </ul>
+        <h4>E-R 模型（下午必考）</h4>
+        <ul>
+          <li><strong>实体</strong>（矩形）、<strong>属性</strong>（椭圆）、<strong>联系</strong>（菱形）</li>
+          <li>联系类型：1:1、1:n、m:n</li>
+          <li>E-R 图转关系模式：每个实体转一个关系；1:1 联系合并到任一方；1:n 联系在 n 方加外键；<strong>m:n 联系必须单独转成关系模式</strong>，主键是双方主键的组合</li>
+        </ul>
+        <div class="callout exam"><div class="callout-title">🎯 下午题套路</div>补充 E-R 图中的实体/联系、判断联系类型、把 E-R 图转成关系模式并指出主键外键。看到 m:n 就要想到单独建表。</div>`
+      },
+      {
+        title: '5.2 关系代数与 SQL',
+        html: `<h3>5.2 关系代数与 SQL</h3>
+        <h4>关系代数运算</h4>
+        <ul>
+          <li><strong>并（∪）、交（∩）、差（−）</strong>：集合运算，要求属性个数和类型相同</li>
+          <li><strong>投影（π）</strong>：选择列（垂直方向）</li>
+          <li><strong>选择（σ）</strong>：选择行（水平方向）</li>
+          <li><strong>连接（⋈）</strong>：按条件合并两个关系。自然连接会去掉重复属性</li>
+          <li><strong>除（÷）</strong>：用于"全部"类查询（如"选修了所有课程的学生"）</li>
+        </ul>
+        <h4>SQL 语句</h4>
+        <div class="code">-- 基本查询
+SELECT 列名 FROM 表名 WHERE 条件 GROUP BY 列名 HAVING 条件 ORDER BY 列名;
+
+-- 示例：查询每个部门平均工资大于 8000 的部门
+SELECT dept, AVG(salary) FROM emp
+GROUP BY dept HAVING AVG(salary) > 8000;</div>
+        <div class="callout warn"><div class="callout-title">⚠️ 易错点</div>WHERE 是对分组<strong>前</strong>的记录过滤，HAVING 是对分组<strong>后</strong>的组过滤。聚合函数（COUNT/SUM/AVG/MAX/MIN）不能出现在 WHERE 中。</div>`
+      },
+      {
+        title: '5.3 规范化理论（重点）',
+        html: `<h3>5.3 规范化理论</h3>
+        <h4>函数依赖</h4>
+        <ul>
+          <li><strong>完全函数依赖</strong>：属性 B 完全依赖于属性组 A 的整体</li>
+          <li><strong>部分函数依赖</strong>：B 只依赖于 A 的一部分</li>
+          <li><strong>传递函数依赖</strong>：A→B, B→C，则 C 传递依赖于 A</li>
+        </ul>
+        <h4>范式（从低到高）</h4>
+        <table>
+          <tr><th>范式</th><th>要求</th></tr>
+          <tr><td>1NF</td><td>属性不可再分（消除重复组）</td></tr>
+          <tr><td>2NF</td><td>在 1NF 基础上，消除非主属性对码的<strong>部分依赖</strong></td></tr>
+          <tr><td>3NF</td><td>在 2NF 基础上，消除非主属性对码的<strong>传递依赖</strong></td></tr>
+          <tr><td>BCNF</td><td>在 3NF 基础上，消除主属性对码的部分和传递依赖</td></tr>
+        </table>
+        <p>规范化过程通过<strong>模式分解</strong>实现，把低范式关系分解成多个高范式关系，减少数据冗余和更新异常。</p>
+        <div class="callout"><div class="callout-title">📌 判断口诀</div>1NF 看属性是否原子；2NF 看是否存在"部分依赖"（复合主键时特别容易出现）；3NF 看是否存在"传递依赖"。</div>`
+      },
+      {
+        title: '5.4 并发控制与事务',
+        html: `<h3>5.4 并发控制与事务</h3>
+        <h4>事务的 ACID 特性</h4>
+        <ul>
+          <li><strong>原子性（Atomicity）</strong>：要么全做，要么全不做</li>
+          <li><strong>一致性（Consistency）</strong>：事务前后数据库状态一致</li>
+          <li><strong>隔离性（Isolation）</strong>：并发事务互不干扰</li>
+          <li><strong>持久性（Durability）</strong>：提交后修改永久保存</li>
+        </ul>
+        <h4>并发引起的问题</h4>
+        <ul>
+          <li><strong>丢失更新</strong>：两个事务同时修改同一数据</li>
+          <li><strong>脏读</strong>：读到未提交的数据</li>
+          <li><strong>不可重复读</strong>：同一事务内两次读同一数据结果不同（被其他事务修改）</li>
+          <li><strong>幻读</strong>：同一事务内两次查询结果集不同（被其他事务插入/删除）</li>
+        </ul>
+        <h4>封锁协议</h4>
+        <ul>
+          <li><strong>共享锁（S 锁/读锁）</strong>：可多个事务同时加</li>
+          <li><strong>排他锁（X 锁/写锁）</strong>：只允许一个事务加</li>
+          <li><strong>两段锁协议</strong>：加锁阶段和解锁阶段分开，可保证可串行化调度</li>
+        </ul>`
+      }
+    ],
+    quiz: [
+      { q: '在 E-R 模型向关系模式转换时，m:n 联系应（ ）。', options: ['合并到任一端实体', '合并到 n 端实体', '单独转换为一个关系模式', '忽略不处理'], answer: 2, explain: 'm:n 联系必须单独转换为一个关系模式，其主键是两端实体主键的组合。' },
+      { q: '关系模式 R 满足 1NF，且不存在非主属性对码的部分函数依赖，则 R 最高满足（ ）。', options: ['1NF', '2NF', '3NF', 'BCNF'], answer: 1, explain: '消除非主属性对码的部分函数依赖即达到 2NF。' },
+      { q: '事务的"要么全做，要么全不做"体现的是（ ）特性。', options: ['原子性', '一致性', '隔离性', '持久性'], answer: 0, explain: '原子性（Atomicity）要求事务是不可分割的工作单位，要么全部执行，要么全部不执行。' }
+    ]
+  },
+
+  {
+    id: 'm6', title: '计算机网络', icon: '🌐', score: 5, level: '中',
+    desc: 'OSI/TCP-IP 模型、子网划分、网络设备与命令——概念为主，子网计算要练熟。',
+    sections: [
+      {
+        title: '6.1 OSI 与 TCP/IP 模型',
+        html: `<h3>6.1 OSI 与 TCP/IP 模型</h3>
+        <table>
+          <tr><th>OSI 七层</th><th>功能</th><th>典型协议/设备</th></tr>
+          <tr><td>物理层</td><td>比特传输</td><td>集线器、中继器</td></tr>
+          <tr><td>数据链路层</td><td>帧、MAC 寻址</td><td>交换机、网桥、PPP</td></tr>
+          <tr><td>网络层</td><td>路由、IP 寻址</td><td>路由器、IP、ICMP、ARP</td></tr>
+          <tr><td>传输层</td><td>端到端通信</td><td>TCP、UDP</td></tr>
+          <tr><td>会话层</td><td>建立会话</td><td>—</td></tr>
+          <tr><td>表示层</td><td>数据格式转换、加密压缩</td><td>—</td></tr>
+          <tr><td>应用层</td><td>用户接口</td><td>HTTP、FTP、SMTP、DNS</td></tr>
+        </table>
+        <div class="callout exam"><div class="callout-title">🎯 高频对比</div><strong>TCP</strong>：面向连接、可靠、有流量控制和拥塞控制（如 HTTP、FTP、SMTP）<br><strong>UDP</strong>：无连接、不可靠、效率高（如 DNS、视频流、SNMP）</div>
+        <h4>常见协议与端口</h4>
+        <ul><li>HTTP 80、HTTPS 443、FTP 21/20、SMTP 25、DNS 53、Telnet 23、SSH 22</li></ul>`
+      },
+      {
+        title: '6.2 IP 地址与子网划分',
+        html: `<h3>6.2 IP 地址与子网划分</h3>
+        <h4>IP 地址分类</h4>
+        <table>
+          <tr><th>类别</th><th>首字节范围</th><th>默认掩码</th><th>用途</th></tr>
+          <tr><td>A</td><td>1-126</td><td>255.0.0.0</td><td>大型网络</td></tr>
+          <tr><td>B</td><td>128-191</td><td>255.255.0.0</td><td>中型网络</td></tr>
+          <tr><td>C</td><td>192-223</td><td>255.255.255.0</td><td>小型网络</td></tr>
+          <tr><td>D</td><td>224-239</td><td>—</td><td>组播</td></tr>
+          <tr><td>E</td><td>240-255</td><td>—</td><td>科研保留</td></tr>
+        </table>
+        <div class="formula">子网划分：从主机位借 n 位作子网位
+可划分子网数 = 2^n
+每个子网可用主机数 = 2^(主机位数) - 2（去掉网络号和广播地址）
+CIDR：192.168.1.0/24 → 掩码前 24 位为 1</div>
+        <div class="callout tip"><div class="callout-title">💡 快速计算</div>/26 表示借了 2 位（26-24=2），可划分 4 个子网，每个子网 2^6-2=62 个可用主机。</div>
+        <h4>网络设备</h4>
+        <ul>
+          <li><strong>中继器/集线器</strong>：物理层，放大信号</li>
+          <li><strong>网桥/交换机</strong>：数据链路层，根据 MAC 地址转发，隔离冲突域</li>
+          <li><strong>路由器</strong>：网络层，根据 IP 地址路由，隔离广播域</li>
+          <li><strong>网关</strong>：连接不同协议的网络</li>
+        </ul>
+        <h4>常用网络命令</h4>
+        <ul><li><code>ipconfig</code>：查看本机网络配置</li><li><code>ping</code>：测试连通性（基于 ICMP）</li><li><code>tracert</code>：跟踪路由路径</li><li><code>nslookup</code>：查询 DNS</li><li><code>netstat</code>：查看网络连接状态</li></ul>`
+      }
+    ],
+    quiz: [
+      { q: '在 OSI 参考模型中，负责路由选择与 IP 寻址的是（ ）。', options: ['物理层', '数据链路层', '网络层', '传输层'], answer: 2, explain: '网络层负责路由选择和 IP 寻址，典型设备是路由器。' },
+      { q: '将网络 192.168.1.0/24 划分为 /26 的子网，每个子网可用主机数是（ ）。', options: ['62', '64', '126', '128'], answer: 0, explain: '/26 主机位为 32-26=6 位，2^6-2=62 个可用主机。' },
+      { q: '下列协议中，使用 UDP 的是（ ）。', options: ['HTTP', 'FTP', 'DNS', 'SMTP'], answer: 2, explain: 'DNS 通常使用 UDP（端口 53），HTTP/FTP/SMTP 都使用 TCP。' }
+    ]
+  },
+
+  {
+    id: 'm7', title: '信息安全', icon: '🔒', score: 5, level: '中',
+    desc: '加密解密、数字签名、认证、网络安全威胁——考点固定，记住算法分类和用途即可。',
+    sections: [
+      {
+        title: '7.1 加密技术',
+        html: `<h3>7.1 加密技术</h3>
+        <h4>对称加密（私钥加密）</h4>
+        <ul>
+          <li>加密解密用<strong>同一把密钥</strong>，速度快，适合大量数据</li>
+          <li>典型算法：<strong>DES</strong>（56 位密钥）、<strong>3DES</strong>、<strong>AES</strong>（128/192/256 位）、RC4、IDEA</li>
+          <li>缺点：密钥分发困难，n 个用户需 n(n-1)/2 把密钥</li>
+        </ul>
+        <h4>非对称加密（公钥加密）</h4>
+        <ul>
+          <li>使用<strong>公钥 + 私钥</strong>配对，公钥公开，私钥保密</li>
+          <li>公钥加密 → 私钥解密（保密通信）</li>
+          <li>私钥加密 → 公钥解密（数字签名）</li>
+          <li>典型算法：<strong>RSA</strong>、ElGamal、ECC（椭圆曲线）</li>
+          <li>缺点：速度慢，适合少量数据</li>
+        </ul>
+        <div class="callout exam"><div class="callout-title">🎯 必考对比</div>对称：DES、AES、3DES、RC4（速度快、密钥短、密钥分发难）<br>非对称：RSA、ECC（速度慢、密钥长、解决了密钥分发问题）</div>
+        <h4>混合加密体系</h4>
+        <p>实际应用中（如 HTTPS）：用非对称加密<strong>传递对称密钥</strong>，再用对称加密传输数据，兼顾安全与效率。</p>`
+      },
+      {
+        title: '7.2 认证与完整性',
+        html: `<h3>7.2 认证与完整性</h3>
+        <h4>哈希（散列）函数</h4>
+        <ul>
+          <li>把任意长度数据映射为固定长度摘要，<strong>不可逆</strong></li>
+          <li>典型算法：<strong>MD5</strong>（128 位）、<strong>SHA-1</strong>（160 位）、SHA-256</li>
+          <li>特点：雪崩效应（输入微小变化导致输出巨大变化）、抗碰撞</li>
+          <li>用途：验证数据完整性、口令存储</li>
+        </ul>
+        <h4>数字签名</h4>
+        <p>发送方用<strong>自己的私钥</strong>对消息摘要加密，接收方用发送方公钥解密验证。作用：<strong>认证身份 + 保证完整性 + 不可抵赖</strong>。</p>
+        <h4>数字证书与 PKI</h4>
+        <ul>
+          <li>数字证书由 <strong>CA（认证中心）</strong>签发，绑定实体身份与公钥</li>
+          <li>包含：持有者信息、公钥、CA 签名、有效期</li>
+          <li>PKI（公钥基础设施）：CA、RA、证书库、密钥备份等</li>
+        </ul>`
+      },
+      {
+        title: '7.3 网络安全威胁与防御',
+        html: `<h3>7.3 网络安全威胁与防御</h3>
+        <h4>常见攻击</h4>
+        <ul>
+          <li><strong>SQL 注入</strong>：在输入中拼接 SQL 语句，绕过认证</li>
+          <li><strong>XSS（跨站脚本）</strong>：注入恶意脚本到网页</li>
+          <li><strong>CSRF（跨站请求伪造）</strong>：冒用用户身份发送请求</li>
+          <li><strong>DoS/DDoS</strong>：拒绝服务攻击，耗尽资源</li>
+          <li><strong>中间人攻击</strong>：截获并篡改通信</li>
+          <li><strong>ARP 欺骗</strong>：伪造 ARP 响应，劫持流量</li>
+          <li><strong>缓冲区溢出</strong>：写入超出边界的数据</li>
+        </ul>
+        <h4>防御措施</h4>
+        <ul>
+          <li><strong>防火墙</strong>：隔离内网与外网，按规则过滤数据包</li>
+          <li><strong>IDS（入侵检测）</strong>：检测并报警；<strong>IPS（入侵防御）</strong>：检测并主动阻断</li>
+          <li><strong>VPN</strong>：虚拟专用网络，加密隧道传输</li>
+          <li><strong>SSL/TLS</strong>：安全传输层协议（HTTPS = HTTP + SSL/TLS）</li>
+          <li><strong>访问控制</strong>：身份认证、授权、审计</li>
+        </ul>
+        <h4>计算机病毒</h4>
+        <p>特征：传染性、隐蔽性、潜伏性、破坏性、可触发性。传播途径：U 盘、网络、电子邮件。</p>`
+      }
+    ],
+    quiz: [
+      { q: '下列加密算法中，属于非对称加密的是（ ）。', options: ['DES', 'AES', 'RSA', 'RC4'], answer: 2, explain: 'RSA 是非对称加密算法；DES、AES、RC4 都是对称加密算法。' },
+      { q: '数字签名不能实现的功能是（ ）。', options: ['身份认证', '数据完整性验证', '不可抵赖', '数据加密'], answer: 3, explain: '数字签名用于认证身份、验证完整性和不可抵赖，不用于数据加密。' },
+      { q: 'MD5 算法生成的摘要长度是（ ）位。', options: ['64', '128', '160', '256'], answer: 1, explain: 'MD5 生成 128 位（16 字节）摘要；SHA-1 是 160 位。' }
+    ]
+  },
+
+  {
+    id: 'm8', title: '软件工程', icon: '🔧', score: 13, level: '高',
+    desc: '上午分值最高的模块（13 分）！开发模型、需求分析、测试、质量、CMM、PERT 全覆盖。',
+    sections: [
+      {
+        title: '8.1 软件开发模型',
+        html: `<h3>8.1 软件开发模型</h3>
+        <h4>瀑布模型</h4>
+        <ul><li>阶段固定、依次进行：需求→设计→编码→测试→维护</li><li>优点：结构清晰、易于管理；缺点：<strong>不适应需求变化</strong>，问题到后期才暴露</li></ul>
+        <h4>迭代与增量</h4>
+        <ul>
+          <li><strong>迭代模型</strong>：反复精化，逐步完善</li>
+          <li><strong>增量模型</strong>：分批交付，先交付核心功能</li>
+        </ul>
+        <h4>原型模型</h4>
+        <p>快速构建原型，帮助用户明确需求。适合<strong>需求不明确</strong>的项目。</p>
+        <h4>螺旋模型</h4>
+        <p>瀑布 + 原型 + <strong>风险分析</strong>。适合大型、高风险项目。</p>
+        <h4>V 模型</h4>
+        <p>强调<strong>开发与测试对应关系</strong>：需求分析↔验收测试，概要设计↔系统测试，详细设计↔单元测试。</p>
+        <h4>敏捷开发</h4>
+        <ul>
+          <li><strong>Scrum</strong>：Sprint 迭代、每日站会、产品负责人、Scrum Master</li>
+          <li><strong>XP（极限编程）</strong>：结对编程、测试驱动开发（TDD）、持续集成、重构</li>
+          <li>敏捷宣言：个体和互动 > 流程和工具；可工作软件 > 详尽文档</li>
+        </ul>
+        <div class="callout exam"><div class="callout-title">🎯 高频考题</div>"需求不明确/经常变化" → 原型模型或敏捷；"强调风险分析" → 螺旋模型；"强调测试与开发对应" → V 模型；"大型复杂项目逐步交付" → 增量模型。</div>`
+      },
+      {
+        title: '8.2 需求分析',
+        html: `<h3>8.2 需求分析</h3>
+        <h4>需求分类</h4>
+        <ul>
+          <li><strong>功能需求</strong>：系统要做什么</li>
+          <li><strong>非功能需求</strong>：性能、安全性、可靠性、可用性等</li>
+          <li><strong>设计约束</strong>：平台、语言、标准等限制</li>
+        </ul>
+        <h4>需求工程过程</h4>
+        <div class="formula">需求获取 → 需求分析 → 需求规格说明书(SRS) → 需求验证 → 需求管理</div>
+        <h4>结构化分析（SA）</h4>
+        <ul>
+          <li>核心工具：<strong>数据流图（DFD）</strong>、<strong>数据字典（DD）</strong>、加工说明</li>
+          <li>DFD 四种元素：外部实体、加工、数据流、数据存储</li>
+          <li>数据字典：对 DFD 中出现的所有元素进行精确定义</li>
+        </ul>
+        <h4>需求追踪</h4>
+        <p>建立需求与后续设计、代码、测试用例之间的对应关系，便于变更影响分析。</p>`
+      },
+      {
+        title: '8.3 软件设计',
+        html: `<h3>8.3 软件设计</h3>
+        <h4>内聚与耦合（必考）</h4>
+        <div class="callout exam"><div class="callout-title">🎯 核心原则：高内聚、低耦合</div></div>
+        <p><strong>内聚</strong>（模块内部联系紧密程度，越高越好）：偶然内聚 < 逻辑内聚 < 时间内聚 < 过程内聚 < 通信内聚 < 顺序内聚 < <strong>功能内聚</strong>（最高）</p>
+        <p><strong>耦合</strong>（模块之间联系紧密程度，越低越好）：非直接耦合 < 数据耦合 < 标记耦合 < 控制耦合 < 外部耦合 < 公共耦合 < <strong>内容耦合</strong>（最高，最差）</p>
+        <h4>设计原则</h4>
+        <ul>
+          <li>模块化、抽象、信息隐蔽、模块独立</li>
+          <li><strong>深度</strong>：模块层次数；<strong>宽度</strong>：每层模块数；<strong>扇出</strong>：直接调用的下级模块数；<strong>扇入</strong>：直接调用该模块的上级模块数</li>
+        </ul>
+        <h4>结构化设计（SD）</h4>
+        <p>基于数据流图，通过<strong>变换分析</strong>或<strong>事务分析</strong>把 DFD 转换为结构图。</p>`
+      },
+      {
+        title: '8.4 软件测试',
+        html: `<h3>8.4 软件测试</h3>
+        <h4>测试层级</h4>
+        <table>
+          <tr><th>测试</th><th>对象</th><th>依据</th></tr>
+          <tr><td>单元测试</td><td>模块/程序单元</td><td>详细设计说明书</td></tr>
+          <tr><td>集成测试</td><td>模块组装后的系统</td><td>概要设计说明书</td></tr>
+          <tr><td>系统测试</td><td>整个系统</td><td>需求规格说明书</td></tr>
+          <tr><td>验收测试</td><td>交付给用户</td><td>用户需求/合同</td></tr>
+        </table>
+        <h4>测试方法</h4>
+        <ul>
+          <li><strong>黑盒测试</strong>（功能测试）：不看内部代码。方法：等价类划分、边界值分析、因果图、决策表、错误推测</li>
+          <li><strong>白盒测试</strong>（结构测试）：看代码逻辑。方法：语句覆盖、判定覆盖、条件覆盖、判定-条件覆盖、条件组合覆盖、路径覆盖</li>
+        </ul>
+        <div class="formula">McCabe 环路复杂度 V(G) = 边数 - 结点数 + 2
+（也等于判定结点数 + 1）</div>
+        <div class="callout exam"><div class="callout-title">🎯 必考计算</div>给程序流程图，求环路复杂度，再求达到<strong>基本路径覆盖</strong>所需的最少测试用例数 = V(G)。</div>
+        <h4>测试阶段划分</h4>
+        <ul><li><strong>α 测试</strong>：开发方内部模拟用户测试</li><li><strong>β 测试</strong>：真实用户在实际环境测试</li></ul>`
+      },
+      {
+        title: '8.5 软件质量、维护与项目管理',
+        html: `<h3>8.5 软件质量、维护与项目管理</h3>
+        <h4>软件维护类型</h4>
+        <ul>
+          <li><strong>正确性维护</strong>：修复 bug</li>
+          <li><strong>适应性维护</strong>：适应环境变化</li>
+          <li><strong>完善性维护</strong>：增加新功能（占比最大，约 50%）</li>
+          <li><strong>预防性维护</strong>：为未来改进做准备</li>
+        </ul>
+        <h4>软件质量特性（ISO 9126）</h4>
+        <p>功能性、可靠性、易用性、效率、可维护性、可移植性。</p>
+        <h4>CMM/CMMI 能力成熟度模型</h4>
+        <div class="formula">1 初始级 → 2 已定义级(可重复) → 3 已定义级 → 4 已管理级 → 5 优化级</div>
+        <p>级别越高，过程越规范、可预测。CMMI 有阶段式（组织级）和连续式（项目级）两种表示。</p>
+        <h4>Gantt 图与 PERT 图</h4>
+        <ul>
+          <li><strong>Gantt 图（甘特图）</strong>：横道图，显示任务时间安排，不能反映任务间依赖关系</li>
+          <li><strong>PERT 图</strong>：网络图，能反映任务依赖关系和<strong>关键路径</strong></li>
+        </ul>
+        <div class="formula">PERT 工期估算（三点估算）：
+期望时间 Te = (O + 4M + P) / 6
+（O 乐观时间，M 最可能时间，P 悲观时间）
+标准差 σ = (P - O) / 6</div>`
+      }
+    ],
+    quiz: [
+      { q: '需求不明确的项目，最适合采用的开发模型是（ ）。', options: ['瀑布模型', '原型模型', 'V 模型', '螺旋模型'], answer: 1, explain: '原型模型通过快速构建原型帮助用户明确需求，适合需求不明确的情况。' },
+      { q: '模块内部各元素彼此结合的紧密程度称为（ ）。', options: ['耦合', '内聚', '聚合', '关联'], answer: 1, explain: '内聚是模块内部联系的紧密程度，耦合是模块之间联系的紧密程度。设计原则是高内聚低耦合。' },
+      { q: '某程序流程图有 10 条边、7 个结点，其 McCabe 环路复杂度是（ ）。', options: ['3', '4', '5', '6'], answer: 2, explain: 'V(G) = 边数 - 结点数 + 2 = 10 - 7 + 2 = 5。' }
+    ]
+  },
+
+  {
+    id: 'm9', title: '面向对象与 UML/设计模式', icon: '🧩', score: 11, level: '高',
+    desc: '上午 11 分 + 下午 UML 建模必答题。设计模式和 UML 图是重中之重。',
+    sections: [
+      {
+        title: '9.1 面向对象基础',
+        html: `<h3>9.1 面向对象基础</h3>
+        <h4>三大特性</h4>
+        <ul>
+          <li><strong>封装</strong>：隐藏对象内部实现，只暴露接口</li>
+          <li><strong>继承</strong>：子类复用父类属性和方法，分单继承和多继承</li>
+          <li><strong>多态</strong>：同一消息不同对象有不同响应。分<strong>编译时多态</strong>（重载）和<strong>运行时多态</strong>（重写/覆盖，通过动态绑定实现）</li>
+        </ul>
+        <h4>核心概念</h4>
+        <ul>
+          <li><strong>对象</strong>：类的实例，有状态（属性）和行为（方法）</li>
+          <li><strong>类</strong>：对象的抽象描述</li>
+          <li><strong>抽象</strong>：忽略细节，提取本质特征</li>
+          <li><strong>接口</strong>：操作的规范，不含实现</li>
+          <li><strong>消息</strong>：对象间交互的方式</li>
+        </ul>
+        <div class="callout"><div class="callout-title">📌 重载 vs 重写</div>重载（Overload）：同一类中同名不同参数，<strong>编译时</strong>多态；<br>重写（Override）：子类重新定义父类方法，<strong>运行时</strong>多态。</div>`
+      },
+      {
+        title: '9.2 UML 建模（下午必考）',
+        html: `<h3>9.2 UML 建模</h3>
+        <h4>UML 图分类</h4>
+        <table>
+          <tr><th>类型</th><th>包含图形</th></tr>
+          <tr><td>静态图（结构）</td><td>类图、对象图、包图、组件图、部署图</td></tr>
+          <tr><td>动态图（行为）</td><td>用例图、序列图（顺序图）、协作图、状态图、活动图</td></tr>
+        </table>
+        <h4>常用 UML 图详解</h4>
+        <ul>
+          <li><strong>用例图</strong>：描述系统功能需求，元素：参与者（Actor）、用例（Use Case）、关系（关联、包含 include、扩展 extend、泛化）</li>
+          <li><strong>类图</strong>：描述类的属性、方法以及类间关系（关联、聚合、组合、继承、依赖）</li>
+          <li><strong>序列图</strong>：按时间顺序描述对象间消息传递，强调<strong>时间顺序</strong></li>
+          <li><strong>协作图</strong>：强调对象间的<strong>组织关系</strong></li>
+          <li><strong>状态图</strong>：描述对象状态随事件的变化，针对<strong>单个对象</strong></li>
+          <li><strong>活动图</strong>：描述业务流程或活动流程，类似流程图，支持<strong>并发</strong></li>
+          <li><strong>组件图</strong>：描述软件组件的物理结构</li>
+          <li><strong>部署图</strong>：描述系统在硬件上的部署</li>
+        </ul>
+        <div class="callout exam"><div class="callout-title">🎯 下午题型</div>题目给出不完整的 UML 图（类图/用例图/活动图/状态图），要求补充缺失的类、方法、关系或状态。重点复习类图（多重度、关系类型）和用例图（include/extend 区别）。</div>
+        <h4>类之间的关系</h4>
+        <ul>
+          <li><strong>关联</strong>：普通联系，可带多重度（1、1..*、0..1 等）</li>
+          <li><strong>聚合</strong>：弱"整体-部分"，部分可独立存在（空心菱形）</li>
+          <li><strong>组合</strong>：强"整体-部分"，部分不能独立存在（实心菱形）</li>
+          <li><strong>依赖</strong>：临时使用关系（虚线箭头）</li>
+          <li><strong>泛化</strong>：继承关系（空心三角箭头）</li>
+        </ul>`
+      },
+      {
+        title: '9.3 设计模式（重点 7 种）',
+        html: `<h3>9.3 设计模式</h3>
+        <p>设计模式分为三大类：<strong>创建型、结构型、行为型</strong>（GoF 23 种）。软考重点考下面几种：</p>
+        <h4>创建型模式</h4>
+        <ul>
+          <li><strong>单例模式（Singleton）</strong>：保证一个类只有一个实例。应用：配置管理器、线程池</li>
+          <li><strong>工厂方法（Factory Method）</strong>：子类决定创建哪种对象</li>
+          <li><strong>抽象工厂（Abstract Factory）</strong>：创建一系列相关对象</li>
+          <li><strong>建造者（Builder）</strong>：分步骤构建复杂对象</li>
+          <li><strong>原型模式（Prototype）</strong>：通过克隆创建对象</li>
+        </ul>
+        <h4>结构型模式</h4>
+        <ul>
+          <li><strong>适配器（Adapter）</strong>：转换接口，使不兼容的类能一起工作</li>
+          <li><strong>装饰器（Decorator）</strong>：动态地给对象增加职责，比继承更灵活</li>
+          <li><strong>代理（Proxy）</strong>：为对象提供代理以控制访问</li>
+          <li><strong>外观/门面（Facade）</strong>：为复杂子系统提供统一简单接口</li>
+        </ul>
+        <h4>行为型模式</h4>
+        <ul>
+          <li><strong>观察者（Observer）</strong>：一对多依赖，主题变化时通知所有观察者。应用：事件监听、MVC</li>
+          <li><strong>策略（Strategy）</strong>：定义算法族，可相互替换</li>
+          <li><strong>命令（Command）</strong>：把请求封装成对象</li>
+          <li><strong>责任链（Chain of Responsibility）</strong>：多个处理器依次处理请求</li>
+          <li><strong>状态（State）</strong>：状态改变时行为随之改变</li>
+          <li><strong>模板方法（Template Method）</strong>：定义算法骨架，子类实现具体步骤</li>
+        </ul>
+        <div class="callout exam"><div class="callout-title">🎯 高频考点</div>单例模式（全局唯一实例）、观察者模式（发布-订阅）、适配器模式（接口转换）、装饰器模式（动态扩展）、工厂模式（对象创建）是历年选择题和下午 Java/C++ 题的高频考点。</div>`
+      },
+      {
+        title: '9.4 面向对象分析与设计',
+        html: `<h3>9.4 面向对象分析与设计（OOA/OOD）</h3>
+        <h4>OOA 五个步骤</h4>
+        <ol>
+          <li>识别对象</li><li>识别类</li><li>识别属性</li><li>识别方法</li><li>识别关系</li>
+        </ol>
+        <h4>OOD 原则</h4>
+        <ul>
+          <li><strong>单一职责原则（SRP）</strong>：一个类只负责一项职责</li>
+          <li><strong>开放-封闭原则（OCP）</strong>：对扩展开放，对修改封闭</li>
+          <li><strong>里氏替换原则（LSP）</strong>：子类可替换父类</li>
+          <li><strong>依赖倒置原则（DIP）</strong>：依赖抽象而非具体</li>
+          <li><strong>接口隔离原则（ISP）</strong>：用多个小接口代替大接口</li>
+          <li><strong>迪米特法则（LoD）</strong>：最少知道原则</li>
+        </ul>
+        <p>记忆口诀：<strong>SOLID</strong> —— SRP、OCP、LSP、ISP、DIP。</p>`
+      }
+    ],
+    quiz: [
+      { q: 'UML 中，描述对象之间消息传递时间顺序的图是（ ）。', options: ['类图', '用例图', '序列图', '状态图'], answer: 2, explain: '序列图（顺序图）按时间顺序描述对象间的消息传递。' },
+      { q: '保证一个类仅有一个实例，并提供一个访问它的全局访问点，这是（ ）模式。', options: ['工厂方法', '单例模式', '观察者模式', '适配器模式'], answer: 1, explain: '单例模式（Singleton）保证类只有一个实例，并提供全局访问点。' },
+      { q: '"对扩展开放，对修改封闭"是（ ）原则。', options: ['单一职责', '开放-封闭', '里氏替换', '依赖倒置'], answer: 1, explain: '开放-封闭原则（OCP）：软件实体应对扩展开放，对修改封闭。' }
+    ]
+  },
+
+  {
+    id: 'm10', title: '知识产权与标准化', icon: '⚖️', score: 3, level: '低',
+    desc: '分值不高但送分，记住保护期限和侵权判定规则即可。',
+    sections: [
+      {
+        title: '10.1 知识产权',
+        html: `<h3>10.1 知识产权</h3>
+        <h4>著作权（版权）</h4>
+        <ul>
+          <li>自动产生：<strong>作品完成即自动享有著作权</strong>，无需登记</li>
+          <li>保护期限：公民作品为<strong>作者终生 + 死后 50 年</strong>；法人作品为首次发表后 50 年</li>
+          <li>职务作品：著作权一般归作者，法人有权在业务范围内优先使用</li>
+        </ul>
+        <h4>专利权</h4>
+        <ul>
+          <li>三种：发明专利、实用新型专利、外观设计专利</li>
+          <li>保护期限：发明 <strong>20 年</strong>，实用新型和外观设计 <strong>10 年</strong>（从申请日起算）</li>
+          <li>先申请原则：同样的发明，专利权授予<strong>最先申请</strong>的人</li>
+        </ul>
+        <h4>商标权</h4>
+        <ul><li>保护期限 <strong>10 年</strong>，可续展（每次 10 年）</li></ul>
+        <h4>商业秘密</h4>
+        <p>不为公众所知悉、能为权利人带来经济利益、经权利人采取保密措施的技术信息和经营信息。</p>
+        <div class="callout exam"><div class="callout-title">🎯 高频题型</div>给出情景判断侵权与否。关键：<strong>合理使用</strong>（如个人学习、教学科研少量使用）不算侵权；未经许可复制、传播、商用算侵权。</div>`
+      },
+      {
+        title: '10.2 标准化',
+        html: `<h3>10.2 标准化</h3>
+        <h4>标准分类</h4>
+        <ul>
+          <li><strong>国家标准</strong>：GB（强制性）、GB/T（推荐性）</li>
+          <li><strong>行业标准</strong>：如 GJB（国军标）、YZ（邮政）</li>
+          <li><strong>地方标准</strong>：DB</li>
+          <li><strong>企业标准</strong>：Q</li>
+          <li><strong>国际标准</strong>：ISO、IEC、IEEE</li>
+        </ul>
+        <h4>标准代号</h4>
+        <p>标准编号格式：<code>GB/T 8566-2007</code>，其中 GB/T 为标准代号，8566 为顺序号，2007 为发布年份。</p>`
+      }
+    ],
+    quiz: [
+      { q: '我国公民的作品著作权保护期限为（ ）。', options: ['作者终生', '作者终生及死后 30 年', '作者终生及死后 50 年', '发表后 50 年'], answer: 2, explain: '公民作品著作权保护期为作者终生及死后 50 年。' },
+      { q: '发明专利权的保护期限是（ ）年。', options: ['10', '15', '20', '50'], answer: 2, explain: '发明专利权保护期 20 年，实用新型和外观设计专利 10 年，均从申请日起算。' }
+    ]
+  },
+
+  {
+    id: 'm11', title: '专业英语', icon: '🔤', score: 5, level: '低',
+    desc: '5 分左右的英文填空，考计算机专业词汇和上下文理解，靠积累。',
+    sections: [
+      {
+        title: '11.1 备考策略与高频词汇',
+        html: `<h3>11.1 备考策略与高频词汇</h3>
+        <p>专业英语通常是一段 200 词左右的短文，留 5 个空选择答案。内容多涉及软件工程、网络、数据库等计算机话题。</p>
+        <h4>高频专业词汇</h4>
+        <table>
+          <tr><th>英文</th><th>中文</th></tr>
+          <tr><td>algorithm</td><td>算法</td></tr>
+          <tr><td>abstraction</td><td>抽象</td></tr>
+          <tr><td>encapsulation</td><td>封装</td></tr>
+          <tr><td>inheritance</td><td>继承</td></tr>
+          <tr><td>polymorphism</td><td>多态</td></tr>
+          <tr><td>interface</td><td>接口</td></tr>
+          <tr><td>component</td><td>组件</td></tr>
+          <tr><td>deployment</td><td>部署</td></tr>
+          <tr><td>validation</td><td>验证</td></tr>
+          <tr><td>verification</td><td>确认/验证</td></tr>
+          <tr><td>requirement</td><td>需求</td></tr>
+          <tr><td>specification</td><td>规格说明</td></tr>
+          <tr><td>maintenance</td><td>维护</td></tr>
+          <tr><td>reliability</td><td>可靠性</td></tr>
+          <tr><td>throughput</td><td>吞吐量</td></tr>
+          <tr><td>protocol</td><td>协议</td></tr>
+          <tr><td>transaction</td><td>事务</td></tr>
+          <tr><td>normalization</td><td>规范化</td></tr>
+        </table>
+        <div class="callout tip"><div class="callout-title">💡 做题技巧</div>先看空格前后文的词性搭配（名词/动词/形容词），再结合上下文语义选择。很多空考的是固定搭配和专业术语，不必完全读懂全文。</div>`
+      }
+    ],
+    quiz: [
+      { q: '"encapsulation" 在面向对象中的中文含义是（ ）。', options: ['继承', '多态', '封装', '抽象'], answer: 2, explain: 'encapsulation 是封装，inheritance 是继承，polymorphism 是多态，abstraction 是抽象。' },
+      { q: '"软件需求规格说明书"的英文是（ ）。', options: ['Software Design Document', 'Software Requirement Specification', 'Test Specification', 'User Manual'], answer: 1, explain: '软件需求规格说明书 = Software Requirement Specification (SRS)。' }
+    ]
+  }
+];

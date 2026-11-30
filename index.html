@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>软考软件设计师 · 交互学习站</title>
+<link rel="stylesheet" href="assets/css/style.css">
+</head>
+<body>
+<div class="app">
+
+  <!-- 侧边栏 -->
+  <aside class="sidebar" id="sidebar">
+    <div class="brand">
+      <div class="brand-icon">SD</div>
+      <div class="brand-text">
+        <strong>软件设计师</strong>
+        <span>2027 上半年备考</span>
+      </div>
+    </div>
+
+    <nav class="nav" id="nav"></nav>
+
+    <div class="sidebar-foot">
+      <div class="countdown-box">
+        <span>距考试约</span>
+        <strong id="countdown">--</strong>
+        <span>天</span>
+      </div>
+      <button class="theme-btn" id="themeBtn" title="切换主题">◐ 切换明暗</button>
+    </div>
+  </aside>
+
+  <!-- 主区域 -->
+  <main class="main">
+    <header class="topbar">
+      <button class="menu-btn" id="menuBtn">☰</button>
+      <div class="topbar-title" id="pageTitle">学习总览</div>
+      <div class="topbar-right">
+        <div class="streak">🔥 <span id="streak">0</span> 天连续</div>
+        <div class="avatar">我</div>
+      </div>
+    </header>
+
+    <div class="content" id="content"></div>
+  </main>
+</div>
+
+<!-- 刷题弹层 -->
+<div class="modal" id="quizModal">
+  <div class="modal-box">
+    <div class="modal-head">
+      <span id="quizTitle">随堂测验</span>
+      <button class="close-btn" id="quizClose">×</button>
+    </div>
+    <div class="modal-body" id="quizBody"></div>
+    <div class="modal-foot" id="quizFoot"></div>
+  </div>
+</div>
+
+<script src="assets/js/data-plan.js"></script>
+<script src="assets/js/data-morning.js"></script>
+<script src="assets/js/data-afternoon.js"></script>
+<script src="assets/js/app.js"></script>
+</body>
+</html>
