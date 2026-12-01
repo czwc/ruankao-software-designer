@@ -33,7 +33,9 @@ function loadProgress() {
     review: {},         // { chapterId: { stage, due } } 间隔复习
     wrongBook: {},      // { chapterId: [qIndex,...] } 错题本
     realAnswers: {},    // { examId: chosenIndex } 真题精练作答记录
-    bookAnswers: {}     // { bookId: chosenIndex } 解析精练作答记录
+    bookAnswers: {},    // { bookId: chosenIndex } 解析精练作答记录
+    lessonDone: {},     // { lessonId: { quizCorrect: bool, mastered: bool } } 讲义掌握状态
+    lessonQuiz: {}      // { lessonId: chosenIndex } 讲义随堂题作答记录
   }, data);
 }
 function saveProgress() { localStorage.setItem(STORE_KEY, JSON.stringify(progress)); }
@@ -121,6 +123,10 @@ function renderNav() {
       <div class="nav-item ${currentView === 'home' ? 'active' : ''}" onclick="navigate('home')">
         <span class="ico">📊</span><span>学习总览</span>
       </div>
+      <div class="nav-item ${currentView === 'lessons' || currentView.startsWith('lesson:') ? 'active' : ''}" onclick="navigate('lessons')">
+        <span class="ico">📒</span><span>课堂讲义</span>
+        <span class="tag" style="background:rgba(91,140,255,.2);color:var(--accent)">${LESSONS.length}</span>
+      </div>
       <div class="nav-item ${currentView === 'review' ? 'active' : ''}" onclick="navigate('review')">
         <span class="ico">🔁</span><span>今日复习</span>
         <span class="tag" style="${dueCount ? 'background:rgba(255,159,67,.2);color:var(--orange)' : ''}">${dueCount || '0'}</span>
@@ -159,6 +165,19 @@ function renderContent() {
   if (currentView === 'home') {
     title.textContent = '学习总览';
     content.innerHTML = renderHome();
+  } else if (currentView === 'lessons') {
+    title.textContent = '课堂讲义';
+    content.innerHTML = renderLessons();
+  } else if (currentView.startsWith('lesson:')) {
+    const id = currentView.split(':')[1];
+    const ls = LESSONS.find(l => l.id === id);
+    if (ls) {
+      title.textContent = `第 ${ls.no} 课 · ${ls.title}`;
+      content.innerHTML = renderLesson(ls);
+    } else {
+      title.textContent = '课堂讲义';
+      content.innerHTML = renderLessons();
+    }
   } else if (currentView === 'plan') {
     title.textContent = '复习计划';
     content.innerHTML = renderPlan();
@@ -256,6 +275,15 @@ function renderHome() {
       <p style="font-size:12px;color:var(--text-2);margin-top:4px">学过的模块会自动进入<strong>全程复习队列</strong>（1/3/7/15/30/60/90/120/150 天），确保五个月后仍然记得。详见左侧「今日复习」。</p>
     </div>
 
+    <div class="lesson-entry" onclick="navigate('lessons')">
+      <div class="lesson-entry-ico">📒</div>
+      <div class="lesson-entry-body">
+        <strong>课堂讲义 · 按课次复习</strong>
+        <span>每讲完一课沉淀一页：四层讲解 + 可视化图 + 重点标注 + 随堂题。已开 ${LESSONS.length} 课，点此查看 →</span>
+      </div>
+      <div class="lesson-entry-arrow">→</div>
+    </div>
+
     <div class="stats">
       <div class="stat-card"><div class="num">${pct}%</div><div class="label">总体进度</div></div>
       <div class="stat-card"><div class="num green">${visited}/${chapters.length}</div><div class="label">已完成模块</div></div>
@@ -278,6 +306,181 @@ function renderHome() {
       知识点的考法和依据来源都标在文末，讲错了可以到仓库 ERRATA.md 查纠错记录。<br>
       教学方法详见仓库里的 <strong>TEACHING.md</strong>，有疑问或觉得讲错了直接跟我说。
     </div>`;
+}
+
+// ---------- 课堂讲义 ----------
+const LESSON_LEVEL_CLASS = { '必考': 'kp-必考', '高频': 'kp-高频', '易错': 'kp-易错', '掌握': 'kp-掌握', '了解': 'kp-了解' };
+
+function levelBadge(level) {
+  return `<span class="kp-badge ${LESSON_LEVEL_CLASS[level] || 'kp-了解'}">${level}</span>`;
+}
+
+function renderLessons() {
+  const mastered = LESSONS.filter(l => progress.lessonDone[l.id] && progress.lessonDone[l.id].mastered).length;
+  const totalPoints = LESSONS.reduce((sum, l) => sum + (l.keyPoints ? l.keyPoints.length : 0), 0);
+  const cards = LESSONS.map(l => {
+    const done = progress.lessonDone[l.id] || {};
+    const stars = '★'.repeat(l.star) + '☆'.repeat(3 - l.star);
+    const ch = getChapter(l.moduleId);
+    return `
+      <div class="lesson-card ${done.mastered ? 'mastered' : ''}" onclick="navigate('lesson:${l.id}')">
+        <div class="lesson-card-top">
+          <span class="lesson-no">第 ${l.no} 课</span>
+          <span class="lesson-stars">${stars}</span>
+          ${done.mastered ? '<span class="lesson-done">✓ 已掌握</span>' : ''}
+        </div>
+        <h3>${l.title}</h3>
+        <p>${l.concept}</p>
+        <div class="lesson-card-foot">
+          <span>${l.date}</span>
+          <span>${ch ? ch.title : ''}</span>
+          <span>${l.keyPoints.length} 个重点</span>
+        </div>
+      </div>`;
+  }).join('');
+
+  return `
+    <div class="hero">
+      <h1>课堂讲义 📒</h1>
+      <p>每讲完一课沉淀一页：四层讲解（直觉 / 原理 / 考法 / 陷阱）+ 可视化图 + 重点标注 + 随堂题。学完回来点开，就是一份按课次排好的复习笔记。</p>
+    </div>
+    <div class="stats">
+      <div class="stat-card"><div class="num">${LESSONS.length}</div><div class="label">已开课次</div></div>
+      <div class="stat-card"><div class="num green">${mastered}</div><div class="label">已掌握</div></div>
+      <div class="stat-card"><div class="num orange">${totalPoints}</div><div class="label">重点标注</div></div>
+      <div class="stat-card"><div class="num">${LESSONS.length - mastered}</div><div class="label">待复习</div></div>
+    </div>
+    <div class="section-title">全部讲义</div>
+    <div class="lesson-grid">${cards}</div>
+    <div class="callout tip" style="margin-top:24px">
+      <div class="callout-title">💡 怎么用这些讲义复习</div>
+      每课结尾有"带走的三句话"和重点徽章——复习时先遮住内容，对着徽章主动回忆，再重做随堂题。<br>
+      讲义按<strong>课次</strong>组织、知识点按<strong>模块</strong>组织，两者互补：找"我学过什么"看讲义，查"某考点是什么"看模块。
+    </div>`;
+}
+
+function renderLesson(ls) {
+  const done = progress.lessonDone[ls.id] || {};
+  const picked = progress.lessonQuiz[ls.id];
+  const answered = picked !== undefined;
+  const quiz = ls.quiz;
+
+  const traps = (ls.traps || []).map((t, i) => `
+    <li><span class="trap-no">${i + 1}</span><span>${t}</span></li>`).join('');
+
+  const points = (ls.keyPoints || []).map(p => `
+    <div class="kp-item">${levelBadge(p.level)}<span>${p.text}</span></div>`).join('');
+
+  const options = quiz.options.map((opt, i) => {
+    let cls = 'q-opt';
+    if (answered) {
+      if (i === quiz.answer) cls += ' correct';
+      else if (i === picked) cls += ' wrong';
+    } else if (picked === i) cls += ' selected';
+    return `<div class="${cls}" onclick="answerLessonQuiz('${ls.id}',${i})">
+      <span class="key">${'ABCD'[i]}</span><span>${opt}</span>
+    </div>`;
+  }).join('');
+
+  const explain = answered
+    ? `<div class="q-explain">${picked === quiz.answer ? '✅ <strong>回答正确！</strong>' : '❌ 回答错误。'} ${quiz.explain}</div>`
+    : '';
+
+  const takeaways = (ls.takeaways || []).map((t, i) => `
+    <li><span class="take-no">${i + 1}</span><span>${t}</span></li>`).join('');
+
+  const idx = LESSONS.findIndex(l => l.id === ls.id);
+  const prev = idx > 0 ? LESSONS[idx - 1] : null;
+  const next = idx < LESSONS.length - 1 ? LESSONS[idx + 1] : null;
+  const prevBtn = prev ? `<button class="btn" onclick="navigate('lesson:${prev.id}')">← 第 ${prev.no} 课</button>` : '<span></span>';
+  const nextBtn = next ? `<button class="btn primary" onclick="navigate('lesson:${next.id}')">第 ${next.no} 课 →</button>` : '<span></span>';
+
+  return `
+    <div class="article lesson-article">
+      <div class="lesson-head">
+        <span class="lesson-no">第 ${ls.no} 课</span>
+        <span class="lesson-date">${ls.date}</span>
+        <span class="lesson-stars">${'★'.repeat(ls.star)}${'☆'.repeat(3 - ls.star)}</span>
+      </div>
+      <h2>${ls.title}</h2>
+      <p class="lead">${ls.concept}</p>
+
+      <div class="lesson-block kp-block">
+        <h3>🎯 本课重点速览</h3>
+        <div class="kp-list">${points}</div>
+      </div>
+
+      ${ls.diagram ? `<div class="lesson-block"><h3>📐 图解</h3><div class="lesson-diagram">${ls.diagram}</div></div>` : ''}
+
+      <div class="lesson-block">
+        <h3>① 直觉 · 先有感觉</h3>
+        <p><strong>${ls.intuition.lead}</strong></p>
+        <p>${ls.intuition.text}</p>
+        <div class="callout tip"><div class="callout-title">为什么发明它</div>${ls.intuition.why}</div>
+      </div>
+
+      <div class="lesson-block">
+        <h3>② 原理 · 精确定义</h3>
+        ${ls.principle}
+      </div>
+
+      <div class="lesson-block">
+        <h3>③ 考法 · 真题怎么问</h3>
+        <p>${ls.exam.rule}</p>
+        <p style="color:var(--text-2);font-size:13px">📊 ${ls.exam.freq}</p>
+        <div class="callout"><div class="callout-title">📌 依据</div>${ls.exam.anchor}</div>
+      </div>
+
+      <div class="lesson-block">
+        <h3>④ 陷阱 · 容易错在哪</h3>
+        <ol class="trap-list">${traps}</ol>
+      </div>
+
+      <div class="lesson-block quiz-block">
+        <h3>⑤ 随堂一题</h3>
+        <div class="quiz-type">${quiz.type}</div>
+        <div class="q-stem">${quiz.q}</div>
+        <div class="q-options">${options}</div>
+        ${explain}
+        ${answered ? `<button class="btn" style="margin-top:12px" onclick="resetLessonQuiz('${ls.id}')">重做本题</button>` : ''}
+      </div>
+
+      <div class="lesson-block takeaway-block">
+        <h3>🗝️ 这一课只带走 3 句话</h3>
+        <ol class="takeaway-list">${takeaways}</ol>
+      </div>
+
+      <div class="lesson-foot">
+        <button class="btn ${done.mastered ? '' : 'primary'}" onclick="toggleLessonMastered('${ls.id}')">${done.mastered ? '✓ 已掌握（点击取消）' : '标记已掌握'}</button>
+        <span style="font-size:12px;color:var(--text-3)">
+          ${done.mastered ? '这一课已掌握，等待复习排期提醒。' : '学完并做完随堂题后，标记已掌握。'}
+        </span>
+      </div>
+    </div>
+    <div style="display:flex;justify-content:space-between;margin-top:24px;gap:12px">
+      ${prevBtn}${nextBtn}
+    </div>`;
+}
+
+function answerLessonQuiz(lessonId, i) {
+  if (progress.lessonQuiz[lessonId] !== undefined) return;
+  progress.lessonQuiz[lessonId] = i;
+  saveProgress();
+  renderContent();
+}
+
+function resetLessonQuiz(lessonId) {
+  delete progress.lessonQuiz[lessonId];
+  saveProgress();
+  renderContent();
+}
+
+function toggleLessonMastered(lessonId) {
+  if (!progress.lessonDone[lessonId]) progress.lessonDone[lessonId] = {};
+  const d = progress.lessonDone[lessonId];
+  d.mastered = !d.mastered;
+  saveProgress();
+  renderContent();
 }
 
 // ---------- 今日复习页（艾宾浩斯间隔重复） ----------
