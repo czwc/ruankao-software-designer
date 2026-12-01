@@ -204,9 +204,10 @@ td { color: var(--text-2); }
 
 .article-foot { display: flex; align-items: center; gap: 12px; margin-top: 28px; padding-top: 20px; border-top: 1px solid var(--border); }
 .filter-row { display: flex; flex-wrap: wrap; gap: 8px; margin: 18px 0 20px; }
-.filter-chip { display:inline-block; padding:6px 12px; border-radius:16px; border:1px solid var(--border); background:var(--card-bg); color:var(--text-2); font-size:12px; cursor:pointer; transition:.15s; user-select:none; }
-.filter-chip:hover { border-color:var(--blue); color:var(--blue); }
-.filter-chip.on { background:var(--blue); border-color:var(--blue); color:#fff; }
+/* 全站筛选芯片共用一套状态：.on 选中（题库筛选与讲义筛选一致） */
+.filter-chip { display:inline-block; padding:6px 12px; border-radius:16px; border:1px solid var(--border); background:var(--panel); color:var(--text-2); font-size:12px; cursor:pointer; transition:.15s; user-select:none; }
+.filter-chip:hover { border-color:var(--accent); color:var(--accent); }
+.filter-chip.on { background:var(--accent); border-color:var(--accent); color:#fff; }
 
 /* 考法与依据标签 */
 .source-tags { display: flex; flex-wrap: wrap; gap: 8px; margin: 16px 0 24px; padding-top: 12px; border-top: 1px dashed var(--border); }
@@ -357,13 +358,7 @@ td { color: var(--text-2); }
   margin: 4px 0 22px; padding: 12px 14px;
   background: var(--panel); border: 1px solid var(--border); border-radius: 12px;
 }
-.filter-chips { display: flex; gap: 6px; }
-.filter-chip {
-  font-size: 12px; padding: 5px 12px; border-radius: 7px; cursor: pointer;
-  color: var(--text-2); border: 1px solid transparent;
-}
-.filter-chip:hover { color: var(--text); background: var(--panel-2); }
-.filter-chip.active { background: rgba(91,140,255,.18); color: var(--accent); border-color: rgba(91,140,255,.4); font-weight: 700; }
+.filter-chips { display: flex; gap: 8px; }
 .filter-select, .filter-search {
   font-size: 12px; padding: 7px 10px; border-radius: 8px;
   background: var(--panel-2); border: 1px solid var(--border); color: var(--text);

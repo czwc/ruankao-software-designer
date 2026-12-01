@@ -140,7 +140,7 @@ function renderNav() {
       </div>
       <div class="nav-item ${currentView === 'realtest' ? 'active' : ''}" onclick="navigate('realtest')">
         <span class="ico">📝</span><span>真题精练</span>
-        <span class="tag" style="background:rgba(64,158,255,.2);color:var(--blue)">73</span>
+        <span class="tag" style="background:rgba(64,158,255,.2);color:var(--accent)">73</span>
       </div>
       <div class="nav-item ${currentView === 'booktest' ? 'active' : ''}" onclick="navigate('booktest')">
         <span class="ico">📖</span><span>解析精练</span>
@@ -411,7 +411,7 @@ function refreshLessonList() {
   const bar = document.getElementById('lessonFilterBar');
   if (bar) {
     bar.querySelectorAll('.filter-chip').forEach(el => {
-      el.classList.toggle('active', el.dataset.group === 'status' && el.dataset.value === lessonFilter.status);
+      el.classList.toggle('on', el.dataset.group === 'status' && el.dataset.value === lessonFilter.status);
     });
   }
 }
@@ -606,7 +606,7 @@ function toggleLessonMastered(lessonId) {
 // 一个模块只出一条清单项，挂多个原因标签，避免同类信息堆叠。
 const PRIORITY_META = {
   0: { label: '立即处理', cls: 'prio-0', hint: '逾期 / 错题堆积 / 测验不及格' },
-  1: { label: '今天安排', cls: 'prio-1', hint: '今日到期 / 待巩固 / 讲义刚掌握' },
+  1: { label: '今天安排', cls: 'prio-1', hint: '今日到期 / 待巩固' },
   2: { label: '本周之内', cls: 'prio-2', hint: '7 天内到期' },
   3: { label: '稍后有序', cls: 'prio-3', hint: '7 天以后' }
 };
@@ -690,10 +690,11 @@ function collectReviewItems() {
     const it = ensure(l.moduleId); if (!it) return;
     it.sources.push('讲义');
     it.lessons.push(l.id);
+    // 首复习安排在次日（P2）；正常流程下 toggleLessonMastered 已写入 review，此处仅兼容旧存档
     if (!progress.review[l.moduleId]) {
-      it.priority = Math.min(it.priority, 1);
-      it.due = it.due || today;
-      it.reasons.push('讲义已掌握 · 待纳入排期');
+      it.priority = Math.min(it.priority, 2);
+      it.due = it.due || todayStr(1);
+      it.reasons.push('讲义已掌握 · 明日进入排期');
     }
   });
 
@@ -830,7 +831,7 @@ function renderReview() {
     <div class="section-title">① 立即处理 <span class="section-sub">逾期 / 错题堆积 / 测验不及格</span></div>
     ${groupHtml(urgent, '✅ 没有紧急项，很好。')}
 
-    <div class="section-title">② 今天安排 <span class="section-sub">到期 / 待巩固 / 讲义刚掌握</span></div>
+    <div class="section-title">② 今天安排 <span class="section-sub">到期 / 待巩固</span></div>
     ${groupHtml(today, '今天没有到期项。')}
 
     <details class="ledger-fold">
@@ -846,8 +847,8 @@ function renderReview() {
     <div class="callout tip" style="margin-top:20px">
       <div class="callout-title">💡 优先级怎么定的</div>
       <strong>P0 立即处理</strong>：复习逾期、错题 ≥3 道、测验低于 60% —— 这些是"再不补就忘光"的。<br>
-      <strong>P1 今天安排</strong>：今天到期、测验 60–79%、讲义刚标记掌握 —— 今天顺手做掉。<br>
-      <strong>P2/P3</strong>：7 天内 / 以后到期，按时间排期，不占今天的注意力。<br>
+      <strong>P1 今天安排</strong>：今天到期、测验 60–79% —— 今天顺手做掉。<br>
+      <strong>P2/P3</strong>：7 天内 / 以后到期，按时间排期，不占今天的注意力。讲义标记掌握后次日进入排期（P2）。<br>
       同一模块的多条需求已合并成一行，原因标签告诉你"为什么它在清单里"。
     </div>`;
 }
@@ -872,7 +873,7 @@ function renderWrongBook() {
 
   if (!entries.length) {
     return `
-      <div class="hero"><h1>📕 错题本</h1><p>测验答错的题会自动收进来，连续答对 2 次后移出。</p></div>
+      <div class="hero"><h1>📕 错题本</h1><p>测验答错的题会自动收进来，答对一次即自动移出。</p></div>
       <div class="card" style="text-align:center;padding:50px 20px">
         <div style="font-size:40px;margin-bottom:8px">✨</div>
         <h3>错题本是空的</h3>
@@ -896,7 +897,7 @@ function renderWrongBook() {
   return `
     <div class="hero">
       <h1>📕 错题本</h1>
-      <p>共 ${entries.length} 道错题。按模块重做，连续答对 2 次后可手动移出。</p>
+      <p>共 ${entries.length} 道错题。按模块重做，答对一次即自动移出，也可手动移出。</p>
     </div>
     ${list}`;
 }
@@ -949,9 +950,9 @@ function renderRealExams() {
       <p>共 ${list.length} 道上午真题，按章节筛选。点击选项立即判分，作答记录自动保存。</p>
     </div>
     <div class="stats">
-      <div class="stat"><div class="num">${list.length}</div><div class="lbl">真题总数</div></div>
-      <div class="stat"><div class="num">${answered}</div><div class="lbl">已作答</div></div>
-      <div class="stat"><div class="num">${acc}%</div><div class="lbl">正确率</div></div>
+      <div class="stat-card"><div class="num">${list.length}</div><div class="label">真题总数</div></div>
+      <div class="stat-card"><div class="num">${answered}</div><div class="label">已作答</div></div>
+      <div class="stat-card"><div class="num">${acc}%</div><div class="label">正确率</div></div>
     </div>
     <div class="filter-row">${chips}</div>
     ${items || '<div class="card" style="text-align:center;padding:30px">该章节暂无可提取真题</div>'}
@@ -1002,9 +1003,9 @@ function renderBookExams() {
       <p>共 ${list.length} 道<strong>带详细解析</strong>的章节练习题，答完立刻看解析。按章节筛选，进度自动保存。</p>
     </div>
     <div class="stats">
-      <div class="stat"><div class="num">${list.length}</div><div class="lbl">题目总数</div></div>
-      <div class="stat"><div class="num">${answered}</div><div class="lbl">已作答</div></div>
-      <div class="stat"><div class="num">${acc}%</div><div class="lbl">正确率</div></div>
+      <div class="stat-card"><div class="num">${list.length}</div><div class="label">题目总数</div></div>
+      <div class="stat-card"><div class="num">${answered}</div><div class="label">已作答</div></div>
+      <div class="stat-card"><div class="num">${acc}%</div><div class="label">正确率</div></div>
     </div>
     <div class="callout warn" style="margin-bottom:16px">
       <div class="callout-title">⚠️ 这批题不是真题</div>
