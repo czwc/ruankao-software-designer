@@ -294,6 +294,48 @@ td { color: var(--text-2); }
 .lesson-entry-body span { display: block; font-size: 12px; color: var(--text-2); line-height: 1.6; }
 .lesson-entry-arrow { font-size: 22px; color: var(--accent); flex-shrink: 0; }
 
+.lesson-filter-bar {
+  display: flex; align-items: center; gap: 12px; flex-wrap: wrap;
+  margin: 4px 0 22px; padding: 12px 14px;
+  background: var(--panel); border: 1px solid var(--border); border-radius: 12px;
+}
+.filter-chips { display: flex; gap: 6px; }
+.filter-chip {
+  font-size: 12px; padding: 5px 12px; border-radius: 7px; cursor: pointer;
+  color: var(--text-2); border: 1px solid transparent;
+}
+.filter-chip:hover { color: var(--text); background: var(--panel-2); }
+.filter-chip.active { background: rgba(91,140,255,.18); color: var(--accent); border-color: rgba(91,140,255,.4); font-weight: 700; }
+.filter-select, .filter-search {
+  font-size: 12px; padding: 7px 10px; border-radius: 8px;
+  background: var(--panel-2); border: 1px solid var(--border); color: var(--text);
+  font-family: inherit; outline: none;
+}
+.filter-select:focus, .filter-search:focus { border-color: var(--accent); }
+.filter-search { flex: 1; min-width: 140px; }
+
+.lesson-stage { margin-bottom: 26px; }
+.lesson-stage-head {
+  display: flex; align-items: center; gap: 10px; cursor: pointer;
+  padding: 10px 14px; margin-bottom: 12px;
+  background: var(--panel-2); border: 1px solid var(--border); border-radius: 10px;
+}
+.lesson-stage-head strong { font-size: 14px; }
+.stage-toggle { color: var(--accent); font-size: 14px; width: 14px; }
+.stage-progress { margin-left: auto; font-size: 11px; color: var(--text-3); }
+.stage-grid { margin-top: 4px; }
+
+.lesson-anchors {
+  display: flex; flex-wrap: wrap; gap: 8px; margin: 16px 0 8px;
+  padding: 10px 12px; background: var(--panel-2); border-radius: 9px;
+}
+.lesson-anchors span {
+  font-size: 12px; padding: 4px 10px; border-radius: 6px; cursor: pointer;
+  color: var(--text-2); border: 1px solid var(--border);
+}
+.lesson-anchors span:hover { color: var(--accent); border-color: var(--accent); }
+.lesson-block { scroll-margin-top: 80px; }
+
 .lesson-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 16px; }
 .lesson-card {
   background: var(--panel); border: 1px solid var(--border); border-radius: var(--radius);

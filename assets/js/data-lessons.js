@@ -3,6 +3,7 @@
  * 字段说明：
  *   no        课次序号
  *   date      授课日期（YYYY-MM-DD）
+ *   stage     所属学习阶段 1-6（对应 STUDY_PLAN，用于列表分组）
  *   moduleId  关联上午/下午模块 id（用于联动）
  *   title     课题（一个核心概念）
  *   concept   一句话点题
@@ -22,6 +23,7 @@ const LESSONS = [
     id: 'L01',
     no: 1,
     date: '2026-12-01',
+    stage: 1,
     moduleId: 'm3',
     title: '线性表 · 顺序表 vs 链表',
     concept: '一串有先后次序的数据，在内存里怎么摆，决定了查和改的快慢。',

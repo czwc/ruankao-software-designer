@@ -315,34 +315,119 @@ function levelBadge(level) {
   return `<span class="kp-badge ${LESSON_LEVEL_CLASS[level] || 'kp-了解'}">${level}</span>`;
 }
 
+// 讲义筛选状态（UI 状态，不进存档）
+let lessonFilter = { status: 'all', module: 'all', q: '' };
+let lessonCollapsed = {};
+
+function lessonCardHtml(l) {
+  const done = progress.lessonDone[l.id] || {};
+  const stars = '★'.repeat(l.star) + '☆'.repeat(3 - l.star);
+  const ch = getChapter(l.moduleId);
+  const quizDone = progress.lessonQuiz[l.id] !== undefined;
+  return `
+    <div class="lesson-card ${done.mastered ? 'mastered' : ''}" onclick="navigate('lesson:${l.id}')">
+      <div class="lesson-card-top">
+        <span class="lesson-no">第 ${l.no} 课</span>
+        <span class="lesson-stars">${stars}</span>
+        ${done.mastered ? '<span class="lesson-done">✓ 已掌握</span>' : quizDone ? '<span class="lesson-done" style="color:var(--accent)">已测未掌握</span>' : ''}
+      </div>
+      <h3>${l.title}</h3>
+      <p>${l.concept}</p>
+      <div class="lesson-card-foot">
+        <span>${l.date}</span>
+        <span>${ch ? ch.title : ''}</span>
+        <span>${l.keyPoints.length} 个重点</span>
+      </div>
+    </div>`;
+}
+
+function filteredLessons() {
+  const { status, module, q } = lessonFilter;
+  const kw = q.trim().toLowerCase();
+  return LESSONS.filter(l => {
+    const done = progress.lessonDone[l.id] || {};
+    if (status === 'mastered' && !done.mastered) return false;
+    if (status === 'todo' && done.mastered) return false;
+    if (module !== 'all' && l.moduleId !== module) return false;
+    if (kw) {
+      const hay = [l.title, l.concept, l.no, ...l.keyPoints.map(p => p.text)].join(' ').toLowerCase();
+      if (!hay.includes(kw)) return false;
+    }
+    return true;
+  });
+}
+
+function lessonListHtml() {
+  const list = filteredLessons();
+  if (!list.length) {
+    return `<div class="callout"><div class="callout-title">没有匹配的讲义</div>换个关键词，或把筛选条件调回"全部"。</div>`;
+  }
+  // 按阶段分组（无 stage 字段的归入"未分组"）
+  const groups = {};
+  list.forEach(l => {
+    const key = l.stage || 0;
+    (groups[key] = groups[key] || []).push(l);
+  });
+  const stageKeys = Object.keys(groups).sort((a, b) => Number(a) - Number(b));
+
+  return stageKeys.map(key => {
+    const stageNo = Number(key);
+    const plan = stageNo ? STUDY_PLAN[stageNo - 1] : null;
+    const collapsed = lessonCollapsed[key];
+    const items = groups[key];
+    const masteredCount = items.filter(l => (progress.lessonDone[l.id] || {}).mastered).length;
+    const title = plan ? `第 ${stageNo} 阶段 · ${plan.title}` : '未分组讲义';
+    return `
+      <div class="lesson-stage">
+        <div class="lesson-stage-head" onclick="toggleLessonStage('${key}')">
+          <span class="stage-toggle">${collapsed ? '▸' : '▾'}</span>
+          <strong>${title}</strong>
+          <span class="stage-progress">${masteredCount}/${items.length} 已掌握</span>
+        </div>
+        ${collapsed ? '' : `<div class="lesson-grid stage-grid">${items.map(lessonCardHtml).join('')}</div>`}
+      </div>`;
+  }).join('');
+}
+
+function toggleLessonStage(key) {
+  lessonCollapsed[key] = !lessonCollapsed[key];
+  refreshLessonList();
+}
+function setLessonStatus(s) {
+  lessonFilter.status = s;
+  refreshLessonList();
+}
+function setLessonModule(m) {
+  lessonFilter.module = m;
+  refreshLessonList();
+}
+function searchLessons(q) {
+  lessonFilter.q = q;
+  refreshLessonList();
+}
+function refreshLessonList() {
+  const box = document.getElementById('lessonList');
+  if (box) box.innerHTML = lessonListHtml();
+  const bar = document.getElementById('lessonFilterBar');
+  if (bar) {
+    bar.querySelectorAll('.filter-chip').forEach(el => {
+      el.classList.toggle('active', el.dataset.group === 'status' && el.dataset.value === lessonFilter.status);
+    });
+  }
+}
+
 function renderLessons() {
   const mastered = LESSONS.filter(l => progress.lessonDone[l.id] && progress.lessonDone[l.id].mastered).length;
   const totalPoints = LESSONS.reduce((sum, l) => sum + (l.keyPoints ? l.keyPoints.length : 0), 0);
-  const cards = LESSONS.map(l => {
-    const done = progress.lessonDone[l.id] || {};
-    const stars = '★'.repeat(l.star) + '☆'.repeat(3 - l.star);
-    const ch = getChapter(l.moduleId);
-    return `
-      <div class="lesson-card ${done.mastered ? 'mastered' : ''}" onclick="navigate('lesson:${l.id}')">
-        <div class="lesson-card-top">
-          <span class="lesson-no">第 ${l.no} 课</span>
-          <span class="lesson-stars">${stars}</span>
-          ${done.mastered ? '<span class="lesson-done">✓ 已掌握</span>' : ''}
-        </div>
-        <h3>${l.title}</h3>
-        <p>${l.concept}</p>
-        <div class="lesson-card-foot">
-          <span>${l.date}</span>
-          <span>${ch ? ch.title : ''}</span>
-          <span>${l.keyPoints.length} 个重点</span>
-        </div>
-      </div>`;
+  const moduleOpts = [...new Set(LESSONS.map(l => l.moduleId))].map(id => {
+    const ch = getChapter(id);
+    return `<option value="${id}" ${lessonFilter.module === id ? 'selected' : ''}>${ch ? ch.title : id}</option>`;
   }).join('');
 
   return `
     <div class="hero">
       <h1>课堂讲义 📒</h1>
-      <p>每讲完一课沉淀一页：四层讲解（直觉 / 原理 / 考法 / 陷阱）+ 可视化图 + 重点标注 + 随堂题。学完回来点开，就是一份按课次排好的复习笔记。</p>
+      <p>每讲完一课沉淀一页：四层讲解（直觉 / 原理 / 考法 / 陷阱）+ 可视化图 + 重点标注 + 随堂题。按<strong>学习阶段</strong>分组，讲义越积越多也不会乱。</p>
     </div>
     <div class="stats">
       <div class="stat-card"><div class="num">${LESSONS.length}</div><div class="label">已开课次</div></div>
@@ -350,8 +435,19 @@ function renderLessons() {
       <div class="stat-card"><div class="num orange">${totalPoints}</div><div class="label">重点标注</div></div>
       <div class="stat-card"><div class="num">${LESSONS.length - mastered}</div><div class="label">待复习</div></div>
     </div>
-    <div class="section-title">全部讲义</div>
-    <div class="lesson-grid">${cards}</div>
+    <div class="lesson-filter-bar" id="lessonFilterBar">
+      <div class="filter-chips">
+        <span class="filter-chip" data-group="status" data-value="all" onclick="setLessonStatus('all')">全部</span>
+        <span class="filter-chip" data-group="status" data-value="todo" onclick="setLessonStatus('todo')">未掌握</span>
+        <span class="filter-chip" data-group="status" data-value="mastered" onclick="setLessonStatus('mastered')">已掌握</span>
+      </div>
+      <select class="filter-select" onchange="setLessonModule(this.value)">
+        <option value="all">全部模块</option>
+        ${moduleOpts}
+      </select>
+      <input class="filter-search" type="search" placeholder="搜课题、重点…" value="${lessonFilter.q}" oninput="searchLessons(this.value)">
+    </div>
+    <div id="lessonList">${lessonListHtml()}</div>
     <div class="callout tip" style="margin-top:24px">
       <div class="callout-title">💡 怎么用这些讲义复习</div>
       每课结尾有"带走的三句话"和重点徽章——复习时先遮住内容，对着徽章主动回忆，再重做随堂题。<br>
@@ -405,38 +501,49 @@ function renderLesson(ls) {
       <h2>${ls.title}</h2>
       <p class="lead">${ls.concept}</p>
 
-      <div class="lesson-block kp-block">
+      <div class="lesson-anchors">
+        <span onclick="jumpLessonBlock('lesson-kp')">🎯 重点</span>
+        ${ls.diagram ? "<span onclick=\"jumpLessonBlock('lesson-diagram')\">📐 图解</span>" : ''}
+        <span onclick="jumpLessonBlock('lesson-intuition')">① 直觉</span>
+        <span onclick="jumpLessonBlock('lesson-principle')">② 原理</span>
+        <span onclick="jumpLessonBlock('lesson-exam')">③ 考法</span>
+        <span onclick="jumpLessonBlock('lesson-traps')">④ 陷阱</span>
+        <span onclick="jumpLessonBlock('lesson-quiz')">⑤ 随堂题</span>
+        <span onclick="jumpLessonBlock('lesson-takeaways')">🗝️ 三句话</span>
+      </div>
+
+      <div class="lesson-block kp-block" id="lesson-kp">
         <h3>🎯 本课重点速览</h3>
         <div class="kp-list">${points}</div>
       </div>
 
-      ${ls.diagram ? `<div class="lesson-block"><h3>📐 图解</h3><div class="lesson-diagram">${ls.diagram}</div></div>` : ''}
+      ${ls.diagram ? `<div class="lesson-block" id="lesson-diagram"><h3>📐 图解</h3><div class="lesson-diagram">${ls.diagram}</div></div>` : ''}
 
-      <div class="lesson-block">
+      <div class="lesson-block" id="lesson-intuition">
         <h3>① 直觉 · 先有感觉</h3>
         <p><strong>${ls.intuition.lead}</strong></p>
         <p>${ls.intuition.text}</p>
         <div class="callout tip"><div class="callout-title">为什么发明它</div>${ls.intuition.why}</div>
       </div>
 
-      <div class="lesson-block">
+      <div class="lesson-block" id="lesson-principle">
         <h3>② 原理 · 精确定义</h3>
         ${ls.principle}
       </div>
 
-      <div class="lesson-block">
+      <div class="lesson-block" id="lesson-exam">
         <h3>③ 考法 · 真题怎么问</h3>
         <p>${ls.exam.rule}</p>
         <p style="color:var(--text-2);font-size:13px">📊 ${ls.exam.freq}</p>
         <div class="callout"><div class="callout-title">📌 依据</div>${ls.exam.anchor}</div>
       </div>
 
-      <div class="lesson-block">
+      <div class="lesson-block" id="lesson-traps">
         <h3>④ 陷阱 · 容易错在哪</h3>
         <ol class="trap-list">${traps}</ol>
       </div>
 
-      <div class="lesson-block quiz-block">
+      <div class="lesson-block quiz-block" id="lesson-quiz">
         <h3>⑤ 随堂一题</h3>
         <div class="quiz-type">${quiz.type}</div>
         <div class="q-stem">${quiz.q}</div>
@@ -445,7 +552,7 @@ function renderLesson(ls) {
         ${answered ? `<button class="btn" style="margin-top:12px" onclick="resetLessonQuiz('${ls.id}')">重做本题</button>` : ''}
       </div>
 
-      <div class="lesson-block takeaway-block">
+      <div class="lesson-block takeaway-block" id="lesson-takeaways">
         <h3>🗝️ 这一课只带走 3 句话</h3>
         <ol class="takeaway-list">${takeaways}</ol>
       </div>
@@ -460,6 +567,11 @@ function renderLesson(ls) {
     <div style="display:flex;justify-content:space-between;margin-top:24px;gap:12px">
       ${prevBtn}${nextBtn}
     </div>`;
+}
+
+function jumpLessonBlock(blockId) {
+  const el = document.getElementById(blockId);
+  if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
 }
 
 function answerLessonQuiz(lessonId, i) {
