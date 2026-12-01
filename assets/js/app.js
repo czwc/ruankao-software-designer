@@ -114,7 +114,7 @@ function renderNav() {
       <span class="tag">${progress.visited[c.id] ? '✓' : c.level}</span>
     </div>`).join('');
 
-  const dueCount = dueReviews().length;
+  const dueCount = todayActionCount();
   const wrongCount = Object.values(progress.wrongBook).reduce((a, arr) => a + arr.length, 0);
 
   nav.innerHTML = `
@@ -128,7 +128,7 @@ function renderNav() {
         <span class="tag" style="background:rgba(91,140,255,.2);color:var(--accent)">${LESSONS.length}</span>
       </div>
       <div class="nav-item ${currentView === 'review' ? 'active' : ''}" onclick="navigate('review')">
-        <span class="ico">🔁</span><span>今日复习</span>
+        <span class="ico">📒</span><span>学习台账</span>
         <span class="tag" style="${dueCount ? 'background:rgba(255,159,67,.2);color:var(--orange)' : ''}">${dueCount || '0'}</span>
       </div>
       <div class="nav-item ${currentView === 'wrong' ? 'active' : ''}" onclick="navigate('wrong')">
@@ -182,7 +182,7 @@ function renderContent() {
     title.textContent = '复习计划';
     content.innerHTML = renderPlan();
   } else if (currentView === 'review') {
-    title.textContent = '今日复习';
+    title.textContent = '学习台账';
     content.innerHTML = renderReview();
   } else if (currentView === 'wrong') {
     title.textContent = '错题本';
@@ -272,7 +272,7 @@ function renderHome() {
 
     <div class="callout tip" style="margin-bottom:22px">
       <div class="callout-title">${phaseHint}</div>
-      <p style="font-size:12px;color:var(--text-2);margin-top:4px">学过的模块会自动进入<strong>全程复习队列</strong>（1/3/7/15/30/60/90/120/150 天），确保五个月后仍然记得。详见左侧「今日复习」。</p>
+      <p style="font-size:12px;color:var(--text-2);margin-top:4px">学过的模块会自动进入<strong>全程复习队列</strong>（1/3/7/15/30/60/90/120/150 天），确保五个月后仍然记得。详见左侧「学习台账」——那里把间隔复习、错题、讲义掌握汇成一张按优先级排好的清单。</p>
     </div>
 
     <div class="lesson-entry" onclick="navigate('lessons')">
@@ -302,7 +302,7 @@ function renderHome() {
 
     <div class="callout tip" style="margin-top:24px">
       <div class="callout-title">💡 学习闭环</div>
-      点卡片学知识点 → 做随堂测验 → 错题自动进错题本 → 系统按 1/3/7/15/30 天安排"今日复习"。<br>
+      点卡片学知识点 → 做随堂测验 → 错题自动进错题本 → 系统按 1/3/7/15/30 天排期，全部汇总到「学习台账」。<br>
       知识点的考法和依据来源都标在文末，讲错了可以到仓库 ERRATA.md 查纠错记录。<br>
       教学方法详见仓库里的 <strong>TEACHING.md</strong>，有疑问或觉得讲错了直接跟我说。
     </div>`;
@@ -591,84 +591,264 @@ function toggleLessonMastered(lessonId) {
   if (!progress.lessonDone[lessonId]) progress.lessonDone[lessonId] = {};
   const d = progress.lessonDone[lessonId];
   d.mastered = !d.mastered;
+  // 讲义标记掌握 → 关联模块自动进入间隔复习队列（明天首复习）
+  if (d.mastered) {
+    const ls = LESSONS.find(l => l.id === lessonId);
+    if (ls) markLearned(ls.moduleId);
+  }
   saveProgress();
+  renderNav();
   renderContent();
 }
 
-// ---------- 今日复习页（艾宾浩斯间隔重复） ----------
-function renderReview() {
-  const due = dueReviews();
-  const scheduled = Object.keys(progress.review).map(id => ({
-    ch: getChapter(id), r: progress.review[id]
-  })).filter(x => x.ch).sort((a, b) => a.r.due.localeCompare(b.r.due));
-  const dte = daysToExam();
+// ---------- 学习台账：统一复习项模型 ----------
+// 三种复习需求（间隔复习 / 错题 / 低分测验 / 讲义掌握）按模块合并，
+// 一个模块只出一条清单项，挂多个原因标签，避免同类信息堆叠。
+const PRIORITY_META = {
+  0: { label: '立即处理', cls: 'prio-0', hint: '逾期 / 错题堆积 / 测验不及格' },
+  1: { label: '今天安排', cls: 'prio-1', hint: '今日到期 / 待巩固 / 讲义刚掌握' },
+  2: { label: '本周之内', cls: 'prio-2', hint: '7 天内到期' },
+  3: { label: '稍后有序', cls: 'prio-3', hint: '7 天以后' }
+};
 
-  // 冲刺期提示：考前 30 天所有模块转入每日回顾
+function isAfternoonChapter(id) { return AFTERNOON_CHAPTERS.some(c => c.id === id); }
+function chapterWeight(ch) { return ch.score || (isAfternoonChapter(ch.id) ? 15 : 0); }
+
+function collectReviewItems() {
+  const today = todayStr();
+  const map = {};
+
+  function ensure(chId) {
+    const ch = getChapter(chId);
+    if (!ch) return null;
+    if (!map[chId]) {
+      const aft = isAfternoonChapter(chId);
+      map[chId] = {
+        id: chId, ch,
+        subject: aft ? '下午' : '上午',
+        icon: ch.icon, title: ch.title,
+        weight: chapterWeight(ch),
+        sources: [], reasons: [],
+        priority: 4, due: null, overdueDays: 0,
+        stage: null, lessons: []
+      };
+    }
+    return map[chId];
+  }
+
+  // 信号 1：间隔复习队列（含逾期）
+  Object.keys(progress.review).forEach(id => {
+    const it = ensure(id); if (!it) return;
+    const r = progress.review[id];
+    it.sources.push('间隔复习');
+    it.stage = r.stage;
+    it.due = r.due;
+    const delta = daysBetween(r.due, today); // >0 逾期，=0 今天，<0 未来
+    it.overdueDays = delta > 0 ? delta : 0;
+    it.reasons.push(`第 ${r.stage + 1} 次 · 计划 ${r.due}`);
+    if (delta > 0) {
+      it.priority = Math.min(it.priority, 0);
+      it.reasons.push(`逾期 ${delta} 天`);
+    } else if (delta === 0) {
+      it.priority = Math.min(it.priority, 1);
+      it.reasons.push('今日到期');
+    } else if (delta <= 7) {
+      it.priority = Math.min(it.priority, 2);
+    } else {
+      it.priority = Math.min(it.priority, 3);
+    }
+  });
+
+  // 信号 2：错题本（错题越多越紧急）
+  Object.keys(progress.wrongBook).forEach(id => {
+    const arr = progress.wrongBook[id] || [];
+    if (!arr.length) return;
+    const it = ensure(id); if (!it) return;
+    it.sources.push('错题');
+    it.reasons.push(`${arr.length} 道错题待重做`);
+    it.priority = Math.min(it.priority, arr.length >= 3 ? 0 : 1);
+  });
+
+  // 信号 3：测验分数（低于 60 回炉，60-79 巩固）
+  Object.keys(progress.quizScores).forEach(id => {
+    const s = progress.quizScores[id];
+    const it = ensure(id); if (!it) return;
+    it.sources.push('测验');
+    if (s < 60) {
+      it.priority = Math.min(it.priority, 0);
+      it.reasons.push(`测验 ${s}% 需回炉`);
+    } else if (s < 80) {
+      it.priority = Math.min(it.priority, 1);
+      it.reasons.push(`测验 ${s}% 待巩固`);
+    }
+  });
+
+  // 信号 4：讲义已掌握（讲义学了就应产生复习需求）
+  LESSONS.forEach(l => {
+    const d = progress.lessonDone[l.id];
+    if (!d || !d.mastered) return;
+    const it = ensure(l.moduleId); if (!it) return;
+    it.sources.push('讲义');
+    it.lessons.push(l.id);
+    if (!progress.review[l.moduleId]) {
+      it.priority = Math.min(it.priority, 1);
+      it.due = it.due || today;
+      it.reasons.push('讲义已掌握 · 待纳入排期');
+    }
+  });
+
+  // 排序：优先级 → 到期日 → 分值权重
+  return Object.values(map).sort((a, b) =>
+    a.priority - b.priority
+    || (a.due || '9999-99-99').localeCompare(b.due || '9999-99-99')
+    || b.weight - a.weight
+  );
+}
+
+function timeBucket(item) {
+  if (!item.due) return '未排期';
+  const d = daysBetween(todayStr(), item.due);
+  if (d < 0) return '逾期';
+  if (d === 0) return '今天';
+  if (d === 1) return '明天';
+  if (d <= 7) return '本周';
+  return '以后';
+}
+
+function todayActionCount() {
+  return collectReviewItems().filter(it => it.priority <= 1).length;
+}
+
+function masteryInfo(chId) {
+  const score = progress.quizScores[chId];
+  const wrong = (progress.wrongBook[chId] || []).length;
+  if (score === undefined && wrong === 0) return { text: '学过未测', cls: 'm-new' };
+  if (score !== undefined && score >= 80 && wrong === 0) return { text: '已掌握', cls: 'm-good' };
+  if (score !== undefined && score < 60) return { text: '需回炉', cls: 'm-bad' };
+  return { text: '待巩固', cls: 'm-mid' };
+}
+
+// ---------- 学习台账页（艾宾浩斯间隔重复 + 统一清单） ----------
+function renderReview() {
+  const items = collectReviewItems();
+  const dte = daysToExam();
+  const urgent = items.filter(it => it.priority === 0);
+  const today = items.filter(it => it.priority === 1);
+  const later = items.filter(it => it.priority >= 2);
+  const overdueCount = items.filter(it => it.overdueDays > 0).length;
+
   const sprintBanner = isSprint() ? `
     <div class="callout warn" style="margin-bottom:20px">
       <div class="callout-title">🚨 冲刺期（距考试 ${dte} 天）</div>
-      考前 30 天进入冲刺模式：<strong>每天把所有学过的模块快速过一遍</strong>，重点看错题本。此时不要再学新知识点，只做巩固和真题。
+      考前 30 天进入冲刺模式：<strong>每天把所有学过的模块快速过一遍</strong>，重点看错题本。此时不再学新知识点，只做巩固和真题。
     </div>` : '';
 
-  const dueHtml = due.length ? due.map(x => `
-    <div class="card" style="margin-bottom:12px">
-      <div class="card-head">
-        <div class="card-ico">${x.ch.icon}</div>
-        <div>
-          <h3>${x.ch.title}</h3>
-          <div class="meta">第 ${x.stage + 1} / ${REVIEW_INTERVALS.length} 次复习 · 计划日期 ${x.r.due} · 距上次 ${REVIEW_INTERVALS[x.stage]} 天</div>
+  // 单条清单项：一行看清「是什么 / 为什么 / 何时 / 做什么」
+  function rowHtml(it) {
+    const pm = PRIORITY_META[it.priority];
+    const bucket = timeBucket(it);
+    const src = it.sources.map(s => `<span class="src-tag-mini">${s}</span>`).join('');
+    const reasons = it.reasons.slice(0, 3).map(r => `<span>${r}</span>`).join(' · ');
+    const canFinish = !!progress.review[it.id];
+    return `
+      <div class="review-row ${pm.cls}">
+        <div class="review-row-main">
+          <span class="prio-badge ${pm.cls}">P${it.priority} ${pm.label}</span>
+          <span class="subject-badge ${it.subject === '下午' ? 'sub-pm' : 'sub-am'}">${it.subject}</span>
+          <strong class="review-title">${it.icon} ${it.title}</strong>
+          <span class="review-weight">${it.weight} 分</span>
         </div>
-      </div>
-      <p>${x.ch.desc}</p>
-      <div class="card-foot">
-        <button class="btn primary" onclick="navigate('chapter:${x.id}')">去复习 →</button>
-        <button class="btn green" onclick="finishReview('${x.id}')">✓ 复习完成</button>
-      </div>
-    </div>`).join('') : `
-    <div class="card" style="text-align:center;padding:40px 20px">
-      <div style="font-size:40px;margin-bottom:8px">🎉</div>
-      <h3>今天没有待复习内容</h3>
-      <p style="margin-top:6px">学完新模块后，系统会按 1/3/7/15/30/60/90/120/150 天全程安排复习。</p>
-    </div>`;
+        <div class="review-row-why">${src}<span class="why-text">${reasons}</span></div>
+        <div class="review-row-foot">
+          <span class="review-due ${it.overdueDays > 0 ? 'overdue' : ''}">🕒 ${it.due ? `${it.due} · ${bucket}` : '未排期'}</span>
+          <span class="review-actions">
+            ${it.lessons.length ? `<button class="btn" onclick="navigate('lesson:${it.lessons[0]}')">看讲义</button>` : ''}
+            <button class="btn" onclick="navigate('chapter:${it.id}')">去复习</button>
+            ${canFinish ? `<button class="btn green" onclick="finishReview('${it.id}')">✓ 完成</button>` : ''}
+          </span>
+        </div>
+      </div>`;
+  }
 
-  const scheduleHtml = scheduled.length ? scheduled.map(x => {
-    const overdue = x.r.due <= todayStr();
-    return `<li class="${overdue ? 'checked' : ''}" style="cursor:default">
-      <span class="checkbox">✓</span>
-      <span style="flex:1">${x.ch.icon} ${x.ch.title}${overdue ? ' <span style="color:var(--orange);font-size:11px">待复习</span>' : ''}</span>
-      <span style="font-size:11px;color:var(--text-3)">${x.r.due} · 第${x.r.stage + 1}次</span>
-    </li>`;
-  }).join('') : '<li style="color:var(--text-3);font-size:13px">暂无排期，先去学一个模块吧。</li>';
+  function groupHtml(list, emptyText) {
+    if (!list.length) return `<div class="review-empty">${emptyText}</div>`;
+    return list.map(rowHtml).join('');
+  }
+
+  // 学习记录总览：每个学过的模块一行，掌握情况一眼可见
+  const studied = Object.keys(progress.visited).map(id => getChapter(id)).filter(Boolean);
+  const recordRows = studied.map(ch => {
+    const m = masteryInfo(ch.id);
+    const r = progress.review[ch.id];
+    const wrong = (progress.wrongBook[ch.id] || []).length;
+    const score = progress.quizScores[ch.id];
+    return `<tr>
+      <td>${ch.icon} ${ch.title}</td>
+      <td>${isAfternoonChapter(ch.id) ? '下午' : '上午'} · ${chapterWeight(ch)} 分</td>
+      <td><span class="mastery ${m.cls}">${m.text}</span></td>
+      <td>${score !== undefined ? score + '%' : '—'}</td>
+      <td>${wrong || '—'}</td>
+      <td>${r ? r.due : '未排期'}</td>
+    </tr>`;
+  }).join('');
+  const recordHtml = studied.length ? `
+    <div class="card review-record">
+      <table>
+        <tr><th>模块</th><th>科目/分值</th><th>掌握情况</th><th>测验</th><th>错题</th><th>下次复习</th></tr>
+        ${recordRows}
+      </table>
+    </div>` : `<div class="review-empty">还没有学习记录。去模块页学完一个模块，这里会自动记录。</div>`;
+
+  // 时间排期：按时间桶分组，折叠展示，不堆叠
+  const bucketOrder = ['逾期', '今天', '明天', '本周', '以后', '未排期'];
+  const byBucket = {};
+  later.forEach(it => {
+    const b = timeBucket(it);
+    (byBucket[b] = byBucket[b] || []).push(it);
+  });
+  const scheduleHtml = bucketOrder.filter(b => byBucket[b]).map(b => {
+    const list = byBucket[b];
+    return `<div class="schedule-group">
+      <div class="schedule-head"><strong>${b}</strong><span>${list.length} 项</span></div>
+      <div class="schedule-items">${list.map(it => `<span class="schedule-chip" onclick="navigate('chapter:${it.id}')">${it.icon} ${it.title}</span>`).join('')}</div>
+    </div>`;
+  }).join('') || '<div class="review-empty">暂无后续排期。</div>';
 
   return `
     <div class="hero">
-      <h1>🔁 今日复习</h1>
-      <p>全程间隔复习：1/3/7/15 天建立记忆 → 30/60 天巩固 → 90/120/150 天维持，一直覆盖到考前。复习不是重读，是主动回忆。</p>
+      <h1>📒 学习台账</h1>
+      <p>学过什么、哪里薄弱、何时复习——全部汇成一张清单。<strong>从上往下做</strong>即可：先看"立即处理"，再看"今天安排"，其余按时间排期。</p>
     </div>
     ${sprintBanner}
-    <div class="section-title">今天该复习（${due.length} 项）</div>
-    ${dueHtml}
-    <div class="section-title">全部复习排期</div>
-    <div class="card"><ul class="checklist">${scheduleHtml}</ul></div>
-
-    <div class="section-title">为什么这样安排（解决"五个月后还记得吗"）</div>
-    <div class="card">
-      <p style="font-size:13px;color:var(--text-2);margin-bottom:12px">艾宾浩斯遗忘曲线：学完不复习，1 天后忘 60%，1 个月后只剩 20-30%。间隔重复能把这个曲线"拉平"，但必须<strong>持续到考前</strong>——这就是把节点从 5 个扩展到 9 个、覆盖 150 天的原因。</p>
-      <table>
-        <tr><th>阶段</th><th>间隔</th><th>目的</th></tr>
-        <tr><td>初期（1-15天）</td><td>1/3/7/15 天</td><td>对抗快速遗忘，建立初始记忆</td></tr>
-        <tr><td>中期（30-60天）</td><td>30/60 天</td><td>巩固，把短期记忆转长期</td></tr>
-        <tr><td>后期（90-150天）</td><td>90/120/150 天</td><td>长期维持，防止考前断片</td></tr>
-        <tr><td>冲刺（考前30天）</td><td>每天</td><td>全面回顾 + 真题 + 错题</td></tr>
-      </table>
+    <div class="stats">
+      <div class="stat-card"><div class="num red">${urgent.length}</div><div class="label">立即处理</div></div>
+      <div class="stat-card"><div class="num orange">${today.length}</div><div class="label">今天安排</div></div>
+      <div class="stat-card"><div class="num">${overdueCount}</div><div class="label">逾期未复习</div></div>
+      <div class="stat-card"><div class="num green">${studied.length}</div><div class="label">已学模块</div></div>
     </div>
+
+    <div class="section-title">① 立即处理 <span class="section-sub">逾期 / 错题堆积 / 测验不及格</span></div>
+    ${groupHtml(urgent, '✅ 没有紧急项，很好。')}
+
+    <div class="section-title">② 今天安排 <span class="section-sub">到期 / 待巩固 / 讲义刚掌握</span></div>
+    ${groupHtml(today, '今天没有到期项。')}
+
+    <details class="ledger-fold">
+      <summary>③ 后续排期（${later.length} 项）· 按时间展开</summary>
+      ${scheduleHtml}
+    </details>
+
+    <details class="ledger-fold">
+      <summary>④ 学习记录（${studied.length} 个模块）· 掌握情况总览</summary>
+      ${recordHtml}
+    </details>
+
     <div class="callout tip" style="margin-top:20px">
-      <div class="callout-title">💡 每次复习怎么做（15 分钟/模块）</div>
-      ① <strong>主动回忆</strong>：遮住内容，先说出这个模块的 3-5 个核心考点（说不出来=没记住，重点标记）<br>
-      ② <strong>做测验</strong>：做该模块测验，检验是否真会（看懂≠会做）<br>
-      ③ <strong>看错题</strong>：错题本里这个模块的题，重做一遍<br>
-      ④ <strong>打卡</strong>：点"复习完成"，系统自动排下一次。<br>
-      记住：<strong>主动回忆 + 做题</strong> 的效果远好于把笔记重读一遍。
+      <div class="callout-title">💡 优先级怎么定的</div>
+      <strong>P0 立即处理</strong>：复习逾期、错题 ≥3 道、测验低于 60% —— 这些是"再不补就忘光"的。<br>
+      <strong>P1 今天安排</strong>：今天到期、测验 60–79%、讲义刚标记掌握 —— 今天顺手做掉。<br>
+      <strong>P2/P3</strong>：7 天内 / 以后到期，按时间排期，不占今天的注意力。<br>
+      同一模块的多条需求已合并成一行，原因标签告诉你"为什么它在清单里"。
     </div>`;
 }
 

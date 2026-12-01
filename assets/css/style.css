@@ -277,6 +277,64 @@ td { color: var(--text-2); }
 .result-box .score { font-size: 44px; font-weight: 800; color: var(--accent); }
 .result-box .msg { color: var(--text-2); margin-top: 8px; }
 
+/* ===== 学习台账 / 复习清单 ===== */
+.section-sub { font-size: 12px; color: var(--text-3); font-weight: 400; margin-left: 8px; }
+.review-row {
+  background: var(--panel); border: 1px solid var(--border);
+  border-left: 3px solid var(--accent);
+  border-radius: 10px; padding: 14px 18px; margin-bottom: 10px;
+}
+.review-row.prio-0 { border-left-color: var(--red); }
+.review-row.prio-1 { border-left-color: var(--orange); }
+.review-row.prio-2 { border-left-color: var(--accent); }
+.review-row.prio-3 { border-left-color: var(--text-3); }
+.review-row-main { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.prio-badge { font-size: 11px; font-weight: 700; padding: 2px 9px; border-radius: 5px; }
+.prio-badge.prio-0 { background: rgba(255,92,114,.18); color: var(--red); }
+.prio-badge.prio-1 { background: rgba(255,159,67,.18); color: var(--orange); }
+.prio-badge.prio-2 { background: rgba(91,140,255,.18); color: var(--accent); }
+.prio-badge.prio-3 { background: rgba(154,163,181,.15); color: var(--text-2); }
+.subject-badge { font-size: 11px; padding: 2px 8px; border-radius: 5px; font-weight: 600; }
+.sub-am { background: rgba(91,140,255,.12); color: var(--accent); }
+.sub-pm { background: rgba(124,92,255,.15); color: #a5b4fc; }
+.review-title { font-size: 14px; }
+.review-weight { font-size: 11px; color: var(--text-3); margin-left: auto; }
+.review-row-why { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; margin: 8px 0; }
+.src-tag-mini { font-size: 10px; padding: 1px 7px; border-radius: 4px; background: var(--panel-2); color: var(--text-2); border: 1px solid var(--border); }
+.why-text { font-size: 12px; color: var(--text-2); }
+.review-row-foot { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+.review-due { font-size: 12px; color: var(--text-3); }
+.review-due.overdue { color: var(--red); font-weight: 600; }
+.review-actions { margin-left: auto; display: flex; gap: 8px; }
+.review-actions .btn { padding: 5px 12px; font-size: 12px; }
+.review-empty { padding: 26px; text-align: center; color: var(--text-2); font-size: 13px; background: var(--panel); border: 1px dashed var(--border); border-radius: 10px; }
+
+.ledger-fold { margin-top: 20px; border: 1px solid var(--border); border-radius: 12px; background: var(--panel); overflow: hidden; }
+.ledger-fold summary { padding: 14px 18px; cursor: pointer; font-size: 14px; font-weight: 600; color: var(--text); list-style: none; }
+.ledger-fold summary::-webkit-details-marker { display: none; }
+.ledger-fold summary::before { content: '▸'; color: var(--accent); margin-right: 10px; }
+.ledger-fold[open] summary::before { content: '▾'; }
+.ledger-fold summary:hover { background: var(--panel-2); }
+.ledger-fold > *:not(summary) { margin: 0 18px 18px; }
+
+.schedule-group { margin-bottom: 14px; }
+.schedule-head { display: flex; align-items: center; gap: 10px; font-size: 13px; margin-bottom: 8px; }
+.schedule-head strong { color: var(--accent); }
+.schedule-head span { font-size: 11px; color: var(--text-3); }
+.schedule-items { display: flex; flex-wrap: wrap; gap: 8px; }
+.schedule-chip { font-size: 12px; padding: 5px 11px; border-radius: 7px; background: var(--panel-2); border: 1px solid var(--border); cursor: pointer; color: var(--text-2); }
+.schedule-chip:hover { border-color: var(--accent); color: var(--text); }
+
+.review-record { margin-top: 4px; overflow-x: auto; }
+.review-record table { width: 100%; border-collapse: collapse; font-size: 12px; }
+.review-record th, .review-record td { padding: 9px 10px; border-bottom: 1px solid var(--border); text-align: left; white-space: nowrap; }
+.review-record th { color: var(--text-3); font-weight: 600; }
+.mastery { font-size: 11px; font-weight: 700; padding: 2px 8px; border-radius: 5px; }
+.m-good { background: rgba(52,201,138,.16); color: var(--green); }
+.m-mid { background: rgba(255,159,67,.16); color: var(--orange); }
+.m-bad { background: rgba(255,92,114,.16); color: var(--red); }
+.m-new { background: rgba(154,163,181,.15); color: var(--text-2); }
+
 /* ===== 课堂讲义 ===== */
 .lesson-entry {
   display: flex; align-items: center; gap: 16px; cursor: pointer;
