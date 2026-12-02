@@ -146,6 +146,10 @@ function renderNav() {
         <span class="ico">📖</span><span>解析精练</span>
         <span class="tag" style="background:rgba(129,140,248,.2);color:#a5b4fc">44</span>
       </div>
+      <div class="nav-item ${currentView === 'courses' ? 'active' : ''}" onclick="navigate('courses')">
+        <span class="ico">🎬</span><span>网课对照表</span>
+        <span class="tag" style="background:rgba(52,201,138,.2);color:var(--green)">151</span>
+      </div>
     </div>
     <div class="nav-group">
       <div class="nav-label">上午 · 基础知识（75分）</div>
@@ -193,6 +197,9 @@ function renderContent() {
   } else if (currentView === 'booktest') {
     title.textContent = '解析精练';
     content.innerHTML = renderBookExams();
+  } else if (currentView === 'courses') {
+    title.textContent = '网课对照表';
+    content.innerHTML = renderCourses();
   } else if (currentView.startsWith('chapter:')) {
     const id = currentView.split(':')[1];
     const ch = getChapter(id);
@@ -857,6 +864,104 @@ function finishReview(id) {
   completeReview(id);
   renderNav();
   renderContent();
+}
+
+// ---------- 网课对照表（151 节 → 站点模块 / 讲义） ----------
+const COURSE_KIND_CLS = {
+  '精讲': 'k-main', '真题': 'k-exam', '训练营': 'k-camp',
+  '公开课': 'k-open', '模考': 'k-mock', '冲刺': 'k-sprint'
+};
+function courseDurSec(s) {
+  const p = s.split(':').map(Number);
+  return p.length === 3 ? p[0] * 3600 + p[1] * 60 + p[2] : p[0] * 60 + p[1];
+}
+function courseFmt(sec) {
+  const m = Math.floor(sec / 60);
+  return Math.floor(m / 60) + 'h' + String(m % 60).padStart(2, '0') + 'm';
+}
+
+let courseQuery = '';
+function courseFilter(q) {
+  courseQuery = (q || '').trim();
+  const box = document.getElementById('courseGroups');
+  if (box) box.innerHTML = courseGroupHtml();
+}
+
+function courseGroupHtml() {
+  const q = courseQuery.toLowerCase();
+  const html = COURSE_GROUPS.map(g => {
+    const sections = g.sections.filter(s =>
+      !q || s[1].toLowerCase().includes(q) || g.name.toLowerCase().includes(q) || String(s[0]) === q
+    );
+    if (!sections.length) return '';
+    const total = sections.reduce((a, s) => a + courseDurSec(s[2]), 0);
+    const modules = (g.modules || []).map(id => {
+      const ch = getChapter(id);
+      return ch ? `<span class="course-chip" onclick="navigate('chapter:${id}')">${ch.title} · ${ch.score}分 →</span>` : '';
+    }).join('');
+    const afternoons = (g.afternoon || []).map(id => {
+      const ch = getChapter(id);
+      return ch ? `<span class="course-chip aft" onclick="navigate('chapter:${id}')">下午 · ${ch.title} →</span>` : '';
+    }).join('');
+    const rows = sections.map(s => {
+      const lsId = (g.lessonMap || {})[s[0]];
+      const ls = lsId && LESSONS.find(l => l.id === lsId);
+      return `<div class="course-row">
+        <span class="course-no">${s[0]}</span>
+        <span class="course-title">${s[1]}</span>
+        <span class="course-dur">${s[2]}</span>
+        ${ls ? `<span class="course-chip lesson" onclick="navigate('lesson:${ls.id}')">📒 第${ls.no}课 · ${ls.title} →</span>` : '<span></span>'}
+      </div>`;
+    }).join('');
+    return `<details class="course-group" ${q ? 'open' : (g.id === 'c04' ? 'open' : '')}>
+      <summary>
+        <span class="course-group-name">${g.name}</span>
+        <span class="course-range">第 ${g.range} 节 · ${sections.length} 节 · ${courseFmt(total)}</span>
+        <span class="course-kind ${COURSE_KIND_CLS[g.kind] || ''}">${g.kind}</span>
+      </summary>
+      <div class="course-note">${g.note}</div>
+      <div class="course-badges">${modules}${afternoons}</div>
+      <div class="course-rows">${rows}</div>
+    </details>`;
+  }).join('');
+  return html || '<div class="card" style="text-align:center;padding:30px">没有匹配的课程，换个关键词试试。</div>';
+}
+
+function renderCourses() {
+  const all = COURSE_GROUPS.flatMap(g => g.sections);
+  const totalSec = all.reduce((a, s) => a + courseDurSec(s[2]), 0);
+  const mainSec = COURSE_GROUPS.filter(g => g.kind === '精讲')
+    .flatMap(g => g.sections).reduce((a, s) => a + courseDurSec(s[2]), 0);
+  const gapScore = COURSE_GAPS.reduce((a, g) => a + g.score, 0);
+  const gaps = COURSE_GAPS.map(g =>
+    `<span class="course-gap" onclick="navigate('chapter:${g.id}')" title="${g.why}">${g.name} ${g.score}分 →</span>`
+  ).join('');
+
+  return `
+    <div class="hero">
+      <h1>🎬 网课对照表</h1>
+      <p>151 节视频按段映射到站点模块与讲义。看视频时点模块徽章直达考点，点讲义徽章直达已沉淀的课次。</p>
+    </div>
+    <div class="stats">
+      <div class="stat-card"><div class="num">${all.length}</div><div class="label">视频总节数</div></div>
+      <div class="stat-card"><div class="num">${courseFmt(totalSec)}</div><div class="label">总时长</div></div>
+      <div class="stat-card"><div class="num green">${courseFmt(mainSec)}</div><div class="label">精讲段时长</div></div>
+      <div class="stat-card"><div class="num orange">${gapScore}分</div><div class="label">视频缺口</div></div>
+    </div>
+    <div class="callout warn" style="margin-bottom:20px">
+      <div class="callout-title">⚠️ 视频没覆盖的上午模块（合计 ${gapScore} 分）</div>
+      这 5 块在 151 节里没有独立精讲，必须靠站点精读材料补齐：${gaps}
+    </div>
+    <div class="course-toolbar">
+      <span class="course-hint">按段折叠 · 点徽章跳转站点</span>
+      <input class="filter-search" id="courseSearch" placeholder="搜节标题或序号，如：哈夫曼 / 47" oninput="courseFilter(this.value)">
+    </div>
+    <div id="courseGroups">${courseGroupHtml()}</div>
+    <div class="callout tip" style="margin-top:20px">
+      <div class="callout-title">💡 怎么用这张表</div>
+      视频是知识输入，讲义是重点锚点。顺序不必强行同步：视频按目录 1–151 推进，讲义按学习路线走。<br>
+      看某节视频 → 回站点对应模块看重点速览 → 做随堂题与真题精练 → 在学习台账打卡，才算真正学完。
+    </div>`;
 }
 
 // ---------- 错题本 ----------
