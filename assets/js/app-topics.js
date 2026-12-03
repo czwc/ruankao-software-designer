@@ -1,0 +1,277 @@
+/* ===== 知识点精学页面渲染（独立于 app.js，避免主文件膨胀） ===== */
+/* 依赖：TOPICS / WEAK_TAG_DEFS（data-topics.js）、STUDY_STATE（data-study-state.js） */
+
+let topicFilter = { module: 'all', keyword: '', status: 'all' };
+let topicCollapsed = {};
+
+function topicById(id) { return TOPICS.find(t => t.id === id); }
+function topicModuleName(id) {
+  const ch = allChapters().find(c => c.id === id);
+  return ch ? ch.title : id;
+}
+
+// 该知识点是否已学/掌握（读 localStorage 进度 + 状态文件）
+function topicStatus(t) {
+  const qa = (STUDY_STATE.topicQA || []).filter(x => x.topicId === t.id).length;
+  const logged = (STUDY_STATE.learningLog || []).some(x => x.refId === t.id && x.mastered);
+  return { learned: logged || qa > 0, mastered: logged, qa };
+}
+
+// ---------- 知识点列表页 ----------
+function renderTopics() {
+  const learned = TOPICS.filter(t => topicStatus(t).learned).length;
+  const mastered = TOPICS.filter(t => topicStatus(t).mastered).length;
+  const qaCount = (STUDY_STATE.topicQA || []).length;
+  const weakCount = Object.keys(STUDY_STATE.weakPoints || {}).length;
+
+  return `
+    <div class="hero">
+      <h1>知识点精学 🎯</h1>
+      <p>每个考点独立成页：学习目标 → 核心概念 → 通俗讲解 → 可核验真题 → 难点逐步 → 自测。提问后答疑会沉淀到对应页，薄弱点自动补讲。</p>
+    </div>
+    <div class="stats">
+      <div class="stat-card"><div class="num">${TOPICS.length}</div><div class="label">知识点总数</div></div>
+      <div class="stat-card"><div class="num green">${learned}</div><div class="label">已学</div></div>
+      <div class="stat-card"><div class="num orange">${mastered}</div><div class="label">已掌握</div></div>
+      <div class="stat-card"><div class="num">${qaCount}</div><div class="label">答疑沉淀</div></div>
+    </div>
+    ${weakCount ? `<div class="callout warn" style="margin-top:18px">
+      <div class="callout-title">⚠️ 你的薄弱点画像</div>
+      ${Object.entries(STUDY_STATE.weakPoints).sort((a,b)=>b[1].count-a[1].count).slice(0,5).map(([k,v])=>{
+        const def = WEAK_TAG_DEFS[k];
+        return `<span class="weak-chip">${def ? def.icon + ' ' + def.name : k} ×${v.count}</span>`;
+      }).join('')}
+      <div style="margin-top:8px;font-size:13px;color:var(--text-2)">进入相关知识点页时，会自动插入针对这些薄弱点的补充讲解与练习提示。</div>
+    </div>` : ''}
+    <div class="topic-filter-bar" id="topicFilterBar">
+      <select id="topicFilterModule" onchange="setTopicFilter('module',this.value)">
+        <option value="all">全部模块</option>
+        ${['m1','m3'].map(id=>`<option value="${id}" ${topicFilter.module===id?'selected':''}>${topicModuleName(id)}</option>`).join('')}
+      </select>
+      <div class="filter-chips">
+        <button class="filter-chip ${topicFilter.status==='all'?'on':''}" data-group="status" data-value="all" onclick="setTopicFilter('status','all')">全部</button>
+        <button class="filter-chip ${topicFilter.status==='todo'?'on':''}" data-group="status" data-value="todo" onclick="setTopicFilter('status','todo')">未学</button>
+        <button class="filter-chip ${topicFilter.status==='learned'?'on':''}" data-group="status" data-value="learned" onclick="setTopicFilter('status','learned')">已学</button>
+      </div>
+      <input id="topicSearch" class="filter-search" type="text" placeholder="搜知识点/概念…" value="${escAttr(topicFilter.keyword)}" oninput="searchTopics(this.value)">
+    </div>
+    <div id="topicGroups">${topicGroupsHtml()}</div>
+    <div class="callout tip" style="margin-top:24px">
+      <div class="callout-title">💡 怎么用</div>
+      点开一个知识点 → 按六段顺序学 → 不懂就在对话里问我（带上知识点编号如 T021），我回答后会把答疑<strong>写回这一页</strong>并更新你的薄弱点画像。下次进来就能看到"答疑沉淀"和自动补充的讲解。
+    </div>`;
+}
+
+function escAttr(s) { return String(s || '').replace(/&/g,'&amp;').replace(/"/g,'&quot;').replace(/</g,'&lt;'); }
+
+function filteredTopics() {
+  const kw = topicFilter.keyword.trim().toLowerCase();
+  return TOPICS.filter(t => {
+    if (topicFilter.module !== 'all' && t.moduleId !== topicFilter.module) return false;
+    if (topicFilter.status === 'todo' && topicStatus(t).learned) return false;
+    if (topicFilter.status === 'learned' && !topicStatus(t).learned) return false;
+    if (kw) {
+      const hay = [t.title, t.summary, ...t.concepts.map(c=>c.term+c.def), ...t.weakTags].join(' ').toLowerCase();
+      if (!hay.includes(kw)) return false;
+    }
+    return true;
+  });
+}
+
+function topicGroupsHtml() {
+  const list = filteredTopics();
+  if (!list.length) return '<div class="empty-state">没有匹配的知识点，换个关键词试试。</div>';
+  // 按模块 → section 分组
+  const groups = {};
+  list.forEach(t => {
+    const key = t.moduleId + '|' + t.section;
+    (groups[key] = groups[key] || { moduleId: t.moduleId, section: t.section, items: [] }).items.push(t);
+  });
+  return Object.keys(groups).map(key => {
+    const g = groups[key];
+    const collapsed = topicCollapsed[key];
+    const done = g.items.filter(t=>topicStatus(t).learned).length;
+    return `<div class="topic-group">
+      <div class="topic-group-head" onclick="toggleTopicGroup('${key}')">
+        <span class="topic-group-toggle">${collapsed ? '▶' : '▼'}</span>
+        <span class="topic-group-title">${topicModuleName(g.moduleId)} · ${g.section}</span>
+        <span class="topic-group-progress">${done}/${g.items.length} 已学</span>
+      </div>
+      ${collapsed ? '' : `<div class="topic-grid">${g.items.map(topicCardHtml).join('')}</div>`}
+    </div>`;
+  }).join('');
+}
+
+function topicCardHtml(t) {
+  const st = topicStatus(t);
+  const weakHit = (STUDY_STATE.weakPoints || {});
+  const hit = t.weakTags.filter(tag => weakHit[tag]).length;
+  return `<div class="topic-card ${st.mastered?'mastered':''}" onclick="navigate('topic:${t.id}')">
+    <div class="topic-card-top">
+      <span class="topic-code">${t.id}</span>
+      <span class="topic-level lvl-${t.level}">${t.level}</span>
+      ${st.mastered ? '<span class="topic-done">✓ 掌握</span>' : st.learned ? '<span class="topic-learning">学习中</span>' : ''}
+    </div>
+    <h3>${t.title}</h3>
+    <p>${t.summary}</p>
+    <div class="topic-card-foot">
+      <span>${st.qa ? st.qa + ' 条答疑' : '未提问'}</span>
+      ${hit ? `<span class="topic-weak">⚠️ ${hit} 个薄弱点</span>` : ''}
+    </div>
+  </div>`;
+}
+
+function setTopicFilter(key, value) {
+  topicFilter[key] = value;
+  refreshTopicList();
+}
+function searchTopics(v) {
+  topicFilter.keyword = v;
+  const el = document.getElementById('topicGroups');
+  if (el) el.innerHTML = topicGroupsHtml();
+}
+function toggleTopicGroup(key) {
+  topicCollapsed[key] = !topicCollapsed[key];
+  const el = document.getElementById('topicGroups');
+  if (el) el.innerHTML = topicGroupsHtml();
+}
+function refreshTopicList() {
+  const el = document.getElementById('topicGroups');
+  if (el) el.innerHTML = topicGroupsHtml();
+  document.querySelectorAll('.filter-chip[data-group="status"]').forEach(chip => {
+    if (chip.classList && chip.classList.toggle) chip.classList.toggle('on', chip.dataset.value === topicFilter.status);
+  });
+}
+
+// ---------- 知识点详情页（六段结构） ----------
+function renderTopic(t) {
+  const objectives = t.objectives.map(o=>`<li>${o}</li>`).join('');
+  const concepts = t.concepts.map(c=>`<div class="topic-concept"><strong>${c.term}</strong><span>${c.def}</span></div>`).join('');
+  const hardSteps = t.hard.steps.map(s=>`<div class="hard-step"><div class="hard-step-t">${s.t}</div><div class="hard-step-d">${s.d}</div></div>`).join('');
+  const st = topicStatus(t);
+
+  // 薄弱点命中 → 插入补充讲解
+  const weakHit = STUDY_STATE.weakPoints || {};
+  const hitTags = t.weakTags.filter(tag => weakHit[tag]);
+  const remedyHtml = hitTags.map(tag => {
+    const def = WEAK_TAG_DEFS[tag];
+    const r = t.remedies[tag];
+    if (!r) return '';
+    return `<div class="remedy-block">
+      <div class="remedy-head">${def ? def.icon : '⚠️'} 针对你的薄弱点：${def ? def.name : tag} <span class="remedy-count">已命中 ${weakHit[tag].count} 次</span></div>
+      <div class="remedy-explain">${r.explain}</div>
+      <div class="remedy-practice"><strong>练习提示</strong><ul>${(r.practice||[]).map(p=>`<li>${p}</li>`).join('')}</ul></div>
+    </div>`;
+  }).join('');
+
+  // 答疑沉淀：从状态文件读取该知识点的历史问答
+  const qa = (STUDY_STATE.topicQA || []).filter(x => x.topicId === t.id);
+  const qaHtml = qa.length
+    ? qa.map(q=>`<div class="qa-item">
+        <div class="qa-date">${q.date} <span class="qa-tags">${(q.tags||[]).map(tag=>{
+          const d=WEAK_TAG_DEFS[tag]; return `<span class="qa-tag">${d?d.icon+' '+d.name:tag}</span>`;
+        }).join('')}</span></div>
+        <div class="qa-q"><strong>问：</strong>${q.question}</div>
+        <div class="qa-a"><strong>答：</strong>${q.answer}</div>
+      </div>`).join('')
+    : '<div class="qa-empty">还没有答疑记录。在对话里提问（带上 ' + t.id + '），回答会自动沉淀到这里。</div>';
+
+  // 全部六段的锚点
+  const anchors = ['obj','concepts','plain','evidence','hard','quiz','remedy','qa'];
+  const anchorNames = {obj:'目标',concepts:'概念',plain:'通俗',evidence:'真题',hard:'难点',quiz:'自测',remedy:'补充',qa:'答疑'};
+
+  return `<div class="topic-detail">
+    <div class="topic-breadcrumb">
+      <span onclick="navigate('topics')">知识点精学</span> / 
+      <span>${topicModuleName(t.moduleId)}</span> / 
+      <span>${t.section}</span> / <strong>${t.title}</strong>
+    </div>
+    <div class="topic-detail-head">
+      <div class="topic-detail-code">${t.id} · ${t.level}</div>
+      <h1>${t.title}</h1>
+      <p class="lead">${t.summary}</p>
+      ${st.mastered?'<span class="topic-done">✓ 已掌握</span>':''}
+    </div>
+    <div class="lesson-anchors">
+      ${anchors.map(a=>`<button class="anchor-chip" onclick="jumpTopicBlock('topic-${a}')">${anchorNames[a]}</button>`).join('')}
+    </div>
+
+    <div class="lesson-block" id="topic-obj">
+      <h3>① 学习目标</h3>
+      <p class="block-hint">学完这一页，你应该能：</p>
+      <ul class="obj-list">${objectives}</ul>
+    </div>
+
+    <div class="lesson-block" id="topic-concepts">
+      <h3>② 核心概念</h3>
+      <div class="topic-concepts">${concepts}</div>
+    </div>
+
+    <div class="lesson-block" id="topic-plain">
+      <h3>③ 通俗讲解</h3>
+      <div class="plain-lead">${t.plain.lead}</div>
+      <p>${t.plain.text}</p>
+      <div class="plain-why"><strong>为什么发明它：</strong>${t.plain.why}</div>
+    </div>
+
+    <div class="lesson-block" id="topic-evidence">
+      <h3>④ 真实可核验案例</h3>
+      <div class="evidence-source">${t.evidence.examId ? `<span class="src-badge src-real">真题原题</span> ${t.evidence.label || t.evidence.examId} · 可在「真题精练」按题号核对` : `<span class="src-badge src-book">教材结论</span> 自编变式 · 非真题`}</div>
+      <div class="evidence-stem">${t.evidence.stem}</div>
+      <div class="evidence-options">${t.evidence.options.map((o,i)=>`<div class="ev-opt ${i===t.evidence.answer?'correct':''}">${'ABCD'[i]}. ${o}</div>`).join('')}</div>
+      <div class="evidence-analysis"><strong>解析：</strong>${t.evidence.analysis}</div>
+      <div class="evidence-foot">${t.evidence.source || t.evidence.anchor || ''}</div>
+      ${t.evidence.examId ? `<button class="btn primary" style="margin-top:12px" onclick="navigate('realtest')">去真题精练核对 →</button>` : ''}
+    </div>
+
+    <div class="lesson-block" id="topic-hard">
+      <h3>⑤ 难点示例 · 逐步说明</h3>
+      <div class="hard-title">${t.hard.title}</div>
+      <div class="hard-q">${t.hard.q}</div>
+      <div class="hard-steps">${hardSteps}</div>
+      <div class="hard-answer"><strong>答案：</strong>${t.hard.answer}</div>
+      <div class="hard-note">${t.hard.note}</div>
+    </div>
+
+    <div class="lesson-block quiz-block" id="topic-quiz">
+      <h3>⑥ 自测题</h3>
+      <div class="quiz-q">${t.quiz.q}</div>
+      <div class="quiz-options" id="topicQuizOpts">
+        ${t.quiz.options.map((o,i)=>`<button class="quiz-opt" onclick="answerTopicQuiz('${t.id}',${i})">${'ABCD'[i]}. ${o}</button>`).join('')}
+      </div>
+      <div id="topicQuizResult"></div>
+    </div>
+
+    ${remedyHtml ? `<div class="lesson-block" id="topic-remedy"><h3>🎯 针对你的薄弱点 · 补充讲解</h3>${remedyHtml}</div>` : ''}
+
+    <div class="lesson-block qa-block" id="topic-qa">
+      <h3>💬 答疑沉淀 <span class="qa-count">${qa.length}</span></h3>
+      <p class="block-hint">这里记录你在对话里针对本知识点问过的问题。不懂就问，回答会自动写回这一页。</p>
+      ${qaHtml}
+      <div class="qa-howto">在对话里这样说即可：<code>讲讲 ${t.id} 的${t.concepts[0].term}</code> 或 <code>${t.title}怎么算</code></div>
+    </div>
+
+    <div class="lesson-block takeaway-block">
+      <h3>🗝️ 只带走 3 句话</h3>
+      <ol class="takeaway-list">${t.takeaways.map(x=>`<li>${x}</li>`).join('')}</ol>
+    </div>
+    <div style="margin:20px 0 40px">
+      <button class="btn primary" onclick="navigate('topics')">← 返回知识点列表</button>
+    </div>
+  </div>`;
+}
+
+function jumpTopicBlock(id) {
+  const el = document.getElementById(id);
+  if (el && el.scrollIntoView) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+}
+
+function answerTopicQuiz(id, i) {
+  const t = topicById(id);
+  const ok = i === t.quiz.answer;
+  const box = document.getElementById('topicQuizResult');
+  if (box) box.innerHTML = `<div class="quiz-feedback ${ok?'ok':'no'}">${ok?'✓ 回答正确':'✗ 再想想'} —— ${t.quiz.explain}</div>`;
+  document.querySelectorAll('#topicQuizOpts .quiz-opt').forEach((b,idx)=>{
+    if (b.classList) b.classList.toggle('picked', idx === i);
+  });
+}

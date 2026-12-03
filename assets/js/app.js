@@ -123,6 +123,10 @@ function renderNav() {
       <div class="nav-item ${currentView === 'home' ? 'active' : ''}" onclick="navigate('home')">
         <span class="ico">📊</span><span>学习总览</span>
       </div>
+      <div class="nav-item ${currentView === 'topics' || currentView.startsWith('topic:') ? 'active' : ''}" onclick="navigate('topics')">
+        <span class="ico">🎯</span><span>知识点精学</span>
+        <span class="tag" style="background:rgba(255,159,67,.2);color:var(--orange)">${typeof TOPICS !== 'undefined' ? TOPICS.length : 0}</span>
+      </div>
       <div class="nav-item ${currentView === 'lessons' || currentView.startsWith('lesson:') ? 'active' : ''}" onclick="navigate('lessons')">
         <span class="ico">📒</span><span>课堂讲义</span>
         <span class="tag" style="background:rgba(91,140,255,.2);color:var(--accent)">${LESSONS.length}</span>
@@ -169,6 +173,19 @@ function renderContent() {
   if (currentView === 'home') {
     title.textContent = '学习总览';
     content.innerHTML = renderHome();
+  } else if (currentView === 'topics') {
+    title.textContent = '知识点精学';
+    content.innerHTML = renderTopics();
+  } else if (currentView.startsWith('topic:')) {
+    const id = currentView.split(':')[1];
+    const t = topicById(id);
+    if (t) {
+      title.textContent = t.title;
+      content.innerHTML = renderTopic(t);
+    } else {
+      title.textContent = '知识点精学';
+      content.innerHTML = renderTopics();
+    }
   } else if (currentView === 'lessons') {
     title.textContent = '课堂讲义';
     content.innerHTML = renderLessons();
@@ -280,6 +297,15 @@ function renderHome() {
     <div class="callout tip" style="margin-bottom:22px">
       <div class="callout-title">${phaseHint}</div>
       <p style="font-size:12px;color:var(--text-2);margin-top:4px">学过的模块会自动进入<strong>全程复习队列</strong>（1/3/7/15/30/60/90/120/150 天），确保五个月后仍然记得。详见左侧「学习台账」——那里把间隔复习、错题、讲义掌握汇成一张按优先级排好的清单。</p>
+    </div>
+
+    <div class="lesson-entry" onclick="navigate('topics')" style="border-left-color:var(--orange)">
+      <div class="lesson-entry-ico">🎯</div>
+      <div class="lesson-entry-body">
+        <strong>知识点精学 · 按考点逐个攻破</strong>
+        <span>首批 ${typeof TOPICS !== 'undefined' ? TOPICS.length : 0} 个考点独立成页，六段精讲 + 可核验真题。提问会沉淀到对应页，薄弱点自动补讲。点此进入 →</span>
+      </div>
+      <div class="lesson-entry-arrow">→</div>
     </div>
 
     <div class="lesson-entry" onclick="navigate('lessons')">
