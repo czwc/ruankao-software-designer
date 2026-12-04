@@ -33,7 +33,7 @@ for (const s of ['verify-deepen', 'verify-answers', 'verify-accuracy', 'verify-t
 
 console.log('[4/6] 覆盖清单（默认进度模式；--strict 要求 100%）');
 if (process.argv.includes('--strict')) {
-  step('  verify-coverage --strict', () => spawnSync(process.execPath, path.join(ROOT, 'tools/verify-coverage.js'), ['--strict'], { cwd: ROOT, stdio: 'inherit' }));
+  step('  verify-coverage --strict', () => spawnSync(process.execPath, [path.join(ROOT, 'tools/verify-coverage.js'), '--strict'], { cwd: ROOT, stdio: 'inherit' }));
 } else {
   step('  verify-coverage', () => spawnSync(process.execPath, [path.join(ROOT, 'tools/verify-coverage.js')], { cwd: ROOT, stdio: 'inherit' }));
 }

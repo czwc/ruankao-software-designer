@@ -12,9 +12,9 @@ function dataFiles() {
     'data-morning.js', 'data-afternoon.js', 'data-exam-bank.js',
     'data-book-bank.js', 'data-topics.js'
   ];
-  // 动态发现新增模块的主题与深化层文件（core 之后按文件名排序加载）
+  // 动态发现新增模块的主题与深化层文件（core 之后按文件名排序加载；含 a 系列下午模块）
   const modules = fs.readdirSync(DATA_DIR)
-    .filter(f => /^data-(topics|deepen)-m\d+\.js$/.test(f))
+    .filter(f => /^data-(topics|deepen)-[a-z]+\d*\.js$/.test(f))
     .sort();
   return [...core, ...modules, 'data-study-state.js'];
 }

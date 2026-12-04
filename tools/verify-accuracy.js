@@ -35,6 +35,7 @@ for (const t of TOPICS) {
 // 2. 答案下标合法 + 选项互斥（hard.answer 是纯文本答案，不参与下标校验）
 const checkQ = (path, q) => {
   if (!q || !q.options) return;
+  if (q.options.length === 0) return; // 说明性内容（案例题应试说明），非选择题
   if (typeof q.answer !== 'number' || q.answer < 0 || q.answer >= q.options.length) issues.push(`${path}: answer index invalid: ${q.answer} (n=${q.options.length})`);
   const seen = {};
   q.options.forEach((o, i) => {

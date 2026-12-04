@@ -9,6 +9,8 @@ const issues = [];
 const LETTERS = 'ABCD';
 function checkChoice(tag, q, explainField) {
   if (!q || !q.options) return;
+  // 空选项 = 说明性内容（如下午案例题的应试说明），不是选择题，跳过
+  if (q.options.length === 0) return;
   if (q.answer === undefined || q.answer < 0 || q.answer >= q.options.length) {
     issues.push(tag + ' 答案索引越界: ' + q.answer);
     return;
