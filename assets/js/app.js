@@ -139,6 +139,10 @@ function renderNav() {
         <span class="ico">📒</span><span>课堂讲义</span>
         <span class="tag" style="background:rgba(91,140,255,.2);color:var(--accent)">${LESSONS.length}</span>
       </div>
+      <div class="nav-item ${currentView === 'java' || currentView.startsWith('java:') ? 'active' : ''}" onclick="navigate('java')">
+        <span class="ico">☕</span><span>Java 基础</span>
+        <span class="tag" style="background:rgba(52,201,138,.2);color:var(--green)">${typeof JAVA_LESSONS !== 'undefined' ? JAVA_LESSONS.length : 0}</span>
+      </div>
       <div class="nav-item ${currentView === 'review' ? 'active' : ''}" onclick="navigate('review')">
         <span class="ico">📒</span><span>学习台账</span>
         <span class="tag" style="${dueCount ? 'background:rgba(255,159,67,.2);color:var(--orange)' : ''}">${dueCount || '0'}</span>
@@ -197,6 +201,19 @@ function renderContent() {
   } else if (currentView === 'lessons') {
     title.textContent = '课堂讲义';
     content.innerHTML = renderLessons();
+  } else if (currentView === 'java') {
+    title.textContent = 'Java 基础';
+    content.innerHTML = renderJavaCourse();
+  } else if (currentView.startsWith('java:')) {
+    const id = currentView.split(':')[1];
+    const ls = JAVA_LESSONS.find(l => l.id === id);
+    if (ls) {
+      title.textContent = `Java 第 ${ls.no} 课 · ${ls.title}`;
+      content.innerHTML = renderJavaLessonPage(id);
+    } else {
+      title.textContent = 'Java 基础';
+      content.innerHTML = renderJavaCourse();
+    }
   } else if (currentView.startsWith('lesson:')) {
     const id = currentView.split(':')[1];
     const ls = LESSONS.find(l => l.id === id);
@@ -321,6 +338,15 @@ function renderHome() {
       <div class="lesson-entry-body">
         <strong>课堂讲义 · 按课次复习</strong>
         <span>每讲完一课沉淀一页：四层讲解 + 可视化图 + 重点标注 + 随堂题。已开 ${LESSONS.length} 课，点此查看 →</span>
+      </div>
+      <div class="lesson-entry-arrow">→</div>
+    </div>
+
+    <div class="lesson-entry" onclick="navigate('java')" style="border-left-color:var(--green)">
+      <div class="lesson-entry-ico">☕</div>
+      <div class="lesson-entry-body">
+        <strong>Java 基础 · 应对下午试题六 + 开发打底</strong>
+        <span>8 课独立课程：程序骨架 → 面向对象三大件 → 设计模式指纹与试题六实战。学完能按"读类图 → 对指纹 → 填空"三步拿 15 分。点此开始 →</span>
       </div>
       <div class="lesson-entry-arrow">→</div>
     </div>
@@ -496,7 +522,7 @@ function renderLessons() {
     </div>`;
 }
 
-function renderLesson(ls) {
+function renderLesson(ls, series = LESSONS) {
   const done = progress.lessonDone[ls.id] || {};
   const picked = progress.lessonQuiz[ls.id];
   const answered = picked !== undefined;
@@ -526,11 +552,13 @@ function renderLesson(ls) {
   const takeaways = (ls.takeaways || []).map((t, i) => `
     <li><span class="take-no">${i + 1}</span><span>${t}</span></li>`).join('');
 
-  const idx = LESSONS.findIndex(l => l.id === ls.id);
-  const prev = idx > 0 ? LESSONS[idx - 1] : null;
-  const next = idx < LESSONS.length - 1 ? LESSONS[idx + 1] : null;
-  const prevBtn = prev ? `<button class="btn" onclick="navigate('lesson:${prev.id}')">← 第 ${prev.no} 课</button>` : '<span></span>';
-  const nextBtn = next ? `<button class="btn primary" onclick="navigate('lesson:${next.id}')">第 ${next.no} 课 →</button>` : '<span></span>';
+  const idx = series.findIndex(l => l.id === ls.id);
+  const prev = idx > 0 ? series[idx - 1] : null;
+  const next = idx < series.length - 1 ? series[idx + 1] : null;
+  const prevLabel = prev ? (series === JAVA_LESSONS ? `Java 第 ${prev.no} 课` : `第 ${prev.no} 课`) : null;
+  const nextLabel = next ? (series === JAVA_LESSONS ? `Java 第 ${next.no} 课` : `第 ${next.no} 课`) : null;
+  const prevBtn = prev ? `<button class="btn" onclick="navigate('${series === JAVA_LESSONS ? 'java' : 'lesson'}:${prev.id}')">← ${prevLabel}</button>` : '<span></span>';
+  const nextBtn = next ? `<button class="btn primary" onclick="navigate('${series === JAVA_LESSONS ? 'java' : 'lesson'}:${next.id}')">${nextLabel} →</button>` : '<span></span>';
 
   return `
     <div class="article lesson-article">
@@ -634,7 +662,7 @@ function toggleLessonMastered(lessonId) {
   d.mastered = !d.mastered;
   // 讲义标记掌握 → 关联模块自动进入间隔复习队列（明天首复习）
   if (d.mastered) {
-    const ls = LESSONS.find(l => l.id === lessonId);
+    const ls = LESSONS.find(l => l.id === lessonId) || (typeof JAVA_LESSONS !== 'undefined' ? JAVA_LESSONS.find(l => l.id === lessonId) : null);
     if (ls) markLearned(ls.moduleId);
   }
   saveProgress();

@@ -203,6 +203,15 @@ td { color: var(--text-2); }
   padding: 14px 16px; font-family: "Cascadia Code", Consolas, monospace;
   font-size: 12.5px; overflow-x: auto; margin: 12px 0; color: #a8d0ff; line-height: 1.6;
 }
+
+/* Java 课程代码块：明暗主题自适应 */
+.codeblock {
+  background: var(--panel-2); border: 1px solid var(--border); border-radius: 8px;
+  padding: 14px 16px; font-family: "Cascadia Code", Consolas, monospace;
+  font-size: 12.5px; overflow-x: auto; margin: 12px 0;
+  color: var(--text-2); line-height: 1.7; white-space: pre;
+}
+.codeblock code { color: inherit; }
 .formula {
   background: var(--panel-2); border: 1px dashed var(--accent);
   border-radius: 8px; padding: 12px 16px; margin: 12px 0;
