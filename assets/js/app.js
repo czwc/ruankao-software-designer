@@ -91,7 +91,15 @@ function navigate(view) {
   renderNav();
   renderContent();
   window.scrollTo({ top: 0, behavior: 'smooth' });
+  closeSidebar();
+}
+
+// 关闭移动端抽屉（桌面端调用无副作用）
+function closeSidebar() {
   document.getElementById('sidebar').classList.remove('open');
+  document.body.classList.remove('nav-open');
+  const btn = document.getElementById('menuBtn');
+  if (btn) btn.setAttribute('aria-expanded', 'false');
 }
 
 function allChapters() { return [...MORNING_CHAPTERS, ...AFTERNOON_CHAPTERS]; }
@@ -1366,15 +1374,21 @@ function init() {
   updateStreak();
   if (progress.theme === 'light') document.body.classList.add('light');
 
-  document.getElementById('menuBtn').addEventListener('click', () => {
-    document.getElementById('sidebar').classList.toggle('open');
+  const menuBtn = document.getElementById('menuBtn');
+  menuBtn.setAttribute('aria-expanded', 'false');
+  menuBtn.addEventListener('click', () => {
+    const open = document.getElementById('sidebar').classList.toggle('open');
+    document.body.classList.toggle('nav-open', open);
+    menuBtn.setAttribute('aria-expanded', String(open));
   });
+  document.getElementById('sidebarBackdrop').addEventListener('click', closeSidebar);
+  window.addEventListener('resize', () => { if (window.innerWidth > 900) closeSidebar(); });
   document.getElementById('themeBtn').addEventListener('click', toggleTheme);
   document.getElementById('quizClose').addEventListener('click', closeQuiz);
   document.getElementById('quizModal').addEventListener('click', e => {
     if (e.target.id === 'quizModal') closeQuiz();
   });
-  document.addEventListener('keydown', e => { if (e.key === 'Escape') closeQuiz(); });
+  document.addEventListener('keydown', e => { if (e.key === 'Escape') { closeQuiz(); closeSidebar(); } });
 
   navigate('home');
 }

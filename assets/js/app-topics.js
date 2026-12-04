@@ -4,6 +4,12 @@
 let topicFilter = { module: 'all', keyword: '', status: 'all' };
 let topicCollapsed = {};
 
+// 讲解深化层：前置自测 / 易混对比 / 深度拆解 / 分层例题（按知识点 id 挂接）
+const TOPIC_DEEPEN = Object.assign({},
+  (typeof DEEPEN_M1 !== 'undefined' ? DEEPEN_M1 : {}),
+  (typeof DEEPEN_M3 !== 'undefined' ? DEEPEN_M3 : {})
+);
+
 function topicById(id) { return TOPICS.find(t => t.id === id); }
 function topicModuleName(id) {
   const ch = allChapters().find(c => c.id === id);
@@ -27,7 +33,7 @@ function renderTopics() {
   return `
     <div class="hero">
       <h1>知识点精学 🎯</h1>
-      <p>每个考点独立成页：学习目标 → 核心概念 → 通俗讲解 → 可核验真题 → 难点逐步 → 自测。提问后答疑会沉淀到对应页，薄弱点自动补讲。</p>
+      <p>每个考点按"前置自测 → 目标 → 概念 → 通俗 → 真题 → 难点 → 深度拆解 → 易混对比 → 分层例题 → 自测"十段展开：先确认基础，再听懂原理，最后用带巩固标注的例题练透。提问后答疑写回本页。</p>
     </div>
     <div class="stats">
       <div class="stat-card"><div class="num">${TOPICS.length}</div><div class="label">知识点总数</div></div>
@@ -106,6 +112,7 @@ function topicCardHtml(t) {
   const st = topicStatus(t);
   const weakHit = (STUDY_STATE.weakPoints || {});
   const hit = t.weakTags.filter(tag => weakHit[tag]).length;
+  const exCount = ((TOPIC_DEEPEN[t.id] || {}).examples || []).length;
   return `<div class="topic-card ${st.mastered?'mastered':''}" onclick="navigate('topic:${t.id}')">
     <div class="topic-card-top">
       <span class="topic-code">${t.id}</span>
@@ -116,6 +123,7 @@ function topicCardHtml(t) {
     <p>${t.summary}</p>
     <div class="topic-card-foot">
       <span>${st.qa ? st.qa + ' 条答疑' : '未提问'}</span>
+      ${exCount ? `<span>📝 ${exCount} 道例题</span>` : ''}
       ${hit ? `<span class="topic-weak">⚠️ ${hit} 个薄弱点</span>` : ''}
     </div>
   </div>`;
@@ -150,6 +158,53 @@ function renderTopic(t) {
   const hardSteps = t.hard.steps.map(s=>`<div class="hard-step"><div class="hard-step-t">${s.t}</div><div class="hard-step-d">${s.d}</div></div>`).join('');
   const st = topicStatus(t);
 
+  // ===== 讲解深化层 =====
+  const dp = TOPIC_DEEPEN[t.id] || {};
+
+  // 前置自测：先判断理解水平，基础不够先补再学
+  const prereqHtml = (dp.prereq && dp.prereq.length) ? `
+    <div class="lesson-block" id="topic-pre">
+      <h3>② 前置自测 · 先确认基础</h3>
+      <p class="block-hint">下面这些你能答上来吗？答不上先回头补，再往下学——比硬啃省心得多。</p>
+      <ul class="prereq-list">${dp.prereq.map(p=>`<li>${p}</li>`).join('')}</ul>
+    </div>` : '';
+
+  // 深度拆解：把只给结论的推演过程手把手走一遍
+  const supplementHtml = dp.supplement ? `
+    <div class="lesson-block" id="topic-supplement">
+      <h3>⑦ 深度拆解 · ${dp.supplement.title}</h3>
+      <div class="deep-steps">${dp.supplement.steps.map((s,i)=>`
+        <div class="deep-step"><span class="deep-step-n">${i+1}</span><div class="deep-step-body"><strong>${s.t}</strong><div>${s.d}</div></div></div>`).join('')}</div>
+      <div class="deep-note">${dp.supplement.note || ''}</div>
+    </div>` : '';
+
+  // 易混对比：默认展示，不再依赖薄弱点命中
+  const confHtml = (dp.confusions && dp.confusions.length) ? `
+    <div class="lesson-block" id="topic-confusions">
+      <h3>⑧ 易混淆点对比</h3>
+      ${dp.confusions.map(c=>`
+        <div class="conf-item">
+          <div class="conf-pair"><span>${c.a}</span><span class="conf-vs">VS</span><span>${c.b}</span></div>
+          <div class="conf-key">${c.key}</div>
+        </div>`).join('')}
+    </div>` : '';
+
+  // 分层例题：入门→巩固→进阶，每题显式标注巩固的知识点
+  const exHtml = (dp.examples && dp.examples.length) ? `
+    <div class="lesson-block" id="topic-examples">
+      <h3>⑨ 分层例题与练习</h3>
+      <p class="block-hint">按 入门 → 巩固 → 进阶 递进。点选项即时判分，每道题都标了它巩固的知识点。</p>
+      ${dp.examples.map((ex,i)=>{
+        const lv = { '入门':'easy', '巩固':'mid', '进阶':'hard' }[ex.level] || 'mid';
+        return `<div class="ex-item" id="exItem-${t.id}-${i}">
+          <div class="ex-head"><span class="ex-level lv-${lv}">${ex.level}</span><span class="ex-q">${ex.q}</span></div>
+          <div class="ex-options">${ex.options.map((o,j)=>`<button class="ex-opt" onclick="answerDeepenExample('${t.id}',${i},${j})">${'ABCD'[j]}. ${o}</button>`).join('')}</div>
+          <div class="ex-result" id="exResult-${t.id}-${i}"></div>
+          <div class="ex-reinforce">🎯 ${ex.reinforce}</div>
+        </div>`;
+      }).join('')}
+    </div>` : '';
+
   // 薄弱点命中 → 插入补充讲解
   const weakHit = STUDY_STATE.weakPoints || {};
   const hitTags = t.weakTags.filter(tag => weakHit[tag]);
@@ -176,9 +231,17 @@ function renderTopic(t) {
       </div>`).join('')
     : '<div class="qa-empty">还没有答疑记录。在对话里提问（带上 ' + t.id + '），回答会自动沉淀到这里。</div>';
 
-  // 全部六段的锚点
-  const anchors = ['obj','concepts','plain','evidence','hard','quiz','remedy','qa'];
-  const anchorNames = {obj:'目标',concepts:'概念',plain:'通俗',evidence:'真题',hard:'难点',quiz:'自测',remedy:'补充',qa:'答疑'};
+  // 段落锚点（按实际存在的段落生成）
+  const anchors = ['obj'];
+  if (prereqHtml) anchors.push('pre');
+  anchors.push('concepts','plain','evidence','hard');
+  if (supplementHtml) anchors.push('supplement');
+  if (confHtml) anchors.push('confusions');
+  if (exHtml) anchors.push('examples');
+  anchors.push('quiz');
+  if (remedyHtml) anchors.push('remedy');
+  anchors.push('qa');
+  const anchorNames = {obj:'目标',pre:'前置',concepts:'概念',plain:'通俗',evidence:'真题',hard:'难点',supplement:'拆解',confusions:'易混',examples:'例题',quiz:'自测',remedy:'补充',qa:'答疑'};
 
   return `<div class="topic-detail">
     <div class="topic-breadcrumb">
@@ -201,21 +264,22 @@ function renderTopic(t) {
       <p class="block-hint">学完这一页，你应该能：</p>
       <ul class="obj-list">${objectives}</ul>
     </div>
+    ${prereqHtml}
 
     <div class="lesson-block" id="topic-concepts">
-      <h3>② 核心概念</h3>
+      <h3>③ 核心概念</h3>
       <div class="topic-concepts">${concepts}</div>
     </div>
 
     <div class="lesson-block" id="topic-plain">
-      <h3>③ 通俗讲解</h3>
+      <h3>④ 通俗讲解</h3>
       <div class="plain-lead">${t.plain.lead}</div>
       <p>${t.plain.text}</p>
       <div class="plain-why"><strong>为什么发明它：</strong>${t.plain.why}</div>
     </div>
 
     <div class="lesson-block" id="topic-evidence">
-      <h3>④ 真实可核验案例</h3>
+      <h3>⑤ 真实可核验案例</h3>
       <div class="evidence-source">${t.evidence.examId ? `<span class="src-badge src-real">真题原题</span> ${t.evidence.label || t.evidence.examId} · 可在「真题精练」按题号核对` : `<span class="src-badge src-book">教材结论</span> 自编变式 · 非真题`}</div>
       <div class="evidence-stem">${t.evidence.stem}</div>
       <div class="evidence-options">${t.evidence.options.map((o,i)=>`<div class="ev-opt ${i===t.evidence.answer?'correct':''}">${'ABCD'[i]}. ${o}</div>`).join('')}</div>
@@ -225,16 +289,19 @@ function renderTopic(t) {
     </div>
 
     <div class="lesson-block" id="topic-hard">
-      <h3>⑤ 难点示例 · 逐步说明</h3>
+      <h3>⑥ 难点示例 · 逐步说明</h3>
       <div class="hard-title">${t.hard.title}</div>
       <div class="hard-q">${t.hard.q}</div>
       <div class="hard-steps">${hardSteps}</div>
       <div class="hard-answer"><strong>答案：</strong>${t.hard.answer}</div>
       <div class="hard-note">${t.hard.note}</div>
     </div>
+    ${supplementHtml}
+    ${confHtml}
+    ${exHtml}
 
     <div class="lesson-block quiz-block" id="topic-quiz">
-      <h3>⑥ 自测题</h3>
+      <h3>⑩ 自测题</h3>
       <div class="quiz-q">${t.quiz.q}</div>
       <div class="quiz-options" id="topicQuizOpts">
         ${t.quiz.options.map((o,i)=>`<button class="quiz-opt" onclick="answerTopicQuiz('${t.id}',${i})">${'ABCD'[i]}. ${o}</button>`).join('')}
@@ -259,6 +326,30 @@ function renderTopic(t) {
       <button class="btn primary" onclick="navigate('topics')">← 返回知识点列表</button>
     </div>
   </div>`;
+}
+
+// 分层例题作答：即时反馈 + 显示巩固映射
+function answerDeepenExample(topicId, exIdx, choice) {
+  const dp = TOPIC_DEEPEN[topicId] || {};
+  const ex = (dp.examples || [])[exIdx];
+  if (!ex) return;
+  const ok = choice === ex.answer;
+  const box = document.getElementById('exResult-' + topicId + '-' + exIdx);
+  if (box) {
+    box.innerHTML = `<div class="ex-feedback ${ok ? 'ok' : 'no'}">
+      <strong>${ok ? '✓ 答对了' : '✗ 再想想'}</strong> · 正确答案 ${'ABCD'[ex.answer]}
+      <div>${ex.why}</div>
+    </div>`;
+  }
+  const wrap = document.getElementById('exItem-' + topicId + '-' + exIdx);
+  if (wrap && wrap.querySelectorAll) {
+    wrap.querySelectorAll('.ex-opt').forEach((b, i) => {
+      if (!b.classList) return;
+      b.classList.toggle('picked', i === choice);
+      b.classList.toggle('correct', i === ex.answer);
+      b.classList.toggle('wrong', !ok && i === choice);
+    });
+  }
 }
 
 function jumpTopicBlock(id) {
