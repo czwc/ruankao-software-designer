@@ -1,11 +1,18 @@
 /* ===== 知识点精学页面渲染（独立于 app.js，避免主文件膨胀） ===== */
 /* 依赖：TOPICS / WEAK_TAG_DEFS（data-topics.js）、STUDY_STATE（data-study-state.js） */
 
+// 知识点注册表：data-topics.js 定义 TOPICS，data-topics-m*.js 自注册追加
+if (typeof globalThis !== 'undefined' && globalThis.__TOPICS_REGISTRY) {
+  TOPICS.push(...globalThis.__TOPICS_REGISTRY);
+  globalThis.__TOPICS_REGISTRY.length = 0;
+}
+
 let topicFilter = { module: 'all', keyword: '', status: 'all' };
 let topicCollapsed = {};
 
 // 讲解深化层：前置自测 / 易混对比 / 深度拆解 / 分层例题（按知识点 id 挂接）
 const TOPIC_DEEPEN = Object.assign({},
+  (typeof globalThis !== 'undefined' && globalThis.__DEEPEN_REGISTRY) ? globalThis.__DEEPEN_REGISTRY : {},
   (typeof DEEPEN_M1 !== 'undefined' ? DEEPEN_M1 : {}),
   (typeof DEEPEN_M3 !== 'undefined' ? DEEPEN_M3 : {})
 );
@@ -52,7 +59,7 @@ function renderTopics() {
     <div class="topic-filter-bar" id="topicFilterBar">
       <select id="topicFilterModule" onchange="setTopicFilter('module',this.value)">
         <option value="all">全部模块</option>
-        ${['m1','m3'].map(id=>`<option value="${id}" ${topicFilter.module===id?'selected':''}>${topicModuleName(id)}</option>`).join('')}
+        ${[...new Set(TOPICS.map(t=>t.moduleId))].map(id=>`<option value="${id}" ${topicFilter.module===id?'selected':''}>${topicModuleName(id)}</option>`).join('')}
       </select>
       <div class="filter-chips">
         <button class="filter-chip ${topicFilter.status==='all'?'on':''}" data-group="status" data-value="all" onclick="setTopicFilter('status','all')">全部</button>
@@ -189,6 +196,20 @@ function renderTopic(t) {
         </div>`).join('')}
     </div>` : '';
 
+  // 下午案例题专有段落：答题模板 / 采分点 / 常见失分
+  const cs = t.caseStudy;
+  const caseHtml = cs ? `
+    <div class="lesson-block" id="topic-case">
+      <h3>⑦ 下午案例题 · 答题模板与采分点</h3>
+      ${cs.template && cs.template.length ? `<div class="case-subtitle">答题模板（按这个顺序写）</div>
+      <div class="case-template">${cs.template.map((s,i)=>`<div class="case-step"><span class="case-step-n">${i+1}</span><div><strong>${s.t}</strong><div>${s.d}</div></div></div>`).join('')}</div>` : ''}
+      ${cs.scoring && cs.scoring.length ? `<div class="case-subtitle">采分点（写到这些关键词才得分）</div>
+      <ul class="case-scoring">${cs.scoring.map(s=>`<li>${s}</li>`).join('')}</ul>` : ''}
+      ${cs.mistakes && cs.mistakes.length ? `<div class="case-subtitle">常见失分（这些坑别踩）</div>
+      <div class="case-mistakes">${cs.mistakes.map(m=>`<div class="case-mistake"><span class="case-mistake-wrong">✗ ${m.wrong}</span><span class="case-mistake-fix">→ ${m.fix}</span></div>`).join('')}</div>` : ''}
+      ${cs.note ? `<div class="deep-note">${cs.note}</div>` : ''}
+    </div>` : '';
+
   // 分层例题：入门→巩固→进阶，每题显式标注巩固的知识点
   const exHtml = (dp.examples && dp.examples.length) ? `
     <div class="lesson-block" id="topic-examples">
@@ -235,13 +256,14 @@ function renderTopic(t) {
   const anchors = ['obj'];
   if (prereqHtml) anchors.push('pre');
   anchors.push('concepts','plain','evidence','hard');
+  if (caseHtml) anchors.push('case');
   if (supplementHtml) anchors.push('supplement');
   if (confHtml) anchors.push('confusions');
   if (exHtml) anchors.push('examples');
   anchors.push('quiz');
   if (remedyHtml) anchors.push('remedy');
   anchors.push('qa');
-  const anchorNames = {obj:'目标',pre:'前置',concepts:'概念',plain:'通俗',evidence:'真题',hard:'难点',supplement:'拆解',confusions:'易混',examples:'例题',quiz:'自测',remedy:'补充',qa:'答疑'};
+  const anchorNames = {obj:'目标',pre:'前置',concepts:'概念',plain:'通俗',evidence:'真题',hard:'难点',case:'模板',supplement:'拆解',confusions:'易混',examples:'例题',quiz:'自测',remedy:'补充',qa:'答疑'};
 
   return `<div class="topic-detail">
     <div class="topic-breadcrumb">
@@ -296,6 +318,7 @@ function renderTopic(t) {
       <div class="hard-answer"><strong>答案：</strong>${t.hard.answer}</div>
       <div class="hard-note">${t.hard.note}</div>
     </div>
+    ${caseHtml}
     ${supplementHtml}
     ${confHtml}
     ${exHtml}

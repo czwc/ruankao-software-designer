@@ -127,11 +127,13 @@
 
 ### 2.2.2 知识点精学闭环（2026-12-03 用户要求后新增，纯前端方案）
 
-**定位**：比讲义更细一层——讲义按课次（一课一个概念），知识点按考点（可直接定位、反复精学、可被问答喂大）。首批 47 个考点（m1 20 + m3 27），规划总量约 200（17 模块下的 205 个 h4 考点去重合并）。
+**定位**：比讲义更细一层——讲义按课次（一课一个概念），知识点按考点（可直接定位、反复精学、可被问答喂大）。当前 82 个考点：m1 20 + m3 27 + m8 21 + m9 16。规划总量按 66 个节（上午 54 + 下午 12）清点，每节至少一个知识点，最终由 `verify-coverage.js --strict` 保证 100% 覆盖。
+
+**分批开发路线（2026-12-04 定）**：第 1 批 m1+m3（已完成）；第 2 批 m8+m9（已完成）；第 3 批 m5+m4+a1/a2；第 4 批 m2/m6/m7/m10/m11+a3/a4；第 5 批 a5/a6 选答 + 真题回补。内容交付领先对应学习阶段 2–4 周。
 
 **页面形态**：大知识点（模块）是整体模块，但**不把模块全部内容塞进一页**——模块内每个小知识点独立成页。知识点页按十段展开（2026-12-04 讲解深度优化后）：① 学习目标 ② 前置自测 ③ 核心概念 ④ 通俗讲解 ⑤ 真实可核验案例 ⑥ 难点逐步说明 ⑦ 深度拆解 ⑧ 易混对比 ⑨ 分层例题 ⑩ 自测题，外加薄弱点补充、答疑沉淀区与三句话总结。
 
-**讲解深度规范（2026-12-04 新增）**：针对"一笔带过、没考虑理解水平、易混点默认不可见"三个问题，新增独立深化层 `data-deepen-m1.js` / `data-deepen-m3.js`，按知识点 id 挂四类内容——
+**讲解深度规范（2026-12-04 新增）**：针对"一笔带过、没考虑理解水平、易混点默认不可见"三个问题，新增独立深化层 `data-deepen-m*.js`（当前 m1/m3/m8/m9），按知识点 id 挂四类内容——
 - `prereq` 前置自测：先确认学生具备学习基础，答不上先补再学；
 - `confusions` 易混对比：**默认展示**（不再只在命中薄弱点时出现），每条给出"怎么区分"的判据；
 - `supplement` 深度拆解：把只给结论的计算/推演类考点（循环队列、遍历还原、哈夫曼、MST、关键路径、Dijkstra、二分、快排、KMP、地址计算等）手把手走一遍；
@@ -149,24 +151,32 @@
 **关键设计：AI 答疑在对话时，不在浏览器运行时。** 不接云服务、不消耗云服务积分。用户在对话里提问 → 我按 `knowledge-tutor` skill 回答 → 写回 `study-state.json` → 生成 JS 桥接 → 站点对应知识点页显示答疑沉淀。
 
 **文件分工（不可混淆）**：
-- `assets/js/data-topics.js`：知识点定义 `TOPICS`（六段 + weakTags + remedies），我手动追加，数据校验保证真题锚点真实
-- `assets/js/data-deepen-m1.js` / `data-deepen-m3.js`：讲解深化层（前置自测 + 易混对比 + 深度拆解 + 分层例题），按 id 挂接，不改 `TOPICS` 主体
+- `assets/js/data-topics.js`：知识点定义 `TOPICS` 基础数组（六段 + weakTags + remedies）
+- `assets/js/data-topics-m*.js`：新模块知识点，**自注册到 `globalThis.__TOPICS_REGISTRY`**；`app-topics.js` 启动时合并进 `TOPICS`
+- `assets/js/data-deepen-m*.js`：讲解深化层（前置自测 + 易混对比 + 深度拆解 + 分层例题），**自注册到 `globalThis.__DEEPEN_REGISTRY`**，按 id 挂接，不改 `TOPICS` 主体
 - `study-state.json`：**唯一权威状态源**（current / learningLog / topicQA / weakPoints），由 skill 维护
 - `tools/sync-state.js`：把 JSON 生成为 `assets/js/data-study-state.js`（因 file:// 无法 fetch 本地 JSON），两者都提交
-- `assets/js/app-topics.js`：知识点页渲染（列表/详情/答疑沉淀/薄弱点补充），独立于 app.js
+- `assets/js/app-topics.js`：知识点页渲染（列表/详情/答疑沉淀/薄弱点补充/下午案例题模板），独立于 app.js
+- `tools/`：所有校验脚本已入库（此前在 `/c/tmp`，换环境即丢失），见下方"质量校验"
 
 **强制流程（用户提问时）**：判定知识点 → 对话里回答 → 按 `WEAK_TAG_DEFS` 打薄弱标签 → 追加 `topicQA` + 更新 `weakPoints` → `node tools/sync-state.js` → commit + push。命中标签后，知识点页自动从 `remedies[tag]` 插入补充讲解与练习提示。
 
 **数据纪律**：真题题干与选项照录题库，**仅在 PDF 提取噪声处校勘且必须在 `evidence.source` 留痕说明**；自编题必标"非真题"；来源层级见 `SOURCES.md`；状态是单用户本地文件，跨设备不同步，不承诺同步。
 
-**维护方式**：新增知识点 = 往 `TOPICS` 追加一条（schema 固定，不改渲染代码）；深化讲解 = 在对应 `data-deepen-*.js` 按 id 追加（prereq/confusions/supplement/examples 均可缺省）；补充答疑 = skill 写状态文件。三者都需 commit，可追溯。
+**维护方式（自注册后）**：新增模块 = 新建 `data-topics-m<模块>.js` + `data-deepen-m<模块>.js`（各自末尾自注册）+ 在 `index.html` 引入两个脚本；**无需改渲染代码**。同一模块内追加知识点 = 往该模块 `TOPICS_M*` 数组追加一条；深化讲解 = 在对应 `data-deepen-m*.js` 按 id 追加；补充答疑 = skill 写状态文件。都需 commit，可追溯。
 
-**质量校验（每次改动后必跑）**：
-- `node /c/tmp/verify-deepen.js`：深化层覆盖 + 47 页渲染；
-- `node /c/tmp/verify-answers.js`：答案与解析一致性（含"选 X"比对）；
-- `node /c/tmp/verify-accuracy.js`：**真题题干/选项/答案与 73 题库交叉核对**，并扫描选项重复、答案下标越界、深化层例题 `reinforce` 缺失；已校勘噪声单独归入"documented differences"，不得进入 genuine issues。
+**下午案例题**：`kind:'case'` 的知识点（a1–a6）在通用十段之外，多渲染一段 `caseStudy`（答题模板 template / 采分点 scoring / 常见失分 mistakes / 说明 note），页面锚点含"模板"。
 
-当前基线：47 知识点全覆盖、109 例题、87 易混对比、18 深度拆解、203 题答案一致、真题核对 0 个未说明差异、0 个真实问题。
+**质量校验（每次改动后必跑，一条命令）**：`node tools/verify-all.js` 聚合 6 项——
+1. JS 语法（所有 `assets/js/*.js` + sync-state.js）；
+2. 数据加载（自注册、深化层汇总）；
+3. `tools/verify-deepen.js`：深化层覆盖 + 全页渲染；
+4. `tools/verify-answers.js`：答案与解析一致性（含"选 X"比对）；
+5. `tools/verify-accuracy.js`：真题题干/选项/答案与 73 题库交叉核对、选项重复、答案下标越界、`reinforce` 缺失；校勘噪声归入"documented differences"，不进 genuine issues；
+6. `tools/verify-t025.js`：二叉树还原穷举（T025 专项）；
+7. `tools/verify-coverage.js`：66 节覆盖清单，默认进度模式；收官用 `--strict` 要求 100%（`node tools/verify-all.js --strict`）。
+
+当前基线（2026-12-04 第 2 批后）：82 知识点全覆盖深化层、约 208 例题、159 易混对比、53 深度拆解、367 题答案一致、28/66 节已覆盖、真题核对 0 个未说明差异、0 个真实问题。
 
 ### 2.3 讲法可调
 

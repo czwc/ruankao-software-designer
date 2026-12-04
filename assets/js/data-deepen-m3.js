@@ -433,3 +433,6 @@ const DEEPEN_M3 = {
     ]
   }
 };
+
+/* 自注册：新增深化模块只需引入脚本，无需改渲染代码 */
+(function(root){ root.__DEEPEN_REGISTRY = root.__DEEPEN_REGISTRY || {}; Object.assign(root.__DEEPEN_REGISTRY, DEEPEN_M3); })(typeof globalThis !== 'undefined' ? globalThis : window);
