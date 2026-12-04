@@ -7,9 +7,17 @@ const ALL_DEEPEN = ctx.__ALL_DEEPEN;
 const bank = Object.fromEntries(REAL_EXAMS.map(e => [e.id, e]));
 let issues = [], documented = [];
 
-// 已核勘并在 source/anchor 写明差异的题号：题库 PDF 提取噪声或自编变式排版规范化
-const KNOWN = new Set(['T002', 'T007', 'T030']);
-const note = (t, msg) => { (KNOWN.has(t) ? documented : issues).push(`${t}: ${msg}`); };
+// 已核勘判定：source/anchor 中写明校勘说明（噪声、残字、选项重排、官方口径等）即归入 documented，
+// 未写说明的字面差异仍是 genuine issue——保证"校勘必须留痕"这条纪律被机器检查。
+const LEGACY_KNOWN = new Set(['T002', 'T007', 'T030']);
+const isDocumented = (id) => {
+  if (LEGACY_KNOWN.has(id)) return true;
+  const t = TOPICS.find(x => x.id === id);
+  if (!t || !t.evidence) return false;
+  const text = `${t.evidence.source || ''} ${t.evidence.anchor || ''}`;
+  return /校勘|噪声|残字|已注明|按原意|按官方口径|缺完整|选项重排|留痕/.test(text);
+};
+const note = (t, msg) => { (isDocumented(t) ? documented : issues).push(`${t.id}: ${msg}`); };
 
 // 1. examId 交叉核对
 for (const t of TOPICS) {
