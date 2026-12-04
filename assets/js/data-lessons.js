@@ -174,7 +174,7 @@ const LESSONS = [
     <text x="426" y="119">A</text><text x="486" y="119">B</text><text x="546" y="119">C</text><text x="606" y="119">D</text>
   </g>
   <text x="400" y="84" fill="var(--orange)" font-size="11" text-anchor="middle">队头 front</text>
-  <text x="606" y="84" fill="var(--orange)" font-size="11" text-anchor="middle">队尾 rear</text>
+  <text x="606" y="84" fill="var(--orange)" font-size="11" text-anchor="middle">队尾元素 D</text>
   <path d="M400 156 L364 156" fill="none" stroke="var(--orange)" stroke-width="1.5" marker-end="url(#lessonArrow2)"/>
   <path d="M632 156 L638 156" fill="none" stroke="var(--orange)" stroke-width="1.5" marker-end="url(#lessonArrow2)"/>
   <text x="380" y="176" fill="var(--orange)" font-size="12" text-anchor="middle">出队</text>
