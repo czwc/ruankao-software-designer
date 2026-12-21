@@ -65,6 +65,12 @@
       chips: ['物理结构', 'inode / 链接', '容量计算'], levels: '4 关 · 16 题', tag: '操作系统'
     },
     {
+      id: 'memaddr', cat: '操作系统', color: 'var(--os)', glow: 'rgba(99,164,255,.55)', icon: I.cache,
+      title: '地址转换实验室', href: 'memory-address-game/index.html',
+      desc: '分页页号偏移拆分、分段基址与越界、段页式与快表命中率、位数与容量计算，四关算清地址怎么变。',
+      chips: ['页号/偏移', '段表越界', '快表 EAT'], levels: '4 关 · 16 题', tag: '操作系统'
+    },
+    {
       id: 'disk', cat: '操作系统', color: 'var(--os)', glow: 'rgba(99,164,255,.55)', icon: I.disk,
       title: '磁盘调度实验室', href: 'disk-scheduling-game/index.html',
       desc: 'FCFS、SSTF、SCAN、CSCAN、LOOK、CLOOK 六种算法：先自己排服务顺序、算磁头移动距离，再看逐段推导。',

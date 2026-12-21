@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>地址转换实验室 · 软考软件设计师</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="topbar" style="align-items:center">
+  <div>
+    <span class="kicker"><a href="../index.html" style="color:var(--muted);text-decoration:none">← 返回练习入口</a> · 软考软件设计师 · 操作系统</span>
+    <h1>地址转换实验室</h1>
+    <p class="subtitle">四关练透：分页地址转换 → 分段与越界 → 段页式与快表 → 位数与容量计算。先独立作答，答错需订正；答对才展开逐步推理。</p>
+  </div>
+  <div class="score-box">本轮表现 <b id="mastery">—</b></div>
+</header>
+<nav class="tabs">
+  <button data-view="paging" class="on">① 分页地址转换</button>
+  <button data-view="segmentation">② 分段与越界</button>
+  <button data-view="segmentpage">③ 段页式与快表</button>
+  <button data-view="calc">④ 位数与容量计算</button>
+</nav>
+<main class="layout">
+  <div class="stage">
+    <section id="paging-view" class="panel">
+      <div class="panel-head"><h2>关卡一 · 分页地址转换</h2><span id="paging-progress" class="progress">第 1 / 4 题</span></div>
+      <p class="scenario" id="paging-scene"></p>
+      <div id="paging-choices" class="choices"></div>
+      <div class="actions">
+        <button id="paging-submit" class="primary">提交答案</button>
+        <button id="paging-hint">给点提示</button>
+        <button id="paging-next" hidden>下一题 →</button>
+      </div>
+      <p id="paging-feedback" class="feedback" aria-live="polite"></p>
+      <div id="paging-derive" class="derive"></div>
+    </section>
+    <section id="segmentation-view" class="panel" hidden>
+      <div class="panel-head"><h2>关卡二 · 分段与越界保护</h2><span id="segmentation-progress" class="progress">第 1 / 4 题</span></div>
+      <p class="scenario" id="segmentation-scene"></p>
+      <div id="segmentation-choices" class="choices"></div>
+      <div class="actions">
+        <button id="segmentation-submit" class="primary">提交答案</button>
+        <button id="segmentation-hint">给点提示</button>
+        <button id="segmentation-next" hidden>下一题 →</button>
+      </div>
+      <p id="segmentation-feedback" class="feedback" aria-live="polite"></p>
+      <div id="segmentation-derive" class="derive"></div>
+    </section>
+    <section id="segmentpage-view" class="panel" hidden>
+      <div class="panel-head"><h2>关卡三 · 段页式与快表</h2><span id="segmentpage-progress" class="progress">第 1 / 4 题</span></div>
+      <p class="scenario" id="segmentpage-scene"></p>
+      <div id="segmentpage-choices" class="choices"></div>
+      <div class="actions">
+        <button id="segmentpage-submit" class="primary">提交答案</button>
+        <button id="segmentpage-hint">给点提示</button>
+        <button id="segmentpage-next" hidden>下一题 →</button>
+      </div>
+      <p id="segmentpage-feedback" class="feedback" aria-live="polite"></p>
+      <div id="segmentpage-derive" class="derive"></div>
+    </section>
+    <section id="calc-view" class="panel" hidden>
+      <div class="panel-head"><h2>关卡四 · 位数与容量计算</h2><span id="calc-progress" class="progress">第 1 / 4 题</span></div>
+      <p class="scenario" id="calc-scene"></p>
+      <div id="calc-choices" class="choices"></div>
+      <div class="actions">
+        <button id="calc-submit" class="primary">提交答案</button>
+        <button id="calc-hint">给点提示</button>
+        <button id="calc-next" hidden>下一题 →</button>
+      </div>
+      <p id="calc-feedback" class="feedback" aria-live="polite"></p>
+      <div id="calc-derive" class="derive"></div>
+    </section>
+  </div>
+  <aside class="lesson">
+    <h2>考点精讲</h2>
+    <section>
+      <h3>① 分页地址转换</h3>
+      <ul>
+        <li>逻辑地址 = <b>页号 + 页内偏移</b>；物理地址 = <b>块号 + 页内偏移</b>。</li>
+        <li>页号 = 地址 ÷ 页面大小（取整）；页内偏移 = 地址 mod 页面大小。</li>
+        <li>查<b>页表</b>把"页号"换成"块号"，<b>页内偏移原封不动</b>拼到后面。</li>
+        <li>物理地址 = 块号 × 页面大小 + 页内偏移。</li>
+      </ul>
+      <p class="warn">页是物理单位、大小固定、对用户透明；最后一页可能有内部碎片。</p>
+    </section>
+    <section>
+      <h3>② 分段与越界</h3>
+      <ul>
+        <li>逻辑地址 = <b>段号 + 段内偏移</b>；查段表得该段<b>基址</b>和<b>段长</b>。</li>
+        <li>物理地址 = 段基址 + 段内偏移，转换前必须检查<b>偏移是否小于段长</b>，否则越界中断。</li>
+        <li>段是逻辑单位、长度不等、由用户划分，便于共享与保护。</li>
+      </ul>
+    </section>
+    <section>
+      <h3>③ 段页式与快表</h3>
+      <ul>
+        <li>段页式地址 = 段号 + 页号 + 页内偏移；先查段表得页表始址，再查页表得块号。</li>
+        <li>未用快表时访问一个单元需 <b>3 次</b>访存：查段表 + 查页表 + 取数据。</li>
+        <li><b>快表 TLB</b> 缓存近期页表项，命中即省去查内存页表，加快地址转换。</li>
+        <li>EAT = 命中率×命中访存 + (1−命中率)×未命中访存。</li>
+      </ul>
+    </section>
+    <section>
+      <h3>④ 位数与容量计算</h3>
+      <ul>
+        <li>页内偏移位数 = log₂(页面大小)。如 4KB = 2¹² → 偏移 12 位，32 位地址中页号占 20 位。</li>
+        <li>一物理块可放页表项数 = 块大小 ÷ 页表项大小。</li>
+        <li><b>二级页表</b>把页表也分页，减少页表所需的大块连续内存，代价是多一次查表。</li>
+      </ul>
+      <p class="warn">记牢：转换只换"页号→块号"，偏移永远不变。</p>
+    </section>
+    <section>
+      <h3>这样练才有效</h3>
+      <p>每道计算题先自己在草稿上拆页号、偏移，再提交。答错不直接给答案——看提示、重新选，订正正确后才展开推理。隔天遮住解析，换一组地址复算一遍才算掌握。</p>
+    </section>
+    <section style="text-align:center"><a href="../course-plan.html" style="color:var(--blue);font-size:12px">查看完整闯关路线 →</a></section>
+  </aside>
+</main>
+<script src="rules.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
