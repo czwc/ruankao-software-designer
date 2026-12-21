@@ -166,7 +166,7 @@ function renderNav() {
         <span class="ico">🎬</span><span>网课对照表</span>
         <span class="tag" style="background:rgba(52,201,138,.2);color:var(--green)">151</span>
       </div>
-      <a class="nav-item" href="games/index.html" target="_blank" rel="noopener" style="text-decoration:none">
+      <a class="nav-item" href="../games/index.html" target="_blank" rel="noopener" style="text-decoration:none">
         <span class="ico">🎮</span><span>交互练习场</span>
         <span class="tag" style="background:rgba(167,139,250,.2);color:#c4b5fd">29</span>
       </a>

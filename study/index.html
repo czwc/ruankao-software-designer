@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>软考软件设计师 · 交互学习站</title>
+<link rel="stylesheet" href="../assets/css/style.css">
+</head>
+<body>
+<div class="app">
+
+  <!-- 侧边栏 -->
+  <aside class="sidebar" id="sidebar">
+    <div class="brand">
+      <div class="brand-icon">SD</div>
+      <div class="brand-text">
+        <strong>软件设计师</strong>
+        <span>2027 上半年备考</span>
+      </div>
+    </div>
+
+    <a href="../index.html" style="display:flex;align-items:center;gap:8px;margin:4px 12px 12px;padding:8px 12px;border:1px solid var(--line);border-radius:9px;color:var(--muted);font-size:12.5px;text-decoration:none;transition:.18s" onmouseover="this.style.color='var(--text)';this.style.borderColor='var(--primary)'" onmouseout="this.style.color='var(--muted)';this.style.borderColor='var(--line)'">
+      <span style="font-size:14px">▦</span> 返回工作台
+    </a>
+
+    <nav class="nav" id="nav"></nav>
+
+    <div class="sidebar-foot">
+      <div class="countdown-box">
+        <span>距考试约</span>
+        <strong id="countdown">--</strong>
+        <span>天</span>
+      </div>
+      <button class="theme-btn" id="themeBtn" title="切换主题">◐ 切换明暗</button>
+    </div>
+  </aside>
+
+  <!-- 移动端抽屉遮罩（桌面端隐藏） -->
+  <div class="sidebar-backdrop" id="sidebarBackdrop" aria-hidden="true"></div>
+
+  <!-- 主区域 -->
+  <main class="main">
+    <header class="topbar">
+      <button class="menu-btn" id="menuBtn">☰</button>
+      <div class="topbar-title" id="pageTitle">学习总览</div>
+      <div class="topbar-right">
+        <div class="streak">🔥 <span id="streak">0</span> 天连续</div>
+        <div class="avatar">我</div>
+      </div>
+    </header>
+
+    <div class="content" id="content"></div>
+  </main>
+</div>
+
+<!-- 刷题弹层 -->
+<div class="modal" id="quizModal">
+  <div class="modal-box">
+    <div class="modal-head">
+      <span id="quizTitle">随堂测验</span>
+      <button class="close-btn" id="quizClose">×</button>
+    </div>
+    <div class="modal-body" id="quizBody"></div>
+    <div class="modal-foot" id="quizFoot"></div>
+  </div>
+</div>
+
+<script src="../assets/js/data-plan.js"></script>
+<script src="../assets/js/data-courses.js"></script>
+<script src="../assets/js/data-lessons.js"></script>
+<script src="../assets/js/data-java-lessons.js"></script>
+<script src="../assets/js/data-morning.js"></script>
+<script src="../assets/js/data-afternoon.js"></script>
+<script src="../assets/js/data-exam-bank.js"></script>
+<script src="../assets/js/data-book-bank.js"></script>
+<script src="../assets/js/data-topics.js"></script>
+<script src="../assets/js/data-topics-m8.js"></script>
+<script src="../assets/js/data-topics-m9.js"></script>
+<script src="../assets/js/data-topics-m4.js"></script>
+<script src="../assets/js/data-topics-m5.js"></script>
+<script src="../assets/js/data-topics-m2.js"></script>
+<script src="../assets/js/data-topics-m6.js"></script>
+<script src="../assets/js/data-topics-m7.js"></script>
+<script src="../assets/js/data-topics-m10.js"></script>
+<script src="../assets/js/data-topics-a.js"></script>
+<script src="../assets/js/data-deepen-m1.js"></script>
+<script src="../assets/js/data-deepen-m3.js"></script>
+<script src="../assets/js/data-deepen-m8.js"></script>
+<script src="../assets/js/data-deepen-m9.js"></script>
+<script src="../assets/js/data-deepen-m4.js"></script>
+<script src="../assets/js/data-deepen-m5.js"></script>
+<script src="../assets/js/data-deepen-m2.js"></script>
+<script src="../assets/js/data-deepen-m6.js"></script>
+<script src="../assets/js/data-deepen-m7.js"></script>
+<script src="../assets/js/data-deepen-m10.js"></script>
+<script src="../assets/js/data-deepen-a.js"></script>
+<script src="../assets/js/data-study-state.js"></script>
+<script src="../assets/js/util-highlight.js"></script>
+<script src="../assets/js/app-topics.js"></script>
+<script src="../assets/js/app-java.js"></script>
+<script src="../assets/js/app.js"></script>
+</body>
+</html>

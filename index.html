@@ -3,97 +3,88 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>软考软件设计师 · 交互学习站</title>
-<link rel="stylesheet" href="assets/css/style.css">
+<title>软考软件设计师 · 学习工作台</title>
+<link rel="stylesheet" href="desktop.css">
 </head>
 <body>
-<div class="app">
+<div class="aurora" aria-hidden="true"><span></span><span></span><span></span></div>
 
-  <!-- 侧边栏 -->
-  <aside class="sidebar" id="sidebar">
+<header class="masthead">
+  <div class="wrap head-inner">
     <div class="brand">
-      <div class="brand-icon">SD</div>
-      <div class="brand-text">
-        <strong>软件设计师</strong>
-        <span>2027 上半年备考</span>
+      <div class="brand-mark" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>
+      </div>
+      <div>
+        <div class="brand-kicker">SOFTWARE DESIGNER · WORKSPACE</div>
+        <div class="brand-name">软考软件设计师 · 学习工作台</div>
       </div>
     </div>
-
-    <nav class="nav" id="nav"></nav>
-
-    <div class="sidebar-foot">
-      <div class="countdown-box">
-        <span>距考试约</span>
-        <strong id="countdown">--</strong>
-        <span>天</span>
-      </div>
-      <button class="theme-btn" id="themeBtn" title="切换主题">◐ 切换明暗</button>
-    </div>
-  </aside>
-
-  <!-- 移动端抽屉遮罩（桌面端隐藏） -->
-  <div class="sidebar-backdrop" id="sidebarBackdrop" aria-hidden="true"></div>
-
-  <!-- 主区域 -->
-  <main class="main">
-    <header class="topbar">
-      <button class="menu-btn" id="menuBtn">☰</button>
-      <div class="topbar-title" id="pageTitle">学习总览</div>
-      <div class="topbar-right">
-        <div class="streak">🔥 <span id="streak">0</span> 天连续</div>
-        <div class="avatar">我</div>
-      </div>
-    </header>
-
-    <div class="content" id="content"></div>
-  </main>
-</div>
-
-<!-- 刷题弹层 -->
-<div class="modal" id="quizModal">
-  <div class="modal-box">
-    <div class="modal-head">
-      <span id="quizTitle">随堂测验</span>
-      <button class="close-btn" id="quizClose">×</button>
-    </div>
-    <div class="modal-body" id="quizBody"></div>
-    <div class="modal-foot" id="quizFoot"></div>
+    <div class="head-badge"><span class="dot"></span> 一个入口 · 进入不同模块</div>
   </div>
-</div>
+</header>
 
-<script src="assets/js/data-plan.js"></script>
-<script src="assets/js/data-courses.js"></script>
-<script src="assets/js/data-lessons.js"></script>
-<script src="assets/js/data-java-lessons.js"></script>
-<script src="assets/js/data-morning.js"></script>
-<script src="assets/js/data-afternoon.js"></script>
-<script src="assets/js/data-exam-bank.js"></script>
-<script src="assets/js/data-book-bank.js"></script>
-<script src="assets/js/data-topics.js"></script>
-<script src="assets/js/data-topics-m8.js"></script>
-<script src="assets/js/data-topics-m9.js"></script>
-<script src="assets/js/data-topics-m4.js"></script>
-<script src="assets/js/data-topics-m5.js"></script>
-<script src="assets/js/data-topics-m2.js"></script>
-<script src="assets/js/data-topics-m6.js"></script>
-<script src="assets/js/data-topics-m7.js"></script>
-<script src="assets/js/data-topics-m10.js"></script>
-<script src="assets/js/data-topics-a.js"></script>
-<script src="assets/js/data-deepen-m1.js"></script>
-<script src="assets/js/data-deepen-m3.js"></script>
-<script src="assets/js/data-deepen-m8.js"></script>
-<script src="assets/js/data-deepen-m9.js"></script>
-<script src="assets/js/data-deepen-m4.js"></script>
-<script src="assets/js/data-deepen-m5.js"></script>
-<script src="assets/js/data-deepen-m2.js"></script>
-<script src="assets/js/data-deepen-m6.js"></script>
-<script src="assets/js/data-deepen-m7.js"></script>
-<script src="assets/js/data-deepen-m10.js"></script>
-<script src="assets/js/data-deepen-a.js"></script>
-<script src="assets/js/data-study-state.js"></script>
-<script src="assets/js/util-highlight.js"></script>
-<script src="assets/js/app-topics.js"></script>
-<script src="assets/js/app-java.js"></script>
-<script src="assets/js/app.js"></script>
+<main class="wrap">
+  <section class="hero">
+    <div class="hero-copy">
+      <div class="eyebrow">YOUR LEARNING DESK</div>
+      <h1>今天，<em>从哪个模块开始</em>？</h1>
+      <p class="lede">这里把精学系统、交互练习场、笔记资料等整理成独立模块。点开任一模块进入完整学习；以后新增第三、第四、第五个系统，只需在配置里加一条，桌面自动出现入口。</p>
+      <div class="hero-actions">
+        <span class="hero-hint">模块相互独立 · 进度保存在各自浏览器 · 无需登录</span>
+      </div>
+    </div>
+    <div class="stats" id="stats">
+      <div class="stat"><b data-count="0">0</b><span>已接入模块</span></div>
+      <div class="stat"><b data-count="0">0</b><span>可进入模块</span></div>
+      <div class="stat"><b data-count="0">0</b><span>模块分类</span></div>
+      <div class="stat"><b>∞</b><span>可扩展位</span></div>
+    </div>
+  </section>
+
+  <section class="toolbar">
+    <div class="filters" id="filters"></div>
+    <div class="search">
+      <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+      <input id="q" type="search" placeholder="搜索模块…" autocomplete="off" aria-label="搜索模块">
+    </div>
+  </section>
+
+  <section class="grid" id="grid" aria-live="polite"></section>
+  <p class="empty" id="empty" hidden>没有匹配的模块，换个关键词试试。</p>
+
+  <section class="extend">
+    <div class="extend-head">
+      <span class="extend-kicker">BUILT TO GROW</span>
+      <h2>想加第三个、第四个、第五个模块？</h2>
+      <p>每个模块都是自描述的。新增一套系统时，不用改这个页面，只需在 <code>modules.js</code> 里加一条配置。</p>
+    </div>
+    <pre class="code"><code>// modules.js —— 在 MODULES 数组里追加一条
+{
+  id: 'your-new-module',          // 唯一标识
+  title: '你的新系统',
+  subtitle: '一句话定位',
+  desc: '这个模块是做什么的。',
+  icon: ICONS.study,              // 内置图标，或自定义 SVG path
+  path: 'your-module/index.html', // 入口路径
+  group: '学习',                  // 分类，会自动生成筛选按钮
+  color: '#75a8ff',               // 主题色
+  stats: [{ label: '关卡', value: '10' }],
+  tags: ['关键词'],               // 用于搜索
+  status: 'ready'                 // ready 可进入 / soon 筹备中
+}</code></pre>
+    <div class="extend-note">模块只做导航，不互相覆盖数据；<code>status: 'soon'</code> 的模块会显示为“筹备中”，不会误点进空页面。</div>
+  </section>
+</main>
+
+<footer class="foot">
+  <div class="wrap foot-inner">
+    <span>软考软件设计师 · 学习工作台</span>
+    <span><a href="study/index.html">精学系统</a> · <a href="games/index.html">交互练习场</a> · <a href="README.md">项目说明</a></span>
+  </div>
+</footer>
+
+<script src="modules.js"></script>
+<script src="desktop.js"></script>
 </body>
 </html>
