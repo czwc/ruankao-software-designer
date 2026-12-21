@@ -42,12 +42,29 @@
   ];
   function t0(c) { return 0; }
   const S = {};
-  LEVELS.forEach(L => { S[L.v] = { i: 0, picked: null, answered: false, correct: 0, total: 0 }; });
+  LEVELS.forEach(L => { S[L.v] = { i: 0, picked: null, answered: false, correct: 0, total: 0, firstTotal: 0, firstCorrect: 0, wrongs: 0, wrongItems: [], recorded: new Set() }; });
   const $v = (v, s) => $(v + '-' + s);
   function updateMastery() {
-    let c = 0, t = 0;
-    LEVELS.forEach(L => { c += S[L.v].correct; t += S[L.v].total; });
-    $('mastery').textContent = t ? c + '/' + t : '—';
+    let c = 0, t = 0, ft = 0, fc = 0, fw = 0;
+    const lines = [];
+    LEVELS.forEach(L => {
+      const s = S[L.v];
+      c += s.correct; t += s.total;
+      ft += s.firstTotal; fc += s.firstCorrect; fw += s.wrongs;
+      s.wrongItems.forEach(x => { const tab=document.querySelector('[data-view="'+L.v+'"]'); const vn=tab?tab.textContent.replace(/^[①②③④⑤⑥]\s*/,''):L.v; lines.push(vn+' 第 '+(x+1)+' 题'); });
+    });
+    $('mastery').textContent = ft ? fc + '/' + ft + ' 首次正确 · ' + fw + ' 题订正' : '—';
+    let rv = $('review');
+    if (!rv) {
+      rv = document.createElement('div');
+      rv.id = 'review';
+      rv.style.cssText = 'margin:14px 0;padding:12px 16px;border:1px solid rgba(246,200,111,.4);border-radius:12px;background:rgba(246,200,111,.08);color:#f6c86f;font-size:13px;line-height:1.7';
+      const anchor = $('mastery').closest('header');
+      if (anchor && anchor.after) anchor.after(rv);
+      else $('mastery').parentElement.appendChild(rv);
+    }
+    rv.hidden = !lines.length;
+    if (lines.length) rv.innerHTML = '<b>本轮错题回顾</b><br>' + lines.join('、') + '：遮住解析，换一组数据重算一遍。';
   }
   document.querySelectorAll('[data-view]').forEach(b => b.addEventListener('click', () => {
     const v = b.dataset.view;
@@ -79,7 +96,10 @@
     const s = S[L.v];
     if (s.answered) return;
     s.picked = i;
-    $v(L.v, 'choices').querySelectorAll('button').forEach((b, j) => b.classList.toggle('picked', j === i));
+    $v(L.v, 'choices').querySelectorAll('button').forEach((b, j) => {
+      b.classList.toggle('picked', j === i);
+      if (j !== i) b.classList.remove('wrong');
+    });
   }
   function show(L, cls, text) {
     const el = $v(L.v, 'feedback');
@@ -97,22 +117,33 @@
     $v(L.v, 'submit').addEventListener('click', () => {
       const s = S[L.v], c = L.cases[s.i];
       if (s.picked === null) { show(L, 'hint', '请先选择一个答案再提交。'); return; }
+      if (s.answered) return;
       const ans = L.answer(c);
       const right = c.choices[s.picked] === ans;
       const btn = $v(L.v, 'choices').querySelector('[data-' + L.v + '="' + s.picked + '"]');
+      if (!s.recorded.has(s.i)) {
+        s.recorded.add(s.i);
+        s.firstTotal++;
+        if (right) s.firstCorrect++;
+        else { s.wrongs++; s.wrongItems.push(s.i); }
+      }
+      s.total++;
       if (right) {
+        s.correct++;
+        s.answered = true;
         btn.classList.add('correct');
         show(L, 'ok', '✓ 正确！答案 ' + ans + '。');
         $v(L.v, 'derive').innerHTML = L.derive(c, ans);
+        $v(L.v, 'submit').disabled = true;
+        $v(L.v, 'hint').disabled = true;
+        $v(L.v, 'next').hidden = false;
       } else {
         btn.classList.add('wrong');
-        show(L, 'bad', '✗ 再想想。你选的是 ' + c.choices[s.picked] + '，拿张纸用栈重新模拟一遍。');
+        show(L, 'bad', '✗ 还不对。点「给点提示」看线索，重新选择；订正正确后才能进入下一题。');
+        s.picked = null;
+        $v(L.v, 'choices').querySelectorAll('button').forEach(b => b.classList.remove('picked'));
+        $v(L.v, 'next').hidden = true;
       }
-      s.answered = true; s.total++;
-      if (right) s.correct++;
-      $v(L.v, 'submit').disabled = true;
-      if (right) $v(L.v, 'hint').disabled = true;
-      $v(L.v, 'next').hidden = false;
       updateMastery();
     });
     $v(L.v, 'hint').addEventListener('click', () => show(L, 'hint', '思路：' + L.hint(L.cases[S[L.v].i])));
@@ -124,6 +155,5 @@
     });
     render(L);
   });
-  updateMastery();
   window.APP = { S, LEVELS };
 })();

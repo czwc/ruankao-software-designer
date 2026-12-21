@@ -187,14 +187,20 @@
     {
       id: 'number', cat: '计算机组成', color: 'var(--os)', glow: 'rgba(99,164,255,.55)', icon: I.page,
       title: '数制与编码基础关', href: 'number-systems-game/index.html',
-      desc: '从二进制位权、十六进制、地址容量到补码和溢出，把后续组成原理与校验题的共同地基算熟。',
-      chips: ['进制转换', '地址容量', '补码范围'], levels: '新手营 · 5 题', tag: '计算机组成'
+      desc: '从二进制位权、十六进制、地址容量到补码溢出与 IEEE 754 浮点，把后续组成原理与校验题的共同地基算熟。',
+      chips: ['进制转换', '补码范围', 'IEEE 754 浮点'], levels: '新手营 · 9 题', tag: '计算机组成'
     },
     {
       id: 'program', cat: '数据结构与算法', color: 'var(--ds)', glow: 'rgba(87,224,160,.5)', icon: I.cpu,
       title: '程序跟踪与复杂度基础关', href: 'program-trace-game/index.html',
-      desc: '逐步追踪变量、分支、循环和嵌套次数，建立从执行过程到时间复杂度的直觉。',
-      chips: ['变量跟踪', '循环边界', 'O(n) / O(n²)'], levels: '新手营 · 5 题', tag: '数据结构'
+      desc: '逐步追踪变量、分支、循环、形参与递归调用栈，再把操作量映射到时间复杂度。',
+      chips: ['变量跟踪', '函数调用栈', 'O(n) / O(n²)'], levels: '新手营 · 8 题', tag: '数据结构'
+    },
+    {
+      id: 'logic', cat: '计算机组成', color: 'var(--os)', glow: 'rgba(150,140,255,.5)', icon: I.cpu,
+      title: '逻辑思维与真值表基础关', href: 'logic-gates-game/index.html',
+      desc: '与或非异或、真值表、德摩根律与等价式反例排除，把逻辑电路和表达式化简的地基打牢。',
+      chips: ['与或非异或', '真值表', '德摩根律'], levels: '新手营 · 8 题', tag: '计算机组成'
     },
     {
       id: 'testing', cat: '软件工程', color: 'var(--db)', glow: 'rgba(255,200,87,.5)', icon: I.est,
