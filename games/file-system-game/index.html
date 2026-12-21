@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>文件系统实验室 · 软考软件设计师</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="topbar" style="align-items:center">
+  <div>
+    <span class="kicker"><a href="../index.html" style="color:var(--muted);text-decoration:none">← 返回练习入口</a> · 软考软件设计师 · 操作系统</span>
+    <h1>文件系统实验室</h1>
+    <p class="subtitle">四关练透：物理结构 → 目录与 inode → 空闲空间 → 存取与容量计算。先独立作答，答错需订正；答对才展开逐步推理。</p>
+  </div>
+  <div class="score-box">本轮表现 <b id="mastery">—</b></div>
+</header>
+<nav class="tabs">
+  <button data-view="physical" class="on">① 物理结构</button>
+  <button data-view="directory">② 目录与 inode</button>
+  <button data-view="freespace">③ 空闲空间</button>
+  <button data-view="access">④ 存取与计算</button>
+</nav>
+<main class="layout">
+  <div class="stage">
+    <section id="physical-view" class="panel">
+      <div class="panel-head"><h2>关卡一 · 文件物理结构</h2><span id="physical-progress" class="progress">第 1 / 4 题</span></div>
+      <p class="scenario" id="physical-scene"></p>
+      <div id="physical-choices" class="choices"></div>
+      <div class="actions">
+        <button id="physical-submit" class="primary">提交答案</button>
+        <button id="physical-hint">给点提示</button>
+        <button id="physical-next" hidden>下一题 →</button>
+      </div>
+      <p id="physical-feedback" class="feedback" aria-live="polite"></p>
+      <div id="physical-derive" class="derive"></div>
+    </section>
+    <section id="directory-view" class="panel" hidden>
+      <div class="panel-head"><h2>关卡二 · 目录与索引结点</h2><span id="directory-progress" class="progress">第 1 / 4 题</span></div>
+      <p class="scenario" id="directory-scene"></p>
+      <div id="directory-choices" class="choices"></div>
+      <div class="actions">
+        <button id="directory-submit" class="primary">提交答案</button>
+        <button id="directory-hint">给点提示</button>
+        <button id="directory-next" hidden>下一题 →</button>
+      </div>
+      <p id="directory-feedback" class="feedback" aria-live="polite"></p>
+      <div id="directory-derive" class="derive"></div>
+    </section>
+    <section id="freespace-view" class="panel" hidden>
+      <div class="panel-head"><h2>关卡三 · 空闲空间管理</h2><span id="freespace-progress" class="progress">第 1 / 4 题</span></div>
+      <p class="scenario" id="freespace-scene"></p>
+      <div id="freespace-choices" class="choices"></div>
+      <div class="actions">
+        <button id="freespace-submit" class="primary">提交答案</button>
+        <button id="freespace-hint">给点提示</button>
+        <button id="freespace-next" hidden>下一题 →</button>
+      </div>
+      <p id="freespace-feedback" class="feedback" aria-live="polite"></p>
+      <div id="freespace-derive" class="derive"></div>
+    </section>
+    <section id="access-view" class="panel" hidden>
+      <div class="panel-head"><h2>关卡四 · 存取方法与容量计算</h2><span id="access-progress" class="progress">第 1 / 4 题</span></div>
+      <p class="scenario" id="access-scene"></p>
+      <div id="access-choices" class="choices"></div>
+      <div class="actions">
+        <button id="access-submit" class="primary">提交答案</button>
+        <button id="access-hint">给点提示</button>
+        <button id="access-next" hidden>下一题 →</button>
+      </div>
+      <p id="access-feedback" class="feedback" aria-live="polite"></p>
+      <div id="access-derive" class="derive"></div>
+    </section>
+  </div>
+  <aside class="lesson">
+    <h2>考点精讲</h2>
+    <section>
+      <h3>① 三种物理分配方式</h3>
+      <ul>
+        <li><b>连续分配</b>：文件占一组连续块，知道首块号就能算第 i 块 = 首块号 + i，<b>支持随机访问</b>；缺点是有外部碎片、需预知长度。</li>
+        <li><b>链接分配</b>：每块尾部藏"下一块指针"，无碎片，但只能<b>顺序访问</b>（找第 i 块要走 i 步）。显式链接把指针集中成 FAT 表。</li>
+        <li><b>索引分配</b>：为文件单独拿一个索引块存所有数据块地址，支持随机访问、无碎片，但要额外占一个索引块。</li>
+      </ul>
+      <p class="warn">辨析口诀：连续看"连"、链接看"指"、索引看"表"。</p>
+    </section>
+    <section>
+      <h3>② 目录与 inode</h3>
+      <ul>
+        <li>UNIX 把<b>文件名</b>和<b>文件属性</b>分开：目录项存"文件名 + inode 号"，inode 存大小、权限、时间、数据块地址等元数据。</li>
+        <li><b>硬链接</b>：多个目录项指向同一 inode，删原名内容仍在；<b>软链接</b>：内容是目标路径，删目标后失效。</li>
+        <li><b>绝对路径</b>从根"/"开始；<b>树形目录</b>层次清晰、允许不同目录下文件同名。</li>
+      </ul>
+    </section>
+    <section>
+      <h3>③ 空闲空间管理</h3>
+      <ul>
+        <li><b>位示图</b>：每块 1 位，N 块占 N/8 字节，可常驻内存；找连续块要逐位扫描。</li>
+        <li><b>空闲块表</b>：记每段连续空闲区的起始块号 + 块数，适合连续分配。</li>
+        <li><b>成组链接法</b>：分组 + 组内链接，UNIX 采用，兼顾分配速度与空间开销。</li>
+      </ul>
+    </section>
+    <section>
+      <h3>④ 存取与容量计算</h3>
+      <ul>
+        <li><b>顺序存取</b>从头到尾；<b>随机存取</b>可直接定位任一记录。索引文件靠索引表支持随机访问。</li>
+        <li>索引块能存的项数 = 块大小 ÷ 地址长度。如 1KB ÷ 4B = 256 项。</li>
+        <li>混合索引最大值 = 直接项 + 一级间接×256 + 二级间接×256² …… 再乘块大小。</li>
+      </ul>
+      <p class="warn">单级索引访问第 i 块需 2 次磁盘访问：先读索引块，再读数据块。</p>
+    </section>
+    <section>
+      <h3>这样练才有效</h3>
+      <p>每道题先自己判断，答错不直接给答案——先看提示、重新选择，订正正确后才展开推理。做完隔一天，遮住解析用新数据复算一遍，才算真正掌握。</p>
+    </section>
+    <section style="text-align:center"><a href="../course-plan.html" style="color:var(--blue);font-size:12px">查看完整闯关路线 →</a></section>
+  </aside>
+</main>
+<script src="rules.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

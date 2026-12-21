@@ -59,6 +59,12 @@
       chips: ['银行家算法', '安全序列', '资源图化简'], levels: '4 关 · 17 题', tag: '操作系统'
     },
     {
+      id: 'filesystem', cat: '操作系统', color: 'var(--os)', glow: 'rgba(99,164,255,.55)', icon: I.disk,
+      title: '文件系统实验室', href: 'file-system-game/index.html',
+      desc: '连续/链接/索引分配、目录与 inode、位示图与成组链接法、混合索引容量计算，四关讲透文件管理。',
+      chips: ['物理结构', 'inode / 链接', '容量计算'], levels: '4 关 · 16 题', tag: '操作系统'
+    },
+    {
       id: 'disk', cat: '操作系统', color: 'var(--os)', glow: 'rgba(99,164,255,.55)', icon: I.disk,
       title: '磁盘调度实验室', href: 'disk-scheduling-game/index.html',
       desc: 'FCFS、SSTF、SCAN、CSCAN、LOOK、CLOOK 六种算法：先自己排服务顺序、算磁头移动距离，再看逐段推导。',
