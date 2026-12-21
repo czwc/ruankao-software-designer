@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>PERT 与关键路径实验室 · 软考软件设计师</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="topbar" style="align-items:center">
+  <div>
+    <span class="kicker"><a href="../index.html" style="color:var(--muted);text-decoration:none">← 返回练习入口</a> · 软考软件设计师 · 软件工程</span>
+    <h1>PERT 与关键路径实验室</h1>
+    <p class="subtitle">四关练透：网络图基础 → 关键路径求解 → 松弛时间与工期压缩 → PERT 三点估算。先独立作答，答错需订正；答对才展开逐步推理。</p>
+  </div>
+  <div class="score-box">本轮表现 <b id="mastery">—</b></div>
+</header>
+<nav class="tabs">
+  <button data-view="network" class="on">① 网络图基础</button>
+  <button data-view="critical">② 关键路径求解</button>
+  <button data-view="float">③ 松弛与工期压缩</button>
+  <button data-view="pert">④ PERT 三点估算</button>
+</nav>
+<main class="layout">
+  <div class="stage">
+    <section id="network-view" class="panel">
+      <div class="panel-head"><h2>关卡一 · 网络图基础</h2><span id="network-progress" class="progress">第 1 / 4 题</span></div>
+      <p class="scenario" id="network-scene"></p>
+      <div id="network-choices" class="choices"></div>
+      <div class="actions">
+        <button id="network-submit" class="primary">提交答案</button>
+        <button id="network-hint">给点提示</button>
+        <button id="network-next" hidden>下一题 →</button>
+      </div>
+      <p id="network-feedback" class="feedback" aria-live="polite"></p>
+      <div id="network-derive" class="derive"></div>
+    </section>
+    <section id="critical-view" class="panel" hidden>
+      <div class="panel-head"><h2>关卡二 · 关键路径求解</h2><span id="critical-progress" class="progress">第 1 / 4 题</span></div>
+      <p class="scenario" id="critical-scene"></p>
+      <div id="critical-choices" class="choices"></div>
+      <div class="actions">
+        <button id="critical-submit" class="primary">提交答案</button>
+        <button id="critical-hint">给点提示</button>
+        <button id="critical-next" hidden>下一题 →</button>
+      </div>
+      <p id="critical-feedback" class="feedback" aria-live="polite"></p>
+      <div id="critical-derive" class="derive"></div>
+    </section>
+    <section id="float-view" class="panel" hidden>
+      <div class="panel-head"><h2>关卡三 · 松弛时间与工期压缩</h2><span id="float-progress" class="progress">第 1 / 4 题</span></div>
+      <p class="scenario" id="float-scene"></p>
+      <div id="float-choices" class="choices"></div>
+      <div class="actions">
+        <button id="float-submit" class="primary">提交答案</button>
+        <button id="float-hint">给点提示</button>
+        <button id="float-next" hidden>下一题 →</button>
+      </div>
+      <p id="float-feedback" class="feedback" aria-live="polite"></p>
+      <div id="float-derive" class="derive"></div>
+    </section>
+    <section id="pert-view" class="panel" hidden>
+      <div class="panel-head"><h2>关卡四 · PERT 三点估算</h2><span id="pert-progress" class="progress">第 1 / 4 题</span></div>
+      <p class="scenario" id="pert-scene"></p>
+      <div id="pert-choices" class="choices"></div>
+      <div class="actions">
+        <button id="pert-submit" class="primary">提交答案</button>
+        <button id="pert-hint">给点提示</button>
+        <button id="pert-next" hidden>下一题 →</button>
+      </div>
+      <p id="pert-feedback" class="feedback" aria-live="polite"></p>
+      <div id="pert-derive" class="derive"></div>
+    </section>
+  </div>
+  <aside class="lesson">
+    <h2>考点精讲</h2>
+    <section>
+      <h3>① 网络图基础</h3>
+      <ul>
+        <li><b>AOE 网</b>：边表示活动、边权是工期，顶点表示<b>事件</b>（某时刻）。软考关键路径法用 AOE。</li>
+        <li><b>AOV 网</b>：顶点表示活动，边表示先后关系。</li>
+        <li><b>虚活动</b>：工期为 0，只表示依赖约束，不消耗时间资源。</li>
+        <li>若 A→B，则 A 是 B 的<b>直接前驱</b>，B 是 A 的后继。</li>
+      </ul>
+      <p class="warn">关键路径 = 源点到汇点的<b>最长</b>路径，其长度决定项目最短工期；一条网络图可能有多条关键路径。</p>
+    </section>
+    <section>
+      <h3>② 关键路径求解（四时间参数）</h3>
+      <ul>
+        <li>最早发生 ve：从源点<b>前推</b>，ve(j)=max{ve(i)+工期(i→j)}。</li>
+        <li>最迟发生 vl：从汇点<b>后推</b>，vl(i)=min{vl(j)−工期(i→j)}。</li>
+        <li>活动最早开始 ES=ve(起点)，最早完成 EF=ES+工期。</li>
+        <li><b>关键活动</b>：ve(起点)+工期 = vl(终点)，即总时差为 0 的活动。</li>
+      </ul>
+    </section>
+    <section>
+      <h3>③ 松弛时间与工期压缩</h3>
+      <ul>
+        <li>总时差 TF = vl(终点) − ve(起点) − 工期，表示可延误而不影响工期的余地。</li>
+        <li><b>关键活动 TF=0</b>，延误它必然延误工期。</li>
+        <li>要缩短工期，只能压缩<b>关键路径</b>上的活动；压缩非关键活动在时差范围内无效。</li>
+        <li>压缩后关键路径可能转移，需重新计算。</li>
+      </ul>
+    </section>
+    <section>
+      <h3>④ PERT 三点估算</h3>
+      <ul>
+        <li>乐观 a、最可能 m、悲观 b：期望 te=<b>(a+4m+b)/6</b>。</li>
+        <li>方差 σ²=[(b−a)/6]²，标准差 σ=<b>(b−a)/6</b>。</li>
+        <li>工期近似正态分布：<b>±1σ≈68%，±2σ≈95%，±3σ≈99.7%</b>。</li>
+      </ul>
+      <p class="warn">期望值偏向最可能值 m（权重 4/6），不是三项简单平均。</p>
+    </section>
+    <section>
+      <h3>贯穿案例：某项目 AOE 网</h3>
+      <p style="font-size:12px;line-height:1.9">a1: V1→V2 (3)　a2: V1→V3 (1)<br>a3: V2→V4 (4)　a4: V3→V4 (5)<br>a5: V2→V5 (6)　a6: V4→V6 (2)<br>a7: V5→V6 (3)</p>
+      <p style="font-size:12px;color:var(--muted)">第 2、3 关的计算题都基于这张图。可先自己在草稿上前推 ve、后推 vl，再提交验证。</p>
+    </section>
+    <section>
+      <h3>这样练才有效</h3>
+      <p>每道题先在草稿上算出 ve/vl 或期望值，再提交。答错不直接给答案——看提示、重新选，订正正确后才展开推理。隔天遮住解析，换一组工期数据重算一遍才算掌握。</p>
+    </section>
+    <section style="text-align:center"><a href="../course-plan.html" style="color:var(--blue);font-size:12px">查看完整闯关路线 →</a></section>
+  </aside>
+</main>
+<script src="rules.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

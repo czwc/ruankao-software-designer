@@ -191,6 +191,12 @@
       chips: ['V(G)=E−N+2', '功能点 FP', 'COCOMO'], levels: '3 关 · 14 题', tag: '软件工程'
     },
     {
+      id: 'pert', cat: '软件工程', color: 'var(--blue)', glow: 'rgba(99,164,255,.5)', icon: I.est,
+      title: 'PERT 与关键路径实验室', href: 'pert-game/index.html',
+      desc: '从 AOE 网络图到 ve/vl 前推后推、关键路径、松弛时间与赶工，再到 PERT 三点估算——答案由算法实时算，先推演再提交。',
+      chips: ['AOE 网络图', '关键路径', '三点估算'], levels: '4 关 · 16 题', tag: '软件工程'
+    },
+    {
       id: 'btree', cat: '数据库', color: 'var(--db)', glow: 'rgba(240,185,92,.5)', icon: I.btree,
       title: 'B树与B+树实验室', href: 'btree-game/index.html',
       desc: '关键字范围、高度与容量、B+树辨析——答错需订正，首次表现独立记录并可回顾本轮错题。',
