@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>磁盘调度算法实验室 · 软考软件设计师</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="topbar">
+  <div>
+    <span class="kicker">软考软件设计师 · 操作系统</span>
+    <h1>磁盘调度算法实验室</h1>
+    <p class="subtitle">四关练透：算法辨析 → 下一磁道判定 → 总移动距离计算 → 特性对比。先自己排服务顺序、算寻道距离，再看逐步推导。</p>
+  </div>
+  <div class="score-box">掌握度 <b id="mastery">—</b></div>
+</header>
+
+<nav class="tabs">
+  <button data-view="concept" class="on">① 算法辨析</button>
+  <button data-view="order">② 下一磁道</button>
+  <button data-view="distance">③ 总移动距离</button>
+  <button data-view="feature">④ 特性对比</button>
+</nav>
+
+<main class="layout">
+  <div class="stage">
+
+    <!-- 第一关 -->
+    <section id="concept-view" class="panel">
+      <div class="panel-head"><h2>关卡一 · 算法特点辨析</h2><span id="concept-progress" class="progress">第 1 / 6 题</span></div>
+      <p class="scenario" id="concept-scene"></p>
+      <p class="ask" id="concept-ask"></p>
+      <div id="concept-choices" class="choices"></div>
+      <div class="actions">
+        <button id="concept-submit" class="primary">提交答案</button>
+        <button id="concept-hint">给点提示</button>
+        <button id="concept-next" hidden>下一题 →</button>
+      </div>
+      <p id="concept-feedback" class="feedback" aria-live="polite"></p>
+    </section>
+
+    <!-- 第二关 -->
+    <section id="order-view" class="panel" hidden>
+      <div class="panel-head"><h2>关卡二 · 下一个服务磁道</h2><span id="order-progress" class="progress">第 1 / 6 题</span></div>
+      <p class="scenario" id="order-scene"></p>
+      <div class="reqinfo"><b>请求队列</b><span id="order-reqs" class="reqbar"></span></div>
+      <p class="legend">磁头起始 <b>53</b>，磁道范围 <b>0 ~ 199</b>。本题默认朝磁道增大方向（dir=1）。先自己在草稿上排顺序，再选。</p>
+      <div id="order-choices" class="choices"></div>
+      <div class="actions">
+        <button id="order-submit" class="primary">提交答案</button>
+        <button id="order-hint">给点提示</button>
+        <button id="order-next" hidden>下一题 →</button>
+      </div>
+      <p id="order-feedback" class="feedback" aria-live="polite"></p>
+      <div id="order-derive" class="derive"></div>
+    </section>
+
+    <!-- 第三关 -->
+    <section id="distance-view" class="panel" hidden>
+      <div class="panel-head"><h2>关卡三 · 总移动距离计算</h2><span id="distance-progress" class="progress">第 1 / 5 题</span></div>
+      <p class="scenario" id="distance-scene"></p>
+      <div class="reqinfo"><b>请求队列</b><span id="distance-reqs" class="reqbar"></span></div>
+      <p class="legend">总移动距离 = 磁头依次经过的相邻磁道差的绝对值之和。<b>注意</b>：SCAN/CSCAN 走到端点的空走、CSCAN 的回绕都要计入。</p>
+      <div id="distance-choices" class="choices"></div>
+      <div class="actions">
+        <button id="distance-submit" class="primary">提交答案</button>
+        <button id="distance-hint">给点提示</button>
+        <button id="distance-next" hidden>下一题 →</button>
+      </div>
+      <p id="distance-feedback" class="feedback" aria-live="polite"></p>
+      <div id="distance-derive" class="derive"></div>
+    </section>
+
+    <!-- 第四关 -->
+    <section id="feature-view" class="panel" hidden>
+      <div class="panel-head"><h2>关卡四 · 算法特性对比</h2><span id="feature-progress" class="progress">第 1 / 4 题</span></div>
+      <p class="scenario" id="feature-scene"></p>
+      <p class="ask" id="feature-ask"></p>
+      <div id="feature-choices" class="choices"></div>
+      <div class="actions">
+        <button id="feature-submit" class="primary">提交答案</button>
+        <button id="feature-hint">给点提示</button>
+        <button id="feature-next" hidden>下一题 →</button>
+      </div>
+      <p id="feature-feedback" class="feedback" aria-live="polite"></p>
+    </section>
+
+  </div>
+
+  <!-- 常驻精讲 -->
+  <aside class="lesson">
+    <h2>考点精讲</h2>
+
+    <section>
+      <h3>磁盘访问时间 = 三部分</h3>
+      <ul>
+        <li><b>寻道时间</b>：磁头移动到目标磁道，最耗时，<b>磁盘调度算法优化的就是它</b>。</li>
+        <li><b>旋转延迟</b>：盘片旋转到目标扇区，平均为转半圈的时间。</li>
+        <li><b>传输时间</b>：读写数据本身的时间，通常最短。</li>
+      </ul>
+      <p class="warn">磁盘调度只影响<b>寻道时间</b>；总移动磁道数越小，平均寻道越短。</p>
+    </section>
+
+    <section>
+      <h3>六种调度算法规则</h3>
+      <ul>
+        <li><b>FCFS</b> 先来先服务：按请求顺序，公平但磁头可能大幅往复。</li>
+        <li><b>SSTF</b> 最短寻道时间优先：每次选最近的请求，平均寻道短，但可能<b>饥饿</b>。</li>
+        <li><b>SCAN</b> 电梯：单向扫到物理端点再折返，服务途中请求。</li>
+        <li><b>CSCAN</b> 循环扫描：单向服务，到端点后<b>无服务地回绕</b>到起点。</li>
+        <li><b>LOOK</b>：SCAN 改进，只走到最远请求就折返，不到物理端点。</li>
+        <li><b>CLOOK</b>：CSCAN 改进，回绕到最远请求而非物理端点。</li>
+      </ul>
+    </section>
+
+    <section>
+      <h3>经典例题（请求 98,183,37,122,14,124,65,67；磁头 53）</h3>
+      <ul>
+        <li><b>FCFS</b>：640　<b>SSTF</b>：236</li>
+        <li><b>SCAN</b>（向大方向）：331</li>
+        <li><b>CSCAN</b>（向大方向）：382</li>
+        <li><b>LOOK</b>：299　<b>CLOOK</b>：322</li>
+      </ul>
+      <p>这组数据是教材经典样例，本页所有答案都由算法实时算出，与表中一致。</p>
+    </section>
+
+    <section>
+      <h3>易混点辨析</h3>
+      <ul>
+        <li><b>SCAN vs CSCAN</b>：SCAN 双向扫描，对中间磁道不公平（刚扫过又回头）；CSCAN 单向+回绕，等待更均匀。</li>
+        <li><b>SCAN vs LOOK</b>：SCAN 走到物理端点（0 或 199）；LOOK 只走到最远请求就折返，更省。</li>
+        <li><b>CSCAN vs CLOOK</b>：CSCAN 回绕到物理端点；CLOOK 回绕到最远请求处。</li>
+        <li><b>饥饿</b>：SSTF 最典型——近处请求不断时远处请求长期得不到服务。</li>
+      </ul>
+      <p class="warn">SCAN/CSCAN 的移动距离要<b>算上走到端点的空走</b>和<b>CSCAN 的回绕距离</b>，只在顺序里看相邻请求会少算。</p>
+    </section>
+
+    <section>
+      <h3>这样练才有效</h3>
+      <p>每关<b>先自己判断或计算再提交</b>：辨析题抓每种算法的核心动作；下一磁道题在草稿上按规则排顺序；距离题逐段累加、别漏空走和回绕。答错时不揭示答案，先给提示让你重新想，答对才展开完整推导。</p>
+    </section>
+
+  </aside>
+</main>
+
+<script src="rules.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

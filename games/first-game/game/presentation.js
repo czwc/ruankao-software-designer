@@ -1,0 +1,1 @@
+export default {"tutorial":{"version":1,"goal":"goal","steps":[{"action":"station-0","prompt":"first","confirm":"confirm"},{"action":"station-1","prompt":"next","confirm":"openingDone"}]},"cues":{"hud":{"opening":"hudTicket","workDone":"hudFirstStep","ticketDone":"hudPickedUp","wrongStation":"hudRework","timeSpent":"hudWaiting","roundLate":"hudClosing"}}};

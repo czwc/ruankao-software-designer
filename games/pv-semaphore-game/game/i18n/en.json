@@ -1,0 +1,16 @@
+{
+  "title": "PV Lab",
+  "subtitle": "Producer-Consumer · Semaphore",
+  "kicker": "SE · OS · Sync & Mutual Exclusion",
+  "about": "You are the concurrency scheduler. Pick the right next PV op for the active process.",
+  "goal": "Let every product be consumed correctly. Target: ",
+  "start": "Start",
+  "restart": "Play again",
+  "win": "Target met",
+  "lose": "Failed",
+  "howto": "How to play",
+  "howtoBody": "Each step, pick the next PV op for the highlighted process. Remember: claim the sync semaphore before the mutex lock. Wrong picks count as mistakes; deadlock or violation ends the run.",
+  "close": "Got it",
+  "resume": "Resume",
+  "paused": "Paused"
+}

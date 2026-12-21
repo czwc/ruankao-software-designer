@@ -1,0 +1,50 @@
+{
+  "version": 1,
+  "frozen": true,
+  "userWords": "继续做其他功能的游戏，但是游戏页面要把知识点写进去讲清楚。做 PV 操作与信号量（生产者-消费者）游戏，页面常驻精讲面板讲清考点。",
+  "ruleSources": [
+    {
+      "id": "pv-semaphore-rules",
+      "publisher": "操作系统教材与软考软件设计师考纲（进程同步与互斥）",
+      "file": "game/data/domain.source.txt",
+      "version": "1",
+      "scope": "public",
+      "summary": "信号量三态；P 使 S-1 且 S<0 时阻塞，V 使 S+1 且 S≤0 时唤醒；生产者-消费者用 empty/full/mutex 三信号量；先同步后互斥，顺序颠倒会死锁。"
+    }
+  ],
+  "requirements": [
+    {
+      "id": "R1",
+      "source": "domain",
+      "text": "玩家选择的 PV 指令会真实改变信号量与缓冲区状态，遵循标准 PV 语义（阻塞/唤醒/互斥/死锁）。",
+      "quote": "游戏页面要把知识点写进去讲清楚",
+      "check": {
+        "kind": "state",
+        "seed": 7,
+        "script": ["op:P-empty"],
+        "expect": "s.empty === s.capacity - 1 && s.pc.producer === 1"
+      }
+    },
+    {
+      "id": "R2",
+      "source": "user",
+      "text": "游戏页面常驻精讲面板，把信号量三态、P/V 语义、标准程序、口诀与死锁成因讲清楚（中英双语）。",
+      "quote": "游戏页面要把知识点写进去讲清楚",
+      "check": { "kind": "visual" }
+    },
+    {
+      "id": "R3",
+      "source": "user",
+      "text": "桌面与手机视口都能玩到结算，并展示消费/目标、失误与步数。",
+      "quote": "继续做其他功能的游戏",
+      "check": { "kind": "play" }
+    },
+    {
+      "id": "R4",
+      "source": "domain",
+      "text": "严格按标准解操作可 100% 通关且信号量归位；随机操作因死锁/违规无法通关。",
+      "quote": "讲清楚 PV 操作与信号量",
+      "check": { "kind": "state", "seed": 12345, "script": [], "expect": "s.target > 0 && s.empty + s.full === s.capacity" }
+    }
+  ]
+}

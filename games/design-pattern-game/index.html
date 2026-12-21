@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>设计模式实验室 · 软考软件设计师</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="topbar">
+  <div>
+    <span class="kicker">软考软件设计师 · 面向对象</span>
+    <h1>设计模式实验室</h1>
+    <p class="subtitle">三关练透：分类辨析 → 场景匹配 → 易混辨析。答错必须修正后才能继续；掌握度按首次作答统计，错题回访不重复计分。</p>
+  </div>
+  <div class="score-box">首次正确 <b id="mastery">—</b></div>
+</header>
+<nav class="tabs">
+  <button data-view="class" class="on">① 分类辨析</button>
+  <button data-view="scene">② 场景匹配</button>
+  <button data-view="mix">③ 易混辨析</button>
+</nav>
+<main class="layout">
+  <div class="stage">
+    <section id="class-view" class="panel">
+      <div class="panel-head"><h2>关卡一 · 分类辨析</h2><span id="class-progress" class="progress">第 1 / 7 题</span></div>
+      <p class="scenario" id="class-scene"></p>
+      <div id="class-choices" class="choices"></div>
+      <div class="actions">
+        <button id="class-submit" class="primary">提交答案</button>
+        <button id="class-hint">给点提示</button>
+        <button id="class-next" hidden>下一题 →</button>
+      </div>
+      <p id="class-feedback" class="feedback" aria-live="polite"></p>
+      <div id="class-derive" class="derive"></div>
+    </section>
+    <section id="scene-view" class="panel" hidden>
+      <div class="panel-head"><h2>关卡二 · 场景匹配</h2><span id="scene-progress" class="progress">第 1 / 7 题</span></div>
+      <p class="scenario" id="scene-scene"></p>
+      <div id="scene-choices" class="choices"></div>
+      <div class="actions">
+        <button id="scene-submit" class="primary">提交答案</button>
+        <button id="scene-hint">给点提示</button>
+        <button id="scene-next" hidden>下一题 →</button>
+      </div>
+      <p id="scene-feedback" class="feedback" aria-live="polite"></p>
+      <div id="scene-derive" class="derive"></div>
+    </section>
+    <section id="mix-view" class="panel" hidden>
+      <div class="panel-head"><h2>关卡三 · 易混辨析</h2><span id="mix-progress" class="progress">第 1 / 6 题</span></div>
+      <p class="scenario" id="mix-scene"></p>
+      <div id="mix-choices" class="choices"></div>
+      <div class="actions">
+        <button id="mix-submit" class="primary">提交答案</button>
+        <button id="mix-hint">给点提示</button>
+        <button id="mix-next" hidden>下一题 →</button>
+      </div>
+      <p id="mix-feedback" class="feedback" aria-live="polite"></p>
+      <div id="mix-derive" class="derive"></div>
+    </section>
+    <section id="review" class="panel" hidden>
+      <div class="panel-head"><h2>错题回顾</h2><span class="progress">首次错误 <b id="review-count">0</b></span></div>
+      <p class="scenario">这里记录本轮首次答错的题目。建议先遮住右侧讲解，间隔一段时间后重新回忆理由；刷新页面会清除本轮记录。</p>
+      <div id="review-items" class="derive"></div>
+    </section>
+  </div>
+  <aside class="lesson">
+    <h2>考点精讲 · 设计模式</h2>
+    <section>
+      <h3>23 种模式分类（考频从高到低）</h3>
+      <p><b>创建型（5）</b>：单例、工厂方法、抽象工厂、建造者、原型 — 解决“对象怎么创建”。</p>
+      <p><b>结构型（7）</b>：适配器、桥接、组合、装饰、外观、享元、代理 — 解决“类/对象怎么组装”。</p>
+      <p><b>行为型（11）</b>：职责链、命令、解释器、迭代器、中介者、备忘录、观察者、状态、策略、模板方法、访问者 — 解决“职责与交互怎么分配”。</p>
+    </section>
+    <section>
+      <h3>识别钩子词（秒杀关键）</h3>
+      <ul>
+        <li>唯一实例 → 单例；子类决定 → 工厂方法；产品族 → 抽象工厂</li>
+        <li>构建与表示分离 → 建造者；克隆 → 原型</li>
+        <li>转换接口 → 适配器；抽象与实现分离 → 桥接；部分-整体 → 组合</li>
+        <li>动态加职责 → 装饰；统一界面 → 外观；共享细粒度 → 享元；控制访问 → 代理</li>
+        <li>多个对象处理 → 职责链；请求封装成对象 → 命令；文法解释 → 解释器</li>
+        <li>顺序访问聚合 → 迭代器；封装对象交互 → 中介者；保存状态 → 备忘录</li>
+        <li>一对多通知 → 观察者；状态改变行为 → 状态；算法可替换 → 策略；算法骨架 → 模板方法；作用于元素 → 访问者</li>
+      </ul>
+    </section>
+    <section>
+      <h3>三组必考易混辨析</h3>
+      <p><b>适配器 vs 桥接</b>：适配器是<b>事后补救</b>（已有接口不兼容，做转换）；桥接是<b>事前设计</b>（抽象与实现两个维度各自变化）。</p>
+      <p><b>装饰 vs 代理</b>：都包装同一接口的对象；装饰<b>增强功能</b>（加职责），代理<b>控制访问</b>（权限/延迟/远程）。</p>
+      <p><b>中介者 vs 观察者</b>：都解耦交互；中介者<b>集中封装</b>多方交互（星型），观察者<b>一对多广播</b>通知（发布-订阅）。</p>
+    </section>
+    <section>
+      <h3>这样练才有效</h3>
+      <p>先独立判断，再提交。答错会保留本题并给线索，必须修正后才能继续；答对再看推理。完成后回顾错题，避免把猜中当成学会。</p>
+    </section>
+  </aside>
+</main>
+<script src="rules.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

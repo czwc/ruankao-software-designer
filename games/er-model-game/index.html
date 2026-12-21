@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>E-R 转关系模式实验室 · 软考软件设计师</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="topbar">
+  <div>
+    <span class="kicker">软考软件设计师 · 数据库设计</span>
+    <h1>E-R 转关系模式实验室</h1>
+    <p class="subtitle">三关练透：转换规则 → 关系模式个数 → 主键外键判定。个数与码由转换引擎实时推导，先自己算再提交。</p>
+  </div>
+  <div class="score-box">掌握度 <b id="mastery">—</b></div>
+</header>
+<nav class="tabs">
+  <button data-view="rule" class="on">① 转换规则</button>
+  <button data-view="count">② 关系模式个数</button>
+  <button data-view="key">③ 主键外键</button>
+</nav>
+<main class="layout">
+  <div class="stage">
+    <section id="rule-view" class="panel">
+      <div class="panel-head"><h2>关卡一 · 转换规则</h2><span id="rule-progress" class="progress">第 1 / 5 题</span></div>
+      <p class="scenario" id="rule-scene"></p>
+      <div id="rule-choices" class="choices"></div>
+      <div class="actions">
+        <button id="rule-submit" class="primary">提交答案</button>
+        <button id="rule-hint">给点提示</button>
+        <button id="rule-next" hidden>下一题 →</button>
+      </div>
+      <p id="rule-feedback" class="feedback" aria-live="polite"></p>
+      <div id="rule-derive" class="derive"></div>
+    </section>
+    <section id="count-view" class="panel" hidden>
+      <div class="panel-head"><h2>关卡二 · 关系模式个数</h2><span id="count-progress" class="progress">第 1 / 5 题</span></div>
+      <p class="scenario" id="count-scene"></p>
+      <div id="count-choices" class="choices"></div>
+      <div class="actions">
+        <button id="count-submit" class="primary">提交答案</button>
+        <button id="count-hint">给点提示</button>
+        <button id="count-next" hidden>下一题 →</button>
+      </div>
+      <p id="count-feedback" class="feedback" aria-live="polite"></p>
+      <div id="count-derive" class="derive"></div>
+    </section>
+    <section id="key-view" class="panel" hidden>
+      <div class="panel-head"><h2>关卡三 · 主键外键判定</h2><span id="key-progress" class="progress">第 1 / 5 题</span></div>
+      <p class="scenario" id="key-scene"></p>
+      <div id="key-choices" class="choices"></div>
+      <div class="actions">
+        <button id="key-submit" class="primary">提交答案</button>
+        <button id="key-hint">给点提示</button>
+        <button id="key-next" hidden>下一题 →</button>
+      </div>
+      <p id="key-feedback" class="feedback" aria-live="polite"></p>
+      <div id="key-derive" class="derive"></div>
+    </section>
+  </div>
+  <aside class="lesson">
+    <h2>考点精讲 · E-R 转关系模式</h2>
+    <section>
+      <h3>三条转换规则（下午题必考）</h3>
+      <ul>
+        <li><b>实体</b>：每个实体集单独转为一个关系模式，属性=实体属性，主键=实体码。</li>
+        <li><b>1:1 / 1:n 联系</b>：不单独转换；把一端的码作为外键加入另一端（1:n 加到 n 端）。</li>
+        <li><b>m:n 联系</b>：必须单独转为关系模式，属性=两端码+联系属性，主键=两端码的组合。</li>
+        <li><b>三元 m:n</b>：单独转为关系模式，主键=三个实体码的组合。</li>
+      </ul>
+    </section>
+    <section>
+      <h3>关系模式个数公式</h3>
+      <p><b>个数 = 实体数 + m:n 联系数（含三元）</b>。1:1、1:n 并入实体，不额外增加模式。</p>
+      <p class="warn">例：2 实体 + 1 个 m:n → 3 个模式；3 实体 + 1 个三元 m:n → 4 个模式。</p>
+    </section>
+    <section>
+      <h3>主键与外键</h3>
+      <p>m:n 联系模式的<b>主键</b>是各端实体码的组合（用“+”连接）；1:n 中 n 端关系会多出指向 1 端码的<b>外键</b>。</p>
+    </section>
+    <section>
+      <h3>这样练才有效</h3>
+      <p>先数实体、再挑出需要单独转换的联系算出个数；主键题用“各端码组合”。答错不揭示，答对展示转换出的完整关系模式。</p>
+    </section>
+  </aside>
+</main>
+<script src="rules.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

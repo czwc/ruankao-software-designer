@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>死锁实验室 · 软考软件设计师</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="topbar">
+  <div>
+    <span class="kicker">软考软件设计师 · 操作系统</span>
+    <h1>死锁实验室</h1>
+    <p class="subtitle">四关练透死锁：必要条件辨析 → 安全序列 → 银行家请求 → 资源图化简。先自己判断，再看推理。</p>
+  </div>
+  <div class="score-box">掌握度 <b id="mastery">—</b></div>
+</header>
+
+<nav class="tabs">
+  <button data-view="cond" class="on">① 必要条件</button>
+  <button data-view="safe">② 安全序列</button>
+  <button data-view="req">③ 银行家请求</button>
+  <button data-view="graph">④ 资源图化简</button>
+</nav>
+
+<main class="layout">
+  <div class="stage">
+
+    <!-- 第一关：概念辨析 -->
+    <section id="cond-view" class="panel">
+      <div class="panel-head"><h2>关卡一 · 死锁必要条件辨析</h2><span id="cond-progress" class="progress">第 1 / 8 题</span></div>
+      <p class="scenario" id="cond-scene"></p>
+      <p class="ask" id="cond-ask"></p>
+      <div id="cond-choices" class="choices"></div>
+      <div class="actions">
+        <button id="cond-submit" class="primary">提交答案</button>
+        <button id="cond-hint">给点提示</button>
+        <button id="cond-next" hidden>下一题 →</button>
+      </div>
+      <p id="cond-feedback" class="feedback" aria-live="polite"></p>
+    </section>
+
+    <!-- 第二关：安全序列 -->
+    <section id="safe-view" class="panel" hidden>
+      <div class="panel-head"><h2>关卡二 · 安全序列判定</h2><span id="safe-progress" class="progress">第 1 / 3 题</span></div>
+      <p class="scenario" id="safe-note"></p>
+      <div class="matrix-wrap">
+        <div class="matrix-title">资源分配表（4 类数据 × 5 个进程）</div>
+        <div id="safe-matrix" class="matrix"></div>
+        <p class="matrix-foot">Need = Max − Allocation；Available 见题面。<b>安全序列</b>：存在一个进程顺序，每个进程都能用当前 Available + 已完成进程释放的资源满足其 Need。</p>
+      </div>
+      <div id="safe-choices" class="choices"></div>
+      <div class="actions">
+        <button id="safe-submit" class="primary">提交答案</button>
+        <button id="safe-hint">给点提示</button>
+        <button id="safe-next" hidden>下一题 →</button>
+      </div>
+      <p id="safe-feedback" class="feedback" aria-live="polite"></p>
+      <div id="safe-derive" class="derive"></div>
+    </section>
+
+    <!-- 第三关：银行家请求 -->
+    <section id="req-view" class="panel" hidden>
+      <div class="panel-head"><h2>关卡三 · 银行家算法请求处理</h2><span id="req-progress" class="progress">第 1 / 3 题</span></div>
+      <p class="scenario" id="req-note"></p>
+      <div class="matrix-wrap">
+        <div id="req-matrix" class="matrix"></div>
+      </div>
+      <div id="req-choices" class="choices"></div>
+      <div class="actions">
+        <button id="req-submit" class="primary">提交答案</button>
+        <button id="req-hint">给点提示</button>
+        <button id="req-next" hidden>下一题 →</button>
+      </div>
+      <p id="req-feedback" class="feedback" aria-live="polite"></p>
+      <div id="req-derive" class="derive"></div>
+    </section>
+
+    <!-- 第四关：资源图化简 -->
+    <section id="graph-view" class="panel" hidden>
+      <div class="panel-head"><h2>关卡四 · 资源分配图化简</h2><span id="graph-progress" class="progress">第 1 / 2 题</span></div>
+      <p class="scenario" id="graph-note"></p>
+      <div class="matrix-wrap">
+        <div id="graph-canvas" class="graph-canvas"></div>
+        <p class="matrix-foot">化简规则：找一个进程，它当前的所有请求都能被空闲资源满足 → 消去该进程的所有边，释放它占有的资源；反复进行。若所有进程都能消去，则无死锁；若卡住，卡住的进程构成死锁。</p>
+      </div>
+      <div id="graph-choices" class="choices"></div>
+      <div class="actions">
+        <button id="graph-submit" class="primary">提交答案</button>
+        <button id="graph-hint">给点提示</button>
+        <button id="graph-next" hidden>下一题 →</button>
+      </div>
+      <p id="graph-feedback" class="feedback" aria-live="polite"></p>
+      <div id="graph-derive" class="derive"></div>
+    </section>
+
+  </div>
+
+  <!-- 常驻精讲 -->
+  <aside class="lesson">
+    <h2>考点精讲</h2>
+
+    <section>
+      <h3>死锁的四个必要条件</h3>
+      <p>死锁发生<b>必须同时</b>满足这四个条件，缺一不可：</p>
+      <ul>
+        <li><b>互斥</b>：资源一次只能被一个进程占用。</li>
+        <li><b>请求和保持</b>：进程占有资源又请求新资源，且不释放已占有的。</li>
+        <li><b>不可剥夺</b>：已获资源不能被强行抢占，只能自愿释放。</li>
+        <li><b>环路等待</b>：进程—资源请求关系形成首尾相接的环。</li>
+      </ul>
+      <p class="warn">四条件是<b>必要非充分</b>：全部满足只是"可能"死锁，还要看请求时序；但发生死锁时四条件一定都成立。</p>
+    </section>
+
+    <section>
+      <h3>四种处理策略（易混）</h3>
+      <ul>
+        <li><b>预防</b>：设计时静态破坏某个必要条件，如资源按序编号破坏环路等待。</li>
+        <li><b>避免</b>：运行时动态检查，只把系统保持在安全状态，代表是银行家算法。</li>
+        <li><b>检测</b>：允许死锁发生，定时用资源分配图化简检测是否已死锁。</li>
+        <li><b>解除</b>：检测到死锁后剥夺资源、撤销进程或回退进程。</li>
+      </ul>
+      <p class="warn">口诀：<b>预防"不能发生"，避免"不敢发生"，检测"发现发生"，解除"事后补救"</b>。</p>
+    </section>
+
+    <section>
+      <h3>银行家算法（核心计算）</h3>
+      <p>数据结构：<b>Available</b>（剩余可用）、<b>Max</b>（最大需求）、<b>Allocation</b>（已分配）、<b>Need = Max − Allocation</b>（还需）。</p>
+      <p><b>安全性算法</b>：令 Work = Available，反复找一个尚未完成且 Need<sub>i</sub> ≤ Work 的进程，把它加入安全序列，执行 Work += Allocation<sub>i</sub>；若所有进程都能加入则系统<b>安全</b>。</p>
+      <p><b>请求处理三步</b>：</p>
+      <ol>
+        <li>Request ≤ Need<sub>i</sub>？否则视为越界请求，拒绝。</li>
+        <li>Request ≤ Available？否则资源不足，进程等待。</li>
+        <li>试分配后系统仍安全？否则推迟分配（这一步最容易忽略）。</li>
+      </ol>
+    </section>
+
+    <section>
+      <h3>资源分配图化简</h3>
+      <p>图中有两类结点（进程、资源）和两类边：请求边（进程→资源）、分配边（资源→进程）。</p>
+      <p>化简：找请求能被空闲资源满足的进程，消去它的所有边并释放资源。<b>能全部消去 → 无死锁；消不掉 → 存在死锁</b>。</p>
+      <p class="warn">注意：每类资源<b>有多个实例</b>时，"有环"只是死锁的必要条件，不一定是死锁；化简法才是准确的判定。</p>
+    </section>
+
+    <section>
+      <h3>这样练才有效</h3>
+      <p>每关<b>先自己算再提交</b>：安全序列要自己排出顺序，请求题要自己走完三步检查。答错时不揭示答案，先给提示让你重新想——只有真正判断过，才记得住 Work 递增和三步检查。</p>
+    </section>
+
+  </aside>
+</main>
+
+<script src="rules.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

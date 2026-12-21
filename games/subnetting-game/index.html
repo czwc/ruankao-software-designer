@@ -1,0 +1,115 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>子网划分 · 软考网络实验室</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main>
+<header>
+  <div>
+    <span class="kicker">软考软件设计师 · 计算机网络重点</span>
+    <h1>子网划分实验室</h1>
+    <p class="subtitle">三关：掩码与容量、子网划分、地址定位。玩法是<strong>先自己算，再看推导</strong>——不是点下一步看答案。</p>
+  </div>
+  <span class="badge-chip">先算 · 后揭晓</span>
+</header>
+
+<section class="goal"><b>怎么练</b><span>每关先给出题目让你算，提交后逐位展示推导过程；算错会指出你错在哪一步（位数、借位、网络号或首尾地址）。</span></section>
+
+<nav class="tabs">
+  <button data-view="mk" class="on">掩码与容量</button>
+  <button data-view="sn">子网划分</button>
+  <button data-view="lc">地址定位</button>
+</nav>
+
+<!-- ============ 关卡一：掩码与容量 ============ -->
+<div id="mk-view" class="layout">
+  <section class="board">
+    <div class="panel">
+      <div class="heading"><h2>掩码与主机容量</h2><span id="mk-progress">第 1 / 4 题</span></div>
+      <p class="prompt" id="mk-prompt"></p>
+      <div class="struct" id="mk-given"></div>
+      <p class="ask" id="mk-ask"></p>
+      <div class="choices col" id="mk-choices"></div>
+      <div class="actions">
+        <button id="mk-submit" class="primary">提交答案</button>
+        <button id="mk-hint">给点提示</button>
+        <button id="mk-next" hidden>下一题</button>
+      </div>
+      <p id="mk-feedback" class="feedback" aria-live="polite"></p>
+      <div id="mk-result" class="badges"></div>
+    </div>
+  </section>
+  <aside class="lesson">
+    <h2>考点精讲｜掩码与 CIDR</h2>
+    <section><h3>IP 地址与掩码</h3><p>IPv4 是 32 位，写成 4 个字节。子网掩码也是 32 位，<strong>左边连续都是 1（网络位），右边连续都是 0（主机位）</strong>。IP 与掩码逐位“与”得到网络地址。</p></section>
+    <section><h3>CIDR 前缀记法</h3><p><strong>/n 表示掩码左边有 n 个 1</strong>。如 /26 = 11111111.11111111.11111111.11000000 = 255.255.255.192。把 n 按每 8 位切成分段，不足一字节的段用 256−2^剩余位数 算。</p></section>
+    <section><h3>可用主机数</h3><p>主机位有 h = 32 − n 位，可编址 2^h 个，去掉<strong>网络地址（全 0）和广播地址（全 1）</strong>各一个，可用主机 = <strong>2^h − 2</strong>。/30 只剩 2 个，常用于点对点链路。</p></section>
+    <section><h3>易错点</h3><p>① 忘记减 2；② 把 /23 当作 255.255.255.0（其实跨两个 C 类，是 255.255.254.0）；③ 主机位为 0 或 1 时无可用主机，公式要特殊看。</p></section>
+  </aside>
+</div>
+
+<!-- ============ 关卡二：子网划分 ============ -->
+<div id="sn-view" class="layout" hidden>
+  <section class="board">
+    <div class="panel">
+      <div class="heading"><h2>划分子网</h2><span id="sn-progress">第 1 / 4 题</span></div>
+      <p class="prompt" id="sn-prompt"></p>
+      <div class="struct" id="sn-given"></div>
+      <p class="ask" id="sn-ask"></p>
+      <div class="choices col" id="sn-choices"></div>
+      <div class="actions">
+        <button id="sn-submit" class="primary">提交答案</button>
+        <button id="sn-hint">给点提示</button>
+        <button id="sn-next" hidden>下一题</button>
+      </div>
+      <p id="sn-feedback" class="feedback" aria-live="polite"></p>
+      <div id="sn-result" class="badges"></div>
+    </div>
+  </section>
+  <aside class="lesson">
+    <h2>考点精讲｜子网划分</h2>
+    <section><h3>本质：向主机位借位</h3><p>把大网络切成小子网，就是<strong>从主机位借 b 位当子网位</strong>。借 b 位可得 2^b 个子网，每个子网主机位剩 h 位，可用主机 2^h − 2。借得越多，子网越多、每网主机越少。</p></section>
+    <section><h3>按子网数求新前缀</h3><p>需要 N 个子网，找最小 b 使 <strong>2^b ≥ N</strong>，新前缀 = 原前缀 + b。例：/24 要 4 个子网，b = 2，新前缀 /26。</p></section>
+    <section><h3>按主机数求新前缀</h3><p>每子网要容纳 M 台主机，找最小 h 使 <strong>2^h − 2 ≥ M</strong>，新前缀 = 32 − h。例：至少 50 台，h = 6（62 ≥ 50），前缀 /26。</p></section>
+    <section><h3>定长与变长子网</h3><p>上面是<strong>定长子网掩码（FLSM）</strong>：所有子网一样大。若各网段主机数差异大，可用<strong>变长子网掩码（VLSM）</strong>按需分配以省地址——按主机需求从大到小依次划分。</p></section>
+    <section><h3>算第 k 个子网</h3><p>每个子网大小 = 2^(32−新前缀) 个地址。第 k 个子网网络地址 = 起始地址 + k × 子网大小。注意 k 从 0 开始计数。</p></section>
+  </aside>
+</div>
+
+<!-- ============ 关卡三：地址定位 ============ -->
+<div id="lc-view" class="layout" hidden>
+  <section class="board">
+    <div class="panel">
+      <div class="heading"><h2>地址定位与同网段</h2><span id="lc-progress">第 1 / 5 题</span></div>
+      <p class="prompt" id="lc-prompt"></p>
+      <div class="struct" id="lc-given"></div>
+      <p class="ask" id="lc-ask"></p>
+      <div class="choices col" id="lc-choices"></div>
+      <div class="actions">
+        <button id="lc-submit" class="primary">提交答案</button>
+        <button id="lc-hint">给点提示</button>
+        <button id="lc-next" hidden>下一题</button>
+      </div>
+      <p id="lc-feedback" class="feedback" aria-live="polite"></p>
+      <div id="lc-result" class="badges"></div>
+    </div>
+  </section>
+  <aside class="lesson">
+    <h2>考点精讲｜地址定位</h2>
+    <section><h3>网络地址</h3><p>IP <strong>与</strong> 掩码逐位“与”。它代表这个网段本身，主机位全 0，<strong>不能分配给主机</strong>。</p></section>
+    <section><h3>广播地址</h3><p>网络地址的主机位全部置 1（等价于掩码取反后与 IP 做“或”），用于向本网段所有主机广播，<strong>也不能分配给主机</strong>。</p></section>
+    <section><h3>可用主机范围</h3><p>从 网络地址 + 1 到 广播地址 − 1。例 192.168.1.64/26：网络 .64、广播 .127，可用 .65 ~ .126。</p></section>
+    <section><h3>判断是否同网段</h3><p>分别把两个 IP 与掩码“与”出<strong>网络地址</strong>，相同则同网段、可直接通信；不同则需路由器转发。不要只看 IP 字符串像不像。</p></section>
+    <section><h3>二进制心算技巧</h3><p>非整字节掩码如 /26，块大小 = 256 − 192 = 64，网段边界就是 0、64、128、192，把主机号落进哪一段即可快速定位。</p></section>
+  </aside>
+</div>
+
+</main>
+<script src="rules.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>有限自动机与正规式实验室 · 软考软件设计师</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="topbar">
+  <div>
+    <span class="kicker">软考软件设计师 · 编译原理</span>
+    <h1>有限自动机与正规式实验室</h1>
+    <p class="subtitle">三关练透：DFA 接受判定 → 正规式匹配 → 概念辨析。接受与否由转移函数逐字符模拟，先自己走一遍再提交。</p>
+  </div>
+  <div class="score-box">表现 <b id="mastery">—</b></div>
+</header>
+<nav class="tabs">
+  <button data-view="dfa" class="on">① DFA 接受判定</button>
+  <button data-view="regex">② 正规式匹配</button>
+  <button data-view="concept">③ 概念辨析</button>
+</nav>
+<main class="layout">
+  <div class="stage">
+    <section id="dfa-view" class="panel">
+      <div class="panel-head"><h2>关卡一 · DFA 接受判定</h2><span id="dfa-progress" class="progress">第 1 / 9 题</span></div>
+      <p class="scenario" id="dfa-scene"></p>
+      <div id="dfa-choices" class="choices"></div>
+      <div class="actions">
+        <button id="dfa-submit" class="primary">提交答案</button>
+        <button id="dfa-hint">给点提示</button>
+        <button id="dfa-next" hidden>下一题 →</button>
+      </div>
+      <p id="dfa-feedback" class="feedback" aria-live="polite"></p>
+      <div id="dfa-derive" class="derive"></div>
+    </section>
+    <section id="regex-view" class="panel" hidden>
+      <div class="panel-head"><h2>关卡二 · 正规式匹配</h2><span id="regex-progress" class="progress">第 1 / 5 题</span></div>
+      <p class="scenario" id="regex-scene"></p>
+      <div id="regex-choices" class="choices"></div>
+      <div class="actions">
+        <button id="regex-submit" class="primary">提交答案</button>
+        <button id="regex-hint">给点提示</button>
+        <button id="regex-next" hidden>下一题 →</button>
+      </div>
+      <p id="regex-feedback" class="feedback" aria-live="polite"></p>
+      <div id="regex-derive" class="derive"></div>
+    </section>
+    <section id="concept-view" class="panel" hidden>
+      <div class="panel-head"><h2>关卡三 · 概念辨析</h2><span id="concept-progress" class="progress">第 1 / 5 题</span></div>
+      <p class="scenario" id="concept-scene"></p>
+      <div id="concept-choices" class="choices"></div>
+      <div class="actions">
+        <button id="concept-submit" class="primary">提交答案</button>
+        <button id="concept-hint">给点提示</button>
+        <button id="concept-next" hidden>下一题 →</button>
+      </div>
+      <p id="concept-feedback" class="feedback" aria-live="polite"></p>
+      <div id="concept-derive" class="derive"></div>
+    </section>
+  </div>
+  <aside class="lesson">
+    <h2>考点精讲 · 自动机与正规式</h2>
+    <section>
+      <h3>DFA 与 NFA</h3>
+      <p><b>DFA</b>：每个状态对同一符号<b>至多一条</b>转移，无 ε 转移，确定。</p>
+      <p><b>NFA</b>：可有多条转移、可有 ε 转移。二者<b>识别能力相同</b>（都识别正规集）。</p>
+      <p class="warn">NFA 确定化用<b>子集构造法</b>；DFA 最小化用划分法，最小 DFA 在同构意义下唯一。</p>
+    </section>
+    <section>
+      <h3>正规式运算符</h3>
+      <p><b>*</b> 闭包（任意次，含 0 次）；<b>|</b> 或；<b>连接</b> 先后相接。优先级：* &gt; 连接 &gt; |。</p>
+    </section>
+    <section>
+      <h3>正规集闭合性质</h3>
+      <p>正规集对<b>并、连接、闭包、补、交</b>运算都封闭。</p>
+    </section>
+    <section>
+      <h3>这样练才有效</h3>
+      <p>DFA 题从初态逐字符按 δ 走，读完停终态则接受；正规式题逐串验证整体匹配。答错不揭示，答对展示完整轨迹。</p>
+    </section>
+  </aside>
+</main>
+<section id="review" class="layout" hidden><div class="stage panel"><h2>本轮错题回顾 <small id="review-count">0</small></h2><p class="scenario">记录仅保存在当前页面会话，刷新后清空。复习时先回忆运行轨迹，再展开精讲核对。</p><div id="review-items"></div></div></section>
+<script src="rules.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

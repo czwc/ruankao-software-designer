@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>B树与B+树实验室 · 软考软件设计师</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="topbar">
+  <div>
+    <span class="kicker">软考软件设计师 · 数据库索引</span>
+    <h1>B树与B+树实验室</h1>
+    <p class="subtitle">三关练透：阶数与关键字范围 → 高度与容量 → B+树辨析。范围与容量由公式引擎实时算，先自己套公式再提交。</p>
+  </div>
+  <div class="score-box">表现 <b id="mastery">—</b></div>
+</header>
+<nav class="tabs">
+  <button data-view="range" class="on">① 关键字范围</button>
+  <button data-view="height">② 高度与容量</button>
+  <button data-view="concept">③ B+树辨析</button>
+</nav>
+<main class="layout">
+  <div class="stage">
+    <section id="range-view" class="panel">
+      <div class="panel-head"><h2>关卡一 · 阶数与关键字范围</h2><span id="range-progress" class="progress">第 1 / 4 题</span></div>
+      <p class="scenario" id="range-scene"></p>
+      <div id="range-choices" class="choices"></div>
+      <div class="actions">
+        <button id="range-submit" class="primary">提交答案</button>
+        <button id="range-hint">给点提示</button>
+        <button id="range-next" hidden>下一题 →</button>
+      </div>
+      <p id="range-feedback" class="feedback" aria-live="polite"></p>
+      <div id="range-derive" class="derive"></div>
+    </section>
+    <section id="height-view" class="panel" hidden>
+      <div class="panel-head"><h2>关卡二 · 高度与容量</h2><span id="height-progress" class="progress">第 1 / 4 题</span></div>
+      <p class="scenario" id="height-scene"></p>
+      <div id="height-choices" class="choices"></div>
+      <div class="actions">
+        <button id="height-submit" class="primary">提交答案</button>
+        <button id="height-hint">给点提示</button>
+        <button id="height-next" hidden>下一题 →</button>
+      </div>
+      <p id="height-feedback" class="feedback" aria-live="polite"></p>
+      <div id="height-derive" class="derive"></div>
+    </section>
+    <section id="concept-view" class="panel" hidden>
+      <div class="panel-head"><h2>关卡三 · B+树辨析</h2><span id="concept-progress" class="progress">第 1 / 4 题</span></div>
+      <p class="scenario" id="concept-scene"></p>
+      <div id="concept-choices" class="choices"></div>
+      <div class="actions">
+        <button id="concept-submit" class="primary">提交答案</button>
+        <button id="concept-hint">给点提示</button>
+        <button id="concept-next" hidden>下一题 →</button>
+      </div>
+      <p id="concept-feedback" class="feedback" aria-live="polite"></p>
+      <div id="concept-derive" class="derive"></div>
+    </section>
+  </div>
+  <aside class="lesson">
+    <h2>考点精讲 · B树与B+树</h2>
+    <section>
+      <h3>m 阶 B 树的约束</h3>
+      <p>每个结点<b>最多 m 棵子树、m−1 个关键字</b>；除根外非叶结点<b>至少 ⌈m/2⌉ 棵子树、⌈m/2⌉−1 个关键字</b>。</p>
+      <p class="warn">根结点例外：可以只有 1 棵子树（仅 1 个关键字）当树只有根时，或至少 2 棵。</p>
+    </section>
+    <section>
+      <h3>高度与容量</h3>
+      <p>高 h（根为第 1 层）的满 m 阶 B 树最多关键字数 = <b>m^h − 1</b>。</p>
+      <p>推导：第 i 层 m^(i−1) 个结点，每结点 m−1 个键，等比求和得 m^h−1。</p>
+    </section>
+    <section>
+      <h3>B+树 vs B 树</h3>
+      <p><b>B 树</b>：每个结点都存数据；<b>B+树</b>：只有叶结点存数据，非叶仅存索引键。</p>
+      <p>B+树叶结点用<b>有序链表</b>相连，范围查询高效（定位起点后顺序扫），是数据库索引首选；非叶的键会在叶中重现。</p>
+    </section>
+    <section>
+      <h3>这样练才有效</h3>
+      <p>先写出 ⌈m/2⌉ 与 m−1 再定位上下限；容量题用 m^h−1。答错不揭示，答对展示代入过程。</p>
+    </section>
+  </aside>
+</main>
+<section id="review" class="layout" hidden><div class="stage panel"><h2>本轮错题回顾 <small id="review-count">0</small></h2><p class="scenario">记录仅保存在当前会话；刷新会清空。复习时先回忆结构规则，再自行写出公式并代入变式。</p><div id="review-items"></div></div></section>
+<script src="rules.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

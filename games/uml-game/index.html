@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>UML 辨析实验室 · 软考软件设计师</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="topbar">
+  <div>
+    <span class="kicker">软考软件设计师 · 面向对象</span>
+    <h1>UML 辨析实验室</h1>
+    <p class="subtitle">三关练透：13 种图识别 → 关系辨析 → 用例 include/extend。先自己判断，答对才看图形与语义推理。</p>
+  </div>
+  <div class="score-box">表现 <b id="mastery">—</b></div>
+</header>
+<nav class="tabs">
+  <button data-view="graph" class="on">① 图识别</button>
+  <button data-view="rel">② 关系辨析</button>
+  <button data-view="uc">③ 用例关系</button>
+</nav>
+<main class="layout">
+  <div class="stage">
+    <section id="graph-view" class="panel">
+      <div class="panel-head"><h2>关卡一 · UML 图识别</h2><span id="graph-progress" class="progress">第 1 / 9 题</span></div>
+      <p class="scenario" id="graph-scene"></p>
+      <div id="graph-choices" class="choices"></div>
+      <div class="actions">
+        <button id="graph-submit" class="primary">提交答案</button>
+        <button id="graph-hint">给点提示</button>
+        <button id="graph-next" hidden>下一题 →</button>
+      </div>
+      <p id="graph-feedback" class="feedback" aria-live="polite"></p>
+      <div id="graph-derive" class="derive"></div>
+    </section>
+    <section id="rel-view" class="panel" hidden>
+      <div class="panel-head"><h2>关卡二 · 关系辨析</h2><span id="rel-progress" class="progress">第 1 / 8 题</span></div>
+      <p class="scenario" id="rel-scene"></p>
+      <div id="rel-choices" class="choices"></div>
+      <div class="actions">
+        <button id="rel-submit" class="primary">提交答案</button>
+        <button id="rel-hint">给点提示</button>
+        <button id="rel-next" hidden>下一题 →</button>
+      </div>
+      <p id="rel-feedback" class="feedback" aria-live="polite"></p>
+      <div id="rel-derive" class="derive"></div>
+    </section>
+    <section id="uc-view" class="panel" hidden>
+      <div class="panel-head"><h2>关卡三 · 用例关系</h2><span id="uc-progress" class="progress">第 1 / 5 题</span></div>
+      <p class="scenario" id="uc-scene"></p>
+      <div id="uc-choices" class="choices"></div>
+      <div class="actions">
+        <button id="uc-submit" class="primary">提交答案</button>
+        <button id="uc-hint">给点提示</button>
+        <button id="uc-next" hidden>下一题 →</button>
+      </div>
+      <p id="uc-feedback" class="feedback" aria-live="polite"></p>
+      <div id="uc-derive" class="derive"></div>
+    </section>
+  </div>
+  <aside class="lesson">
+    <h2>考点精讲 · UML</h2>
+    <section>
+      <h3>13 种图 = 静态 5 + 动态 8</h3>
+      <p><b>静态（结构图）</b>：类、对象、构件(组件)、部署、包、复合结构、制品。</p>
+      <p><b>动态（行为图）</b>：用例、顺序(序列)、通信(协作)、状态、活动、定时——加交互图（顺序/通信）也归行为类。</p>
+      <p class="warn">常考：类图(静态结构)、顺序图(时间顺序)、通信图(对象组织)、状态图(状态变迁)、活动图(工作流分支并发)。</p>
+    </section>
+    <section>
+      <h3>关系与图形速记</h3>
+      <ul>
+        <li>关联：普通实线，结构连接</li>
+        <li>聚合：空心菱形，弱拥有，部分可独立</li>
+        <li>组合：实心菱形，强拥有，同生共死</li>
+        <li>泛化：空心三角+实线，继承 is-a</li>
+        <li>实现：空心三角+虚线，实现接口</li>
+        <li>依赖：虚线箭头，临时 use-a</li>
+      </ul>
+    </section>
+    <section>
+      <h3>用例：include vs extend</h3>
+      <p><b>include（包含）</b>：把公共行为抽取出来，基本用例<b>必然</b>调用；箭头由基本用例指向被包含用例。</p>
+      <p><b>extend（扩展）</b>：特定条件下对基本用例的<b>可选</b>增强；箭头由扩展用例指向基本用例。</p>
+      <p class="warn">记忆：“包含必做、扩展可选”，二者箭头方向相反。</p>
+    </section>
+    <section>
+      <h3>这样练才有效</h3>
+      <p>先抓题干用途/语义关键词，判断类别再定具体图或关系；答错不揭示，答对展示图形与语义推理。</p>
+    </section>
+  </aside>
+</main>
+<section id="review" class="layout" hidden><div class="stage panel"><h2>本轮错题回顾 <small id="review-count">0</small></h2><p class="scenario">先遮住题干，回忆用途、语义和排除依据。此记录仅保存在当前页面会话，刷新后清空。</p><div id="review-items"></div></div></section>
+<script src="rules.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

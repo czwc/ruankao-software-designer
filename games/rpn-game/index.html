@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>逆波兰式实验室 · 软考软件设计师</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="topbar">
+  <div>
+    <span class="kicker">软考软件设计师 · 数据结构</span>
+    <h1>逆波兰式实验室</h1>
+    <p class="subtitle">三关练透：中缀转后缀 → 后缀求值 → 栈快照。先在草稿上用栈模拟，再提交看逐步过程。</p>
+  </div>
+  <div class="score-box">掌握度 <b id="mastery">—</b></div>
+</header>
+<nav class="tabs">
+  <button data-view="convert" class="on">① 中缀转后缀</button>
+  <button data-view="eval">② 后缀求值</button>
+  <button data-view="stack">③ 栈快照</button>
+</nav>
+<main class="layout">
+  <div class="stage">
+    <section id="convert-view" class="panel">
+      <div class="panel-head"><h2>关卡一 · 中缀转后缀</h2><span id="convert-progress" class="progress">第 1 / 4 题</span></div>
+      <p class="scenario" id="convert-scene"></p>
+      <div id="convert-choices" class="choices"></div>
+      <div class="actions">
+        <button id="convert-submit" class="primary">提交答案</button>
+        <button id="convert-hint">给点提示</button>
+        <button id="convert-next" hidden>下一题 →</button>
+      </div>
+      <p id="convert-feedback" class="feedback" aria-live="polite"></p>
+      <div id="convert-derive" class="derive"></div>
+    </section>
+    <section id="eval-view" class="panel" hidden>
+      <div class="panel-head"><h2>关卡二 · 后缀求值</h2><span id="eval-progress" class="progress">第 1 / 4 题</span></div>
+      <p class="scenario" id="eval-scene"></p>
+      <div id="eval-choices" class="choices"></div>
+      <div class="actions">
+        <button id="eval-submit" class="primary">提交答案</button>
+        <button id="eval-hint">给点提示</button>
+        <button id="eval-next" hidden>下一题 →</button>
+      </div>
+      <p id="eval-feedback" class="feedback" aria-live="polite"></p>
+      <div id="eval-derive" class="derive"></div>
+    </section>
+    <section id="stack-view" class="panel" hidden>
+      <div class="panel-head"><h2>关卡三 · 栈快照</h2><span id="stack-progress" class="progress">第 1 / 3 题</span></div>
+      <p class="scenario" id="stack-scene"></p>
+      <div id="stack-choices" class="choices"></div>
+      <div class="actions">
+        <button id="stack-submit" class="primary">提交答案</button>
+        <button id="stack-hint">给点提示</button>
+        <button id="stack-next" hidden>下一题 →</button>
+      </div>
+      <p id="stack-feedback" class="feedback" aria-live="polite"></p>
+      <div id="stack-derive" class="derive"></div>
+    </section>
+  </div>
+  <aside class="lesson">
+    <h2>考点精讲</h2>
+    <section>
+      <h3>为什么要后缀式</h3>
+      <p>后缀式（逆波兰式）把运算符放在操作数之后，<b>无需括号</b>，用栈即可高效求值，是编译和表达式计算的基础。</p>
+    </section>
+    <section>
+      <h3>中缀转后缀（栈法）</h3>
+      <ul>
+        <li>操作数：直接输出。</li>
+        <li>左括号：入栈；右括号：弹栈输出直到左括号。</li>
+        <li>运算符：弹出栈中<b>优先级 ≥ 当前</b>的运算符后，再入栈。</li>
+        <li>结束：把栈中剩余运算符全部弹出。</li>
+      </ul>
+      <p class="warn">乘除优先级高于加减；只有右括号才弹左括号。</p>
+    </section>
+    <section>
+      <h3>后缀求值（栈法）</h3>
+      <ul>
+        <li>遇操作数入栈；遇运算符弹<b>两个数</b>（先弹 is 右操作数 b，后弹 a），算 a op b 后入栈。</li>
+        <li>除法和减法<b>不交换</b>：先弹的是 b，后弹的是 a。</li>
+      </ul>
+    </section>
+    <section>
+      <h3>这样练才有效</h3>
+      <p>拿张纸画两列（输出区/栈），逐个符号模拟。答错不揭示答案，答对才给出完整符号逐步轨迹。</p>
+    </section>
+  </aside>
+</main>
+<script src="rules.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

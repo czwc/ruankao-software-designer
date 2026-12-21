@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>海明码与 CRC 实验室 · 软考软件设计师</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="topbar">
+  <div>
+    <span class="kicker">软考软件设计师 · 计算机网络</span>
+    <h1>海明码与 CRC 实验室</h1>
+    <p class="subtitle">三关练透：校验位数 → 海明码编码 → CRC 冗余码。先在草稿上逐位算，再提交看推导。</p>
+  </div>
+  <div class="score-box">掌握度 <b id="mastery">—</b></div>
+</header>
+<nav class="tabs">
+  <button data-view="k" class="on">① 校验位数</button>
+  <button data-view="hamming">② 海明码编码</button>
+  <button data-view="crc">③ CRC 冗余码</button>
+</nav>
+<main class="layout">
+  <div class="stage">
+    <section id="k-view" class="panel">
+      <div class="panel-head"><h2>关卡一 · 最少校验位数</h2><span id="k-progress" class="progress">第 1 / 4 题</span></div>
+      <p class="scenario" id="k-scene"></p>
+      <div id="k-choices" class="choices"></div>
+      <div class="actions">
+        <button id="k-submit" class="primary">提交答案</button>
+        <button id="k-hint">给点提示</button>
+        <button id="k-next" hidden>下一题 →</button>
+      </div>
+      <p id="k-feedback" class="feedback" aria-live="polite"></p>
+      <div id="k-derive" class="derive"></div>
+    </section>
+    <section id="hamming-view" class="panel" hidden>
+      <div class="panel-head"><h2>关卡二 · 海明码编码</h2><span id="hamming-progress" class="progress">第 1 / 3 题</span></div>
+      <p class="scenario" id="hamming-scene"></p>
+      <div id="hamming-choices" class="choices"></div>
+      <div class="actions">
+        <button id="hamming-submit" class="primary">提交答案</button>
+        <button id="hamming-hint">给点提示</button>
+        <button id="hamming-next" hidden>下一题 →</button>
+      </div>
+      <p id="hamming-feedback" class="feedback" aria-live="polite"></p>
+      <div id="hamming-derive" class="derive"></div>
+    </section>
+    <section id="crc-view" class="panel" hidden>
+      <div class="panel-head"><h2>关卡三 · CRC 冗余码</h2><span id="crc-progress" class="progress">第 1 / 3 题</span></div>
+      <p class="scenario" id="crc-scene"></p>
+      <div id="crc-choices" class="choices"></div>
+      <div class="actions">
+        <button id="crc-submit" class="primary">提交答案</button>
+        <button id="crc-hint">给点提示</button>
+        <button id="crc-next" hidden>下一题 →</button>
+      </div>
+      <p id="crc-feedback" class="feedback" aria-live="polite"></p>
+      <div id="crc-derive" class="derive"></div>
+    </section>
+  </div>
+  <aside class="lesson">
+    <h2>考点精讲 · 差错控制</h2>
+    <section>
+      <h3>海明码校验位数</h3>
+      <p>m 位数据至少需要 k 位校验位，满足 <b>2ᵏ ≥ m + k + 1</b>。例如 m=4 → k=3（2³=8 ≥ 4+3+1=8）。</p>
+    </section>
+    <section>
+      <h3>海明码编码（偶校验）</h3>
+      <ul>
+        <li>校验位放在第 1、2、4、8… 位（2 的幂次位置）。</li>
+        <li>数据位依次填入其余位置。</li>
+        <li>第 p 位校验位负责所有"位置编号二进制第 log₂p 位为 1"的位，使该组 1 的个数为偶数。</li>
+      </ul>
+      <p class="warn">位置从 1 开始编号，不是从 0！这是最常见的错误。</p>
+    </section>
+    <section>
+      <h3>CRC 循环冗余校验</h3>
+      <ul>
+        <li>生成多项式 G 有 r+1 位，则在数据后补 <b>r 个 0</b>。</li>
+        <li>用<b>模 2 除法</b>（异或，不借位）除以 G，所得 r 位余数即 FCS 冗余码。</li>
+        <li>发送码字 = 数据 + FCS。</li>
+      </ul>
+      <p class="warn">模 2 除法用的是异或：相同为 0，不同为 1，绝不做借位减法。</p>
+    </section>
+    <section>
+      <h3>这样练才有效</h3>
+      <p>海明码先画出位置表，CRC 先写出补 0 后的被除数。答错不揭示，答对才展开逐位推导。</p>
+    </section>
+  </aside>
+</main>
+<script src="rules.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

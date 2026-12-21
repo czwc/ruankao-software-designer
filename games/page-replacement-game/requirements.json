@@ -1,0 +1,55 @@
+{
+  "version": 1,
+  "frozen": true,
+  "userWords": "做一个页面置换算法游戏：玩家扮演内存调度员，给定页面访问序列和固定数量的页框，每次缺页时由玩家选择淘汰哪个页框，目标是让总缺页次数最少。游戏要真实体现 FIFO、LRU、OPT 等软考页面置换算法的规则差异，结算时展示玩家成绩与三种算法的对比，让玩家在决策中理解算法优劣。",
+  "ruleSources": [
+    {
+      "id": "paging-rules",
+      "publisher": "操作系统教材与软考软件设计师考纲（请求分页存储管理）",
+      "file": "game/data/domain.source.txt",
+      "version": "1",
+      "scope": "public",
+      "summary": "请求分页中，页面不在内存产生缺页；内存满时按置换算法淘汰一页；OPT 淘汰未来最晚使用或不再使用的页，LRU 淘汰最近最久未使用的页，FIFO 淘汰最早装入的页。"
+    }
+  ],
+  "requirements": [
+    {
+      "id": "R1",
+      "source": "domain",
+      "text": "缺页且内存满时，玩家选择的淘汰页会真实改变后续命中/缺页结果，OPT 淘汰使缺页最少。",
+      "quote": "游戏要真实体现 FIFO、LRU、OPT 等软考页面置换算法的规则差异",
+      "check": {
+      "kind": "state",
+      "seed": 7,
+      "script": ["load"],
+      "expect": "s.faults >= 1 && s.i >= 1"
+      }
+    },
+    {
+      "id": "R2",
+      "source": "user",
+      "text": "新手在开场界面能理解目标与第一个动作（中英双语）。",
+      "quote": "让玩家在决策中理解算法优劣",
+      "check": { "kind": "visual" }
+    },
+    {
+      "id": "R3",
+      "source": "user",
+      "text": "在桌面与手机视口都能玩到结算，并展示玩家与 OPT/LRU/FIFO 的对比。",
+      "quote": "结算时展示玩家成绩与三种算法的对比",
+      "check": { "kind": "play" }
+    },
+    {
+      "id": "R4",
+      "source": "user",
+      "text": "玩家扮演内存调度员，每次缺页选择淘汰哪个页框，使总缺页次数最少。",
+      "quote": "玩家扮演内存调度员，给定页面访问序列和固定数量的页框，每次缺页时由玩家选择淘汰哪个页框，目标是让总缺页次数最少",
+      "check": {
+        "kind": "state",
+        "seed": 12345,
+        "script": ["load"],
+        "expect": "s.i >= 1 && s.frames.some(function(f){return f !== -1})"
+      }
+    }
+  ]
+}

@@ -61,6 +61,9 @@ function loadContext(options = {}) {
       'function allChapters(){ return (typeof MORNING_CHAPTERS!=="undefined"?MORNING_CHAPTERS:[]).concat(typeof AFTERNOON_CHAPTERS!=="undefined"?AFTERNOON_CHAPTERS:[]); }',
       sandbox
     );
+    // 关键词高亮工具（app-topics.js 渲染依赖）
+    const hl = fs.readFileSync(path.join(DATA_DIR, 'util-highlight.js'), 'utf8');
+    vm.runInContext(hl, sandbox, { filename: 'util-highlight.js' });
     const app = fs.readFileSync(path.join(DATA_DIR, 'app-topics.js'), 'utf8');
     vm.runInContext(withExport(app) + '\nglobalThis.__api = { TOPIC_DEEPEN, renderTopic, renderTopics, topicGroupsHtml };', sandbox, { filename: 'app-topics.js' });
   }

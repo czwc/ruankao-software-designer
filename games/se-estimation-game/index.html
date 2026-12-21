@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>软件工程估算实验室 · 软考软件设计师</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="topbar">
+  <div>
+    <span class="kicker">软考软件设计师 · 软件工程</span>
+    <h1>软件工程估算实验室</h1>
+    <p class="subtitle">三关练透：McCabe 环形复杂度 → 功能点 FP → 基本 COCOMO。全部由公式引擎实时计算，先自己套公式再提交。</p>
+  </div>
+  <div class="score-box">掌握度 <b id="mastery">—</b></div>
+</header>
+<nav class="tabs">
+  <button data-view="vg" class="on">① 环形复杂度</button>
+  <button data-view="fp">② 功能点 FP</button>
+  <button data-view="cocomo">③ COCOMO</button>
+</nav>
+<main class="layout">
+  <div class="stage">
+    <section id="vg-view" class="panel">
+      <div class="panel-head"><h2>关卡一 · McCabe 环形复杂度</h2><span id="vg-progress" class="progress">第 1 / 5 题</span></div>
+      <p class="scenario" id="vg-scene"></p>
+      <div id="vg-choices" class="choices"></div>
+      <div class="actions">
+        <button id="vg-submit" class="primary">提交答案</button>
+        <button id="vg-hint">给点提示</button>
+        <button id="vg-next" hidden>下一题 →</button>
+      </div>
+      <p id="vg-feedback" class="feedback" aria-live="polite"></p>
+      <div id="vg-derive" class="derive"></div>
+    </section>
+    <section id="fp-view" class="panel" hidden>
+      <div class="panel-head"><h2>关卡二 · 功能点 FP</h2><span id="fp-progress" class="progress">第 1 / 4 题</span></div>
+      <p class="scenario" id="fp-scene"></p>
+      <div id="fp-choices" class="choices"></div>
+      <div class="actions">
+        <button id="fp-submit" class="primary">提交答案</button>
+        <button id="fp-hint">给点提示</button>
+        <button id="fp-next" hidden>下一题 →</button>
+      </div>
+      <p id="fp-feedback" class="feedback" aria-live="polite"></p>
+      <div id="fp-derive" class="derive"></div>
+    </section>
+    <section id="cocomo-view" class="panel" hidden>
+      <div class="panel-head"><h2>关卡三 · 基本 COCOMO</h2><span id="cocomo-progress" class="progress">第 1 / 5 题</span></div>
+      <p class="scenario" id="cocomo-scene"></p>
+      <div id="cocomo-choices" class="choices"></div>
+      <div class="actions">
+        <button id="cocomo-submit" class="primary">提交答案</button>
+        <button id="cocomo-hint">给点提示</button>
+        <button id="cocomo-next" hidden>下一题 →</button>
+      </div>
+      <p id="cocomo-feedback" class="feedback" aria-live="polite"></p>
+      <div id="cocomo-derive" class="derive"></div>
+    </section>
+  </div>
+  <aside class="lesson">
+    <h2>考点精讲 · 软件工程估算</h2>
+    <section>
+      <h3>McCabe 环形复杂度</h3>
+      <p><b>V(G) = E − N + 2</b>（边数 − 结点数 + 2），也等于<b>判定结点数 + 1</b>。</p>
+      <p>它表示程序中线性独立路径数的上界，常用来衡量测试难度：V(G) 越大越复杂。</p>
+    </section>
+    <section>
+      <h3>功能点 FP</h3>
+      <p>五种功能类型权重：<b>EI=4、EO=5、EQ=3、ILF=10、EIF=7</b>（这里取中间复杂度）。</p>
+      <p>先算 UFP = Σ(数量 × 权重)，再乘调整因子 VAF 得 FP。</p>
+    </section>
+    <section>
+      <h3>基本 COCOMO</h3>
+      <p><b>E = a × (KLOC)^b</b>（人月）。有机 a=2.4,b=1.05；半分离 a=3.0,b=1.12；嵌入 a=3.6,b=1.20。</p>
+      <p class="warn">嵌入型系数最高（约束强、难度大），同规模下工作量最大。</p>
+    </section>
+    <section>
+      <h3>这样练才有效</h3>
+      <p>先在草稿上套公式算出数值，再提交核对。答错不揭示，答对展示逐步代入过程。</p>
+    </section>
+  </aside>
+</main>
+<script src="rules.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

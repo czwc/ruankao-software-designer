@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>LL(1) 分析法实验室 · 软考软件设计师</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="topbar">
+  <div>
+    <span class="kicker">软考软件设计师 · 编译原理</span>
+    <h1>LL(1) 分析法实验室</h1>
+    <p class="subtitle">三关练透：FIRST 集 → FOLLOW 集 → LL(1) 判定。集合由不动点算法实时计算，先在草稿上推导再提交。</p>
+  </div>
+  <div class="score-box">表现 <b id="mastery">—</b></div>
+</header>
+<nav class="tabs">
+  <button data-view="first" class="on">① FIRST 集</button>
+  <button data-view="follow">② FOLLOW 集</button>
+  <button data-view="ll1">③ LL(1) 判定</button>
+</nav>
+<main class="layout">
+  <div class="stage">
+    <section id="first-view" class="panel">
+      <div class="panel-head"><h2>关卡一 · FIRST 集</h2><span id="first-progress" class="progress">第 1 / 4 题</span></div>
+      <p class="scenario" id="first-scene"></p>
+      <div id="first-choices" class="choices"></div>
+      <div class="actions">
+        <button id="first-submit" class="primary">提交答案</button>
+        <button id="first-hint">给点提示</button>
+        <button id="first-next" hidden>下一题 →</button>
+      </div>
+      <p id="first-feedback" class="feedback" aria-live="polite"></p>
+      <div id="first-derive" class="derive"></div>
+    </section>
+    <section id="follow-view" class="panel" hidden>
+      <div class="panel-head"><h2>关卡二 · FOLLOW 集</h2><span id="follow-progress" class="progress">第 1 / 3 题</span></div>
+      <p class="scenario" id="follow-scene"></p>
+      <div id="follow-choices" class="choices"></div>
+      <div class="actions">
+        <button id="follow-submit" class="primary">提交答案</button>
+        <button id="follow-hint">给点提示</button>
+        <button id="follow-next" hidden>下一题 →</button>
+      </div>
+      <p id="follow-feedback" class="feedback" aria-live="polite"></p>
+      <div id="follow-derive" class="derive"></div>
+    </section>
+    <section id="ll1-view" class="panel" hidden>
+      <div class="panel-head"><h2>关卡三 · LL(1) 判定</h2><span id="ll1-progress" class="progress">第 1 / 3 题</span></div>
+      <p class="scenario" id="ll1-scene"></p>
+      <div id="ll1-choices" class="choices"></div>
+      <div class="actions">
+        <button id="ll1-submit" class="primary">提交答案</button>
+        <button id="ll1-hint">给点提示</button>
+        <button id="ll1-next" hidden>下一题 →</button>
+      </div>
+      <p id="ll1-feedback" class="feedback" aria-live="polite"></p>
+      <div id="ll1-derive" class="derive"></div>
+    </section>
+  </div>
+  <aside class="lesson">
+    <h2>考点精讲 · LL(1) 分析</h2>
+    <section>
+      <h3>参与判定的文法</h3>
+      <p><b>G1</b>（LL(1)）：E→TE′；E′→+TE′|ε；T→FT′；T′→*FT′|ε；F→(E)|id</p>
+      <p><b>G2</b>（非 LL(1)）：S→aSb|a c|d（前两条产生式 SELECT 集冲突）</p>
+      <p><b>G3</b>（LL(1)）：S→if E then S|other；E→b</p>
+    </section>
+    <section>
+      <h3>FIRST 集</h3>
+      <p>FIRST(α) 是 α 能推导出的<b>第一个终结符</b>集合。终结符的 FIRST 是自身；若 α 可推出空串，则含 ε。对符号串从前向后求，遇不含 ε 的符号即停。</p>
+    </section>
+    <section>
+      <h3>FOLLOW 集</h3>
+      <p>FOLLOW(A) 是句型中<b>紧跟在 A 之后</b>的终结符集合。开始符号的 FOLLOW 含 $。规则：A→αBβ 则 FIRST(β)\{ε} ⊆ FOLLOW(B)；若 β 可空，则 FOLLOW(A) ⊆ FOLLOW(B)。</p>
+    </section>
+    <section>
+      <h3>LL(1) 判定条件</h3>
+      <p>对每个非终结符的多个产生式，其 <b>SELECT 集两两不相交</b>，则为 LL(1)。SELECT(A→α) = FIRST(α)，若 α 可空则为 (FIRST(α)\{ε}) ∪ FOLLOW(A)。</p>
+      <p class="warn">有左递归、或相同左部产生式 FIRST 集重叠且 FOLLOW 重叠，通常不是 LL(1)。</p>
+    </section>
+    <section>
+      <h3>这样练才有效</h3>
+      <p>先用不动点法逐轮扩充集合，再判定。答错不揭示，答对才展示算法算出的完整集合。</p>
+    </section>
+  </aside>
+</main>
+<section id="review" class="layout" hidden><div class="stage panel"><h2>本轮错题回顾 <small id="review-count">0</small></h2><p class="scenario">记录仅在当前页面会话中保留。复习时遮住答案，重新计算 FIRST/FOLLOW/SELECT 并说明推导依据。</p><div id="review-items"></div></div></section>
+<script src="rules.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

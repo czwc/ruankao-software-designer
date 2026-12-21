@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>TCP 拥塞控制实验室 · 软考软件设计师</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="topbar">
+  <div>
+    <span class="kicker">软考软件设计师 · 计算机网络</span>
+    <h1>TCP 拥塞控制实验室</h1>
+    <p class="subtitle">三关练透：慢启动/拥塞避免的窗口变化 → 拥塞事件响应 → 累计发送量。先在草稿上算，再提交看逐步推导。</p>
+  </div>
+  <div class="score-box">掌握度 <b id="mastery">—</b></div>
+</header>
+<nav class="tabs">
+  <button data-view="seq" class="on">① 窗口变化</button>
+  <button data-view="event">② 拥塞事件响应</button>
+  <button data-view="sent">③ 累计发送量</button>
+</nav>
+<main class="layout">
+  <div class="stage">
+    <section id="seq-view" class="panel">
+      <div class="panel-head"><h2>关卡一 · cwnd 变化序列</h2><span id="seq-progress" class="progress">第 1 / 4 题</span></div>
+      <p class="scenario" id="seq-scene"></p>
+      <div id="seq-choices" class="choices"></div>
+      <div class="actions">
+        <button id="seq-submit" class="primary">提交答案</button>
+        <button id="seq-hint">给点提示</button>
+        <button id="seq-next" hidden>下一题 →</button>
+      </div>
+      <p id="seq-feedback" class="feedback" aria-live="polite"></p>
+      <div id="seq-derive" class="derive"></div>
+    </section>
+    <section id="event-view" class="panel" hidden>
+      <div class="panel-head"><h2>关卡二 · 拥塞事件响应</h2><span id="event-progress" class="progress">第 1 / 4 题</span></div>
+      <p class="scenario" id="event-scene"></p>
+      <div id="event-choices" class="choices"></div>
+      <div class="actions">
+        <button id="event-submit" class="primary">提交答案</button>
+        <button id="event-hint">给点提示</button>
+        <button id="event-next" hidden>下一题 →</button>
+      </div>
+      <p id="event-feedback" class="feedback" aria-live="polite"></p>
+      <div id="event-derive" class="derive"></div>
+    </section>
+    <section id="sent-view" class="panel" hidden>
+      <div class="panel-head"><h2>关卡三 · 累计发送量</h2><span id="sent-progress" class="progress">第 1 / 3 题</span></div>
+      <p class="scenario" id="sent-scene"></p>
+      <div id="sent-choices" class="choices"></div>
+      <div class="actions">
+        <button id="sent-submit" class="primary">提交答案</button>
+        <button id="sent-hint">给点提示</button>
+        <button id="sent-next" hidden>下一题 →</button>
+      </div>
+      <p id="sent-feedback" class="feedback" aria-live="polite"></p>
+      <div id="sent-derive" class="derive"></div>
+    </section>
+  </div>
+  <aside class="lesson">
+    <h2>考点精讲 · TCP 拥塞控制</h2>
+    <section>
+      <h3>两个核心变量</h3>
+      <ul>
+        <li><b>cwnd</b>（拥塞窗口）：发送方认为网络能承受的未确认数据量，单位是 MSS。</li>
+        <li><b>ssthresh</b>（慢启动阈值）：区分慢启动与拥塞避免的分界。</li>
+      </ul>
+    </section>
+    <section>
+      <h3>慢启动 → 拥塞避免</h3>
+      <ul>
+        <li>cwnd &lt; ssthresh：<b>慢启动</b>，每经过一个 RTT，cwnd <b>翻倍</b>（指数增长）。</li>
+        <li>cwnd ≥ ssthresh：<b>拥塞避免</b>，每 RTT cwnd <b>+1 MSS</b>（线性增长，加法增大）。</li>
+      </ul>
+      <p class="warn">口诀：慢启动"指数涨"，拥塞避免"线性涨"；到达阈值即切换。</p>
+    </section>
+    <section>
+      <h3>拥塞事件响应（TCP Reno）</h3>
+      <ul>
+        <li><b>超时（Timeout）</b>：ssthresh = cwnd / 2，cwnd 重置为 <b>1</b>，重新慢启动。</li>
+        <li><b>3 个重复 ACK</b>：ssthresh = cwnd / 2，cwnd = ssthresh，进入<b>快恢复</b>（乘性减小）。</li>
+      </ul>
+      <p class="warn">超时更"严厉"（回到 1），3dup 只减半。这是最常考的区别。</p>
+    </section>
+    <section>
+      <h3>累计发送量</h3>
+      <p>若每轮都发满窗口，前 N 个 RTT 累计发送量 = <b>各轮 cwnd 之和</b>（单位 MSS）。</p>
+    </section>
+    <section>
+      <h3>这样练才有效</h3>
+      <p>先写出每一轮的 cwnd 与所处阶段，再作答。答错不揭示答案，答对才展开逐轮推导轨迹。</p>
+    </section>
+  </aside>
+</main>
+<script src="rules.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="zh-CN" data-pack="page-replacement" data-ga-flow="off">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="scene.css">
+  <title>页面置换实验室</title>
+</head>
+<body>
+  <main data-ga-world data-ga-art-stage id="stage">
+    <header id="mast" data-ga-hud>
+      <div class="toprow">
+        <div class="brand">
+          <span id="kicker" class="kicker"></span>
+          <h1 id="title" data-ga-copy="title"></h1>
+        </div>
+        <div class="toggles">
+          <button type="button" class="icon-btn" id="pause" data-ga-ui="pause" aria-label="pause">Ⅱ</button>
+          <button type="button" class="icon-btn" data-ga-locale-switch id="locale" aria-label="language"></button>
+          <button type="button" class="icon-btn" id="howto-btn" aria-label="help">?</button>
+        </div>
+      </div>
+      <p id="about" class="about"></p>
+      <p class="goal" data-ga-goal><span id="goal-text"></span><b id="target-val"></b></p>
+    </header>
+
+    <section id="board" class="board">
+      <div class="panel seq-panel">
+        <h2 id="lbl-seq"></h2>
+        <div id="seq" class="seq" data-ga-meter aria-label="reference string"></div>
+        <div class="seq-legend">
+          <span><i class="dot visited"></i><span data-i18n="visited"></span></span>
+          <span><i class="dot current"></i><span data-i18n="current"></span></span>
+          <span><i class="dot upcoming"></i><span data-i18n="upcoming"></span></span>
+        </div>
+      </div>
+
+      <div class="mid">
+        <div class="panel frames-panel">
+          <h2 id="lbl-frames"></h2>
+          <div id="frames" class="frames" data-ga-world-surface></div>
+        </div>
+
+        <div class="panel stats-panel" data-ga-hud="critical">
+          <div class="stat"><span id="lbl-faults"></span><b id="stat-faults" data-ga-meter>0</b></div>
+          <div class="stat"><span id="lbl-hits"></span><b id="stat-hits" data-ga-meter>0</b></div>
+          <div class="stat"><span id="lbl-progress"></span><b id="stat-progress" data-ga-meter>0/0</b></div>
+          <div class="progress"><div id="progress-fill" data-ga-meter></div></div>
+          <div class="activity" id="activity" data-ga-feedback aria-live="polite"></div>
+        </div>
+      </div>
+
+      <div class="panel decision-panel">
+        <div id="decision" class="decision"></div>
+      </div>
+    </section>
+
+    <section id="ready" class="overlay" role="dialog" aria-modal="true">
+      <div class="card">
+        <span class="seal" aria-hidden="true">◫</span>
+        <h2 data-ga-copy="title"></h2>
+        <p class="subtitle" data-ga-copy="subtitle"></p>
+        <p id="ready-goal" class="goal" data-ga-goal></p>
+        <button type="button" class="action primary big" data-primary data-ga-ui="start" id="start"></button>
+      </div>
+    </section>
+
+    <section id="result" class="result-overlay" hidden>
+      <div class="card">
+        <h2 id="result-title"></h2>
+        <p id="result-cause" data-ga-cause></p>
+        <div id="result-rows" class="result-rows"></div>
+        <p id="result-extra" class="result-extra"></p>
+        <button type="button" class="action primary big" data-ga-ui="restart" id="end-restart"></button>
+      </div>
+    </section>
+
+    <section id="end" hidden>
+      <button type="button" id="restart" data-ga-ui="reset"></button>
+    </section>
+
+    <section id="menu" class="overlay" role="dialog" aria-modal="true" hidden>
+      <div class="card">
+        <h2 id="paused-title">已暂停</h2>
+        <button type="button" class="action primary big" data-ga-ui="resume" id="resume"></button>
+        <button type="button" class="action big" data-ga-ui="reset" id="reset"></button>
+      </div>
+    </section>
+
+    <section id="howto" class="overlay" role="dialog" aria-modal="true" hidden>
+      <div class="card">
+        <h2 id="howto-title"></h2>
+        <p id="howto-body"></p>
+        <button type="button" class="action primary" id="howto-close"></button>
+      </div>
+    </section>
+  </main>
+  <script src="ga-kernel.js"></script>
+  <script src="rules.js"></script>
+  <script type="module" src="shell.js"></script>
+</body>
+</html>

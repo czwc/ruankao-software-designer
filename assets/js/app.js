@@ -166,6 +166,10 @@ function renderNav() {
         <span class="ico">🎬</span><span>网课对照表</span>
         <span class="tag" style="background:rgba(52,201,138,.2);color:var(--green)">151</span>
       </div>
+      <a class="nav-item" href="games/index.html" target="_blank" rel="noopener" style="text-decoration:none">
+        <span class="ico">🎮</span><span>交互练习场</span>
+        <span class="tag" style="background:rgba(167,139,250,.2);color:#c4b5fd">29</span>
+      </a>
     </div>
     <div class="nav-group">
       <div class="nav-label">上午 · 基础知识（75分）</div>
@@ -560,7 +564,7 @@ function renderLesson(ls, series = LESSONS) {
   const prevBtn = prev ? `<button class="btn" onclick="navigate('${series === JAVA_LESSONS ? 'java' : 'lesson'}:${prev.id}')">← ${prevLabel}</button>` : '<span></span>';
   const nextBtn = next ? `<button class="btn primary" onclick="navigate('${series === JAVA_LESSONS ? 'java' : 'lesson'}:${next.id}')">${nextLabel} →</button>` : '<span></span>';
 
-  return `
+  const html = `
     <div class="article lesson-article">
       <div class="lesson-head">
         <span class="lesson-no">第 ${ls.no} 课</span>
@@ -636,6 +640,8 @@ function renderLesson(ls, series = LESSONS) {
     <div style="display:flex;justify-content:space-between;margin-top:24px;gap:12px">
       ${prevBtn}${nextBtn}
     </div>`;
+  // 课题关键术语自动加背景色（课堂讲义 / Java 课共用此渲染）
+  return hlTerms(html, extractTitleTerms(ls.title));
 }
 
 function jumpLessonBlock(blockId) {

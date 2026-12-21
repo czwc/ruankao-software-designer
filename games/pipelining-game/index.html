@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>流水线性能分析实验室 · 软考软件设计师</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="topbar">
+  <div>
+    <span class="kicker">软考软件设计师 · 计算机组成</span>
+    <h1>流水线性能分析实验室</h1>
+    <p class="subtitle">三关练透：执行时间 → 吞吐率/加速比/效率 → 瓶颈与周期。先自己套公式算，再看逐项推导。</p>
+  </div>
+  <div class="score-box">掌握度 <b id="mastery">—</b></div>
+</header>
+<nav class="tabs">
+  <button data-view="time" class="on">① 执行时间</button>
+  <button data-view="metric">② 性能指标</button>
+  <button data-view="cycle">③ 瓶颈与周期</button>
+</nav>
+<main class="layout">
+  <div class="stage">
+    <section id="time-view" class="panel">
+      <div class="panel-head"><h2>关卡一 · 流水线执行时间</h2><span id="time-progress" class="progress">第 1 / 4 题</span></div>
+      <p class="scenario" id="time-scene"></p>
+      <div id="time-choices" class="choices"></div>
+      <div class="actions">
+        <button id="time-submit" class="primary">提交答案</button>
+        <button id="time-hint">给点提示</button>
+        <button id="time-next" hidden>下一题 →</button>
+      </div>
+      <p id="time-feedback" class="feedback" aria-live="polite"></p>
+      <div id="time-derive" class="derive"></div>
+    </section>
+    <section id="metric-view" class="panel" hidden>
+      <div class="panel-head"><h2>关卡二 · 性能指标</h2><span id="metric-progress" class="progress">第 1 / 4 题</span></div>
+      <p class="scenario" id="metric-scene"></p>
+      <div id="metric-choices" class="choices"></div>
+      <div class="actions">
+        <button id="metric-submit" class="primary">提交答案</button>
+        <button id="metric-hint">给点提示</button>
+        <button id="metric-next" hidden>下一题 →</button>
+      </div>
+      <p id="metric-feedback" class="feedback" aria-live="polite"></p>
+      <div id="metric-derive" class="derive"></div>
+    </section>
+    <section id="cycle-view" class="panel" hidden>
+      <div class="panel-head"><h2>关卡三 · 瓶颈与周期</h2><span id="cycle-progress" class="progress">第 1 / 4 题</span></div>
+      <p class="scenario" id="cycle-scene"></p>
+      <div id="cycle-choices" class="choices"></div>
+      <div class="actions">
+        <button id="cycle-submit" class="primary">提交答案</button>
+        <button id="cycle-hint">给点提示</button>
+        <button id="cycle-next" hidden>下一题 →</button>
+      </div>
+      <p id="cycle-feedback" class="feedback" aria-live="polite"></p>
+      <div id="cycle-derive" class="derive"></div>
+    </section>
+  </div>
+  <aside class="lesson">
+    <h2>考点精讲</h2>
+    <section>
+      <h3>流水线核心公式</h3>
+      <ul>
+        <li><b>周期 Δt</b>：由耗时最长的那一段决定（瓶颈段）。</li>
+        <li><b>执行时间 T</b> = (k + n − 1) × Δt，k 为段数、n 为任务数。</li>
+        <li><b>顺序执行时间</b> = n × 各段耗时之和。</li>
+      </ul>
+    </section>
+    <section>
+      <h3>三大性能指标</h3>
+      <ul>
+        <li><b>吞吐率 TP</b> = n / T，单位时间完成的任务数。</li>
+        <li><b>加速比 Sp</b> = 顺序时间 / 流水时间。</li>
+        <li><b>效率 E</b> = 顺序时间 / (段数 × 流水时间) = Sp / k。</li>
+      </ul>
+      <p class="warn">当各段耗时相等时，Sp = n·k/(k+n−1)，E = n/(k+n−1)。n 越大越接近 k 和 1。</p>
+    </section>
+    <section>
+      <h3>易错点</h3>
+      <ul>
+        <li>周期取<b>最大段耗时</b>，不是平均；瓶颈段决定整体速度。</li>
+        <li>公式 (k+n−1) 中 n 是任务数、k 是段数，别把段数当任务数。</li>
+        <li>效率的分母要乘<b>段数 k</b>，表示 k 段都在工作的时间总量。</li>
+      </ul>
+    </section>
+    <section>
+      <h3>这样练才有效</h3>
+      <p>每关<b>先自己套公式算出数值再提交</b>。答错不揭示答案，先给提示让你重新想；答对才展开完整代入过程。</p>
+    </section>
+  </aside>
+</main>
+<script src="rules.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

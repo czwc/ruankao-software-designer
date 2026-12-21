@@ -1,0 +1,115 @@
+{
+  "roles": {
+    "station-0": {
+      "noun": {
+        "zh-CN": "和面",
+        "en": "Mix dough"
+      },
+      "visual": {
+        "symbol": "bowl"
+      },
+      "cues": {
+        "time": {
+          "text": {
+            "zh-CN": "时间",
+            "en": "Time"
+          }
+        }
+      }
+    },
+    "station-1": {
+      "noun": {
+        "zh-CN": "烤面包",
+        "en": "Bake bread"
+      },
+      "visual": {
+        "symbol": "oven"
+      },
+      "cues": {
+        "time": {
+          "text": {
+            "zh-CN": "时间",
+            "en": "Time"
+          }
+        }
+      }
+    },
+    "station-2": {
+      "noun": {
+        "zh-CN": "打包",
+        "en": "Pack order"
+      },
+      "visual": {
+        "symbol": "parcels"
+      },
+      "cues": {
+        "time": {
+          "text": {
+            "zh-CN": "时间",
+            "en": "Time"
+          }
+        }
+      }
+    },
+    "guest-0": {
+      "noun": {
+        "zh-CN": "第一位顾客",
+        "en": "First customer"
+      },
+      "visual": {
+        "symbol": "customer"
+      },
+      "cues": {
+        "order": {
+          "text": {
+            "zh-CN": "这单完成了。",
+            "en": "Order ready."
+          }
+        }
+      }
+    },
+    "guest-1": {
+      "noun": {
+        "zh-CN": "第二位顾客",
+        "en": "Second customer"
+      },
+      "visual": {
+        "symbol": "customer"
+      },
+      "cues": {
+        "order": {
+          "text": {
+            "zh-CN": "这单完成了。",
+            "en": "Order ready."
+          }
+        }
+      }
+    },
+    "guest-2": {
+      "noun": {
+        "zh-CN": "第三位顾客",
+        "en": "Third customer"
+      },
+      "visual": {
+        "symbol": "customer"
+      },
+      "cues": {
+        "order": {
+          "text": {
+            "zh-CN": "这单完成了。",
+            "en": "Order ready."
+          }
+        }
+      }
+    },
+    "crew": {
+      "noun": {
+        "zh-CN": "面包师",
+        "en": "Baker"
+      },
+      "visual": {
+        "symbol": "cap"
+      }
+    }
+  }
+}

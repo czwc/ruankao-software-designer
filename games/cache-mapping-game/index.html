@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Cache 地址映射实验室 · 软考软件设计师</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="topbar">
+  <div>
+    <span class="kicker">软考软件设计师 · 计算机组成</span>
+    <h1>Cache 地址映射实验室</h1>
+    <p class="subtitle">三关练透：地址字段划分 → 块到行/组的映射 → 命中判断。先自己切分地址位、算映射，再看推导。</p>
+  </div>
+  <div class="score-box">掌握度 <b id="mastery">—</b></div>
+</header>
+<nav class="tabs">
+  <button data-view="part" class="on">① 地址划分</button>
+  <button data-view="map">② 块映射行/组</button>
+  <button data-view="hit">③ 命中判断</button>
+</nav>
+<main class="layout">
+  <div class="stage">
+    <section id="part-view" class="panel">
+      <div class="panel-head"><h2>关卡一 · 地址字段划分</h2><span id="part-progress" class="progress">第 1 / 4 题</span></div>
+      <p class="scenario" id="part-scene"></p>
+      <p class="legend">答案格式 <b>标记位/索引位/块内位</b>。按 标记 → 索引 → 块内 的顺序给出位数。</p>
+      <div id="part-choices" class="choices"></div>
+      <div class="actions">
+        <button id="part-submit" class="primary">提交答案</button>
+        <button id="part-hint">给点提示</button>
+        <button id="part-next" hidden>下一题 →</button>
+      </div>
+      <p id="part-feedback" class="feedback" aria-live="polite"></p>
+      <div id="part-derive" class="derive"></div>
+    </section>
+    <section id="map-view" class="panel" hidden>
+      <div class="panel-head"><h2>关卡二 · 块映射到行/组</h2><span id="map-progress" class="progress">第 1 / 4 题</span></div>
+      <p class="scenario" id="map-scene"></p>
+      <div id="map-choices" class="choices"></div>
+      <div class="actions">
+        <button id="map-submit" class="primary">提交答案</button>
+        <button id="map-hint">给点提示</button>
+        <button id="map-next" hidden>下一题 →</button>
+      </div>
+      <p id="map-feedback" class="feedback" aria-live="polite"></p>
+      <div id="map-derive" class="derive"></div>
+    </section>
+    <section id="hit-view" class="panel" hidden>
+      <div class="panel-head"><h2>关卡三 · 命中判断</h2><span id="hit-progress" class="progress">第 1 / 4 题</span></div>
+      <p class="scenario" id="hit-scene"></p>
+      <div id="hit-choices" class="choices"></div>
+      <div class="actions">
+        <button id="hit-submit" class="primary">提交答案</button>
+        <button id="hit-hint">给点提示</button>
+        <button id="hit-next" hidden>下一题 →</button>
+      </div>
+      <p id="hit-feedback" class="feedback" aria-live="polite"></p>
+      <div id="hit-derive" class="derive"></div>
+    </section>
+  </div>
+  <aside class="lesson">
+    <h2>考点精讲</h2>
+    <section>
+      <h3>主存地址的三个字段</h3>
+      <ul>
+        <li><b>块内地址位</b> = log₂(块大小/字节)。</li>
+        <li><b>索引位</b> = log₂(组数)，组数 = Cache行数 / 相联度。</li>
+        <li><b>标记位</b> = 地址总位数 − 索引位 − 块内位。</li>
+      </ul>
+    </section>
+    <section>
+      <h3>三种映射方式</h3>
+      <ul>
+        <li><b>直接映射</b>（相联度1）：主存块号 mod Cache行数 = 行号，冲突率最高。</li>
+        <li><b>全相联</b>：任意块可放任意行，无索引位，冲突最低但硬件最贵。</li>
+        <li><b>组相联</b>：先 mod 定组，组内任意放；组数 = 行数/相联度。</li>
+      </ul>
+    </section>
+    <section>
+      <h3>命中判断</h3>
+      <p>定位到行/组后，比较该行保存的<b>标记</b>与请求的标记：相等且有效位为 1 → 命中；否则未命中。</p>
+      <p class="warn">冲突未命中：标记不同却映射到同一行；强制未命中：该行还是空的。</p>
+    </section>
+    <section>
+      <h3>这样练才有效</h3>
+      <p>先自己写地址划分、算 mod 结果、比标记，再提交。答错不揭示答案，答对才展开完整推导。</p>
+    </section>
+  </aside>
+</main>
+<script src="rules.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

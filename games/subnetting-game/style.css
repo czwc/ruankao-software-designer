@@ -1,0 +1,55 @@
+*{box-sizing:border-box}
+:root{--bg:#101625;--panel:#1c2638;--panel2:#27344b;--line:#3b4a62;--ink:#f1f5fc;--dim:#c6d0e1;--blue:#82aaff;--mint:#6be0b0;--amber:#ffd17d;--red:#ff9a9a}
+body{margin:0;background:var(--bg);color:var(--ink);font:18px/1.55 "Segoe UI","Microsoft YaHei",sans-serif}
+main{max-width:1220px;margin:auto;padding:20px}
+header{display:flex;justify-content:space-between;gap:18px;align-items:flex-start;padding:20px;background:var(--panel);border:1px solid var(--line);border-radius:16px}
+.kicker{color:var(--blue);font-size:15px;letter-spacing:.5px}
+.subtitle{color:var(--dim);margin:6px 0 0;font-size:17px}
+.subtitle strong{color:var(--amber)}
+h1{font-size:31px;margin:6px 0}
+h2{font-size:22px;margin:0 0 12px}
+h3{font-size:18px;margin:0 0 6px;color:var(--mint)}
+p{margin:6px 0}
+.badge-chip{white-space:nowrap;background:var(--amber);color:#101625;font-weight:800;padding:10px 16px;border-radius:10px;font-size:16px}
+.goal,.panel,.lesson section{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:16px}
+.goal{display:flex;gap:14px;margin:14px 0;font-size:16px}
+.goal b{color:var(--amber);white-space:nowrap}
+.layout{display:grid;grid-template-columns:1.05fr .95fr;gap:16px;align-items:start}
+.board{display:grid;gap:14px}
+.heading{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.heading span{color:var(--dim);font-size:15px}
+.prompt{color:var(--ink);font-size:18px;background:var(--panel2);padding:12px;border-radius:10px}
+.struct{display:grid;gap:8px;margin:12px 0}
+.struct-row{display:grid;grid-template-columns:96px 1fr;gap:10px;align-items:center;padding:8px 12px;background:var(--panel2);border-radius:10px}
+.struct-row b{color:var(--dim)}
+.struct-row span{font-size:17px;font-family:Consolas,"Courier New",monospace}
+.struct-row .hl{color:var(--amber);font-weight:800;font-size:19px}
+.ask{margin:14px 0 8px;font-weight:700;font-size:18px}
+.choices{display:flex;gap:10px;flex-wrap:wrap;margin:10px 0}
+.choices.col{flex-direction:column}
+.choices button{text-align:left;color:var(--ink);background:var(--panel2);border:2px solid var(--line);border-radius:10px;padding:11px 16px;font:inherit;font-size:17px;cursor:pointer;transition:.12s}
+.choices button:hover{border-color:var(--blue)}
+.choices button.picked{background:var(--blue);color:#101625;border-color:var(--blue);font-weight:800}
+.choices button.correct{background:var(--mint)!important;color:#101625!important;border-color:var(--mint)!important;font-weight:800}
+.choices button.wrong{background:var(--red)!important;color:#3a1010!important;border-color:var(--red)!important;font-weight:800}
+.choices button.locked{cursor:default;opacity:.9}
+.actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:12px}
+button{color:var(--ink);background:var(--panel2);border:1px solid var(--line);border-radius:10px;padding:10px 16px;font:inherit;cursor:pointer}
+button.primary{background:var(--blue);color:#101625;font-weight:800}
+button:disabled{opacity:.45;cursor:default}
+.feedback{min-height:76px;padding:12px;border-radius:10px;background:var(--panel2);color:var(--dim);font-size:16px;margin-top:12px;white-space:pre-wrap}
+.feedback.ok{color:var(--mint);border-left:4px solid var(--mint)}
+.feedback.bad{color:var(--red);border-left:4px solid var(--red)}
+.feedback.hint{color:var(--amber);border-left:4px solid var(--amber)}
+.badges{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.badge{background:var(--panel2);padding:7px 11px;border-radius:8px;font-size:15px}
+.badge.good{background:var(--mint);color:#101625;font-weight:800}
+.lesson{position:sticky;top:12px;display:grid;gap:10px;max-height:calc(100vh - 24px);overflow:auto}
+.lesson h2{position:sticky;top:0;background:var(--panel);padding:4px 0 10px;z-index:1}
+.lesson p{color:var(--dim);font-size:16px}
+.lesson strong{color:var(--amber)}
+[hidden]{display:none!important}
+.tabs{display:flex;gap:8px;margin:14px 0;flex-wrap:wrap}
+.tabs button.on{background:var(--blue);color:#101625;font-weight:800}
+@media(max-width:900px){.layout{grid-template-columns:1fr}.lesson{position:static;max-height:none;overflow:visible}.lesson h2{position:static}}
+@media(max-width:540px){main{padding:10px}header{flex-direction:column}h1{font-size:26px}.goal{flex-direction:column}.struct-row{grid-template-columns:88px 1fr}}

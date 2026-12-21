@@ -1,0 +1,223 @@
+{
+  "version": 1,
+  "fill": "default",
+  "routes": [
+    {
+      "seed": 1,
+      "actions": [
+        "station-0",
+        "station-1",
+        "station-1",
+        "station-2",
+        "station-2",
+        "station-2",
+        "station-1",
+        "station-2",
+        "station-1",
+        "station-2",
+        "station-0",
+        "station-1",
+        "station-1",
+        "station-2",
+        "station-2",
+        "station-2",
+        "station-2",
+        "station-2",
+        "station-1",
+        "station-2",
+        "station-1",
+        "station-2",
+        "station-2",
+        "station-2",
+        "station-1",
+        "station-2",
+        "station-0",
+        "station-1",
+        "station-1",
+        "station-2",
+        "station-1",
+        "station-2",
+        "station-1",
+        "station-2",
+        "station-2",
+        "station-2",
+        "station-2",
+        "station-2",
+        "station-1",
+        "station-2",
+        "station-2",
+        "station-2",
+        "station-1",
+        "station-2",
+        "station-2",
+        "station-2",
+        "station-2",
+        "station-2",
+        "station-0",
+        "station-1",
+        "station-0",
+        "station-1",
+        "station-1",
+        "station-2",
+        "station-2",
+        "station-2",
+        "station-0",
+        "station-1",
+        "station-2",
+        "station-2",
+        "station-0",
+        "station-1",
+        "station-2",
+        "station-2",
+        "station-1",
+        "station-2",
+        "station-1",
+        "station-2",
+        "station-2",
+        "station-2",
+        "station-0",
+        "station-1",
+        "station-0",
+        "station-1",
+        "station-1",
+        "station-2",
+        "station-2",
+        "station-2",
+        "station-0",
+        "station-1",
+        "station-0",
+        "station-1",
+        "station-2",
+        "station-2",
+        "station-2",
+        "station-2",
+        "station-2",
+        "station-2",
+        "station-1",
+        "station-2",
+        "station-2",
+        "station-2",
+        "station-0",
+        "station-1",
+        "station-2",
+        "station-2",
+        "station-2",
+        "station-2",
+        "station-1",
+        "station-2",
+        "station-0",
+        "station-1",
+        "station-1",
+        "station-2",
+        "station-1",
+        "station-2",
+        "station-1",
+        "station-2",
+        "station-0",
+        "station-1",
+        "station-0",
+        "station-1",
+        "station-2",
+        "station-2",
+        "station-2",
+        "station-2",
+        "station-2",
+        "station-2",
+        "station-2",
+        "station-2"
+      ],
+      "cases": [
+        {
+          "phase": "opening",
+          "id": "K1",
+          "at": 0,
+          "length": 1,
+          "misread": [
+            "station-1"
+          ],
+          "control": [
+            "wait"
+          ],
+          "accept": {
+            "path": [
+              "ok"
+            ],
+            "equals": true
+          },
+          "effectPath": [
+            "part"
+          ],
+          "conditionPath": [
+            "queue",
+            0,
+            0
+          ],
+          "flip": {
+            "key": "stationOffset",
+            "value": 1
+          }
+        },
+        {
+          "phase": "rush",
+          "id": "K1",
+          "at": 6,
+          "length": 1,
+          "misread": [
+            "station-2"
+          ],
+          "control": [
+            "wait"
+          ],
+          "accept": {
+            "path": [
+              "ok"
+            ],
+            "equals": true
+          },
+          "effectPath": [
+            "part"
+          ],
+          "conditionPath": [
+            "queue",
+            0,
+            0
+          ],
+          "flip": {
+            "key": "stationOffset",
+            "value": 1
+          }
+        },
+        {
+          "phase": "closing",
+          "id": "K1",
+          "at": 24,
+          "length": 1,
+          "misread": [
+            "station-2"
+          ],
+          "control": [
+            "wait"
+          ],
+          "accept": {
+            "path": [
+              "ok"
+            ],
+            "equals": true
+          },
+          "effectPath": [
+            "part"
+          ],
+          "conditionPath": [
+            "queue",
+            0,
+            0
+          ],
+          "flip": {
+            "key": "stationOffset",
+            "value": 1
+          }
+        }
+      ]
+    }
+  ]
+}

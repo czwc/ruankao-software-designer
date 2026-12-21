@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>哈夫曼树实验室 · 软考软件设计师</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="topbar">
+  <div>
+    <span class="kicker">软考软件设计师 · 数据结构</span>
+    <h1>哈夫曼树实验室</h1>
+    <p class="subtitle">三关练透：合并步骤 → 带权路径长度 WPL → 编码长度。先自己每次取两个最小权值合并，再提交看推导。</p>
+  </div>
+  <div class="score-box">掌握度 <b id="mastery">—</b></div>
+</header>
+<nav class="tabs">
+  <button data-view="wpl" class="on">① 合并步骤</button>
+  <button data-view="merge">② 带权路径长度</button>
+  <button data-view="code">③ 编码长度</button>
+</nav>
+<main class="layout">
+  <div class="stage">
+    <section id="wpl-view" class="panel">
+      <div class="panel-head"><h2>关卡一 · 合并步骤</h2><span id="wpl-progress" class="progress">第 1 / 3 题</span></div>
+      <p class="scenario" id="wpl-scene"></p>
+      <div id="wpl-choices" class="choices"></div>
+      <div class="actions">
+        <button id="wpl-submit" class="primary">提交答案</button>
+        <button id="wpl-hint">给点提示</button>
+        <button id="wpl-next" hidden>下一题 →</button>
+      </div>
+      <p id="wpl-feedback" class="feedback" aria-live="polite"></p>
+      <div id="wpl-derive" class="derive"></div>
+    </section>
+    <section id="merge-view" class="panel" hidden>
+      <div class="panel-head"><h2>关卡二 · 带权路径长度 WPL</h2><span id="merge-progress" class="progress">第 1 / 3 题</span></div>
+      <p class="scenario" id="merge-scene"></p>
+      <div id="merge-choices" class="choices"></div>
+      <div class="actions">
+        <button id="merge-submit" class="primary">提交答案</button>
+        <button id="merge-hint">给点提示</button>
+        <button id="merge-next" hidden>下一题 →</button>
+      </div>
+      <p id="merge-feedback" class="feedback" aria-live="polite"></p>
+      <div id="merge-derive" class="derive"></div>
+    </section>
+    <section id="code-view" class="panel" hidden>
+      <div class="panel-head"><h2>关卡三 · 编码长度</h2><span id="code-progress" class="progress">第 1 / 3 题</span></div>
+      <p class="scenario" id="code-scene"></p>
+      <div id="code-choices" class="choices"></div>
+      <div class="actions">
+        <button id="code-submit" class="primary">提交答案</button>
+        <button id="code-hint">给点提示</button>
+        <button id="code-next" hidden>下一题 →</button>
+      </div>
+      <p id="code-feedback" class="feedback" aria-live="polite"></p>
+      <div id="code-derive" class="derive"></div>
+    </section>
+  </div>
+  <aside class="lesson">
+    <h2>考点精讲</h2>
+    <section>
+      <h3>哈夫曼树构造</h3>
+      <p>给定 n 个带权叶子，<b>每次选权值最小的两棵树合并</b>成一棵新树（权为两者之和），重复到只剩一棵。权值大的叶子离根近。</p>
+    </section>
+    <section>
+      <h3>带权路径长度 WPL</h3>
+      <ul>
+        <li><b>WPL</b> = Σ（每个叶子权值 × 到根的路径长度）。</li>
+        <li>快捷算法：<b>WPL = 所有内部结点权值之和</b>（即每次合并产生的新权值相加）。</li>
+      </ul>
+      <p class="warn">哈夫曼树的 WPL 最小，因此编码总长度最短，用于数据压缩。</p>
+    </section>
+    <section>
+      <h3>哈夫曼编码</h3>
+      <ul>
+        <li>左分支记 0、右分支记 1（或反之），根到叶的 01 串即该字符编码。</li>
+        <li>某字符<b>编码长度 = 它的路径长度 = 深度</b>。</li>
+        <li>编码是<b>前缀码</b>：任一编码都不是另一个的前缀，译码无歧义。</li>
+      </ul>
+    </section>
+    <section>
+      <h3>这样练才有效</h3>
+      <p>每步都亲手把当前权值排序、取最小两个合并。答错不揭示答案，答对才给出全部合并序列与 WPL 推导。</p>
+    </section>
+  </aside>
+</main>
+<script src="rules.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

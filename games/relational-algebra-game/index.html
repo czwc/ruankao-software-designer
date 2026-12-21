@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>关系代数实验室 · 软考软件设计师</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="topbar">
+  <div>
+    <span class="kicker">软考软件设计师 · 数据库</span>
+    <h1>关系代数实验室</h1>
+    <p class="subtitle">三关练透：选择 σ → 投影 π → 连接 ⋈。关系代数答案全部由引擎实时算出，先在草稿上写出结果再提交。</p>
+  </div>
+  <div class="score-box">掌握度 <b id="mastery">—</b></div>
+</header>
+<nav class="tabs">
+  <button data-view="select" class="on">① 选择 σ</button>
+  <button data-view="project">② 投影 π</button>
+  <button data-view="join">③ 连接 ⋈</button>
+</nav>
+<main class="layout">
+  <div class="stage">
+    <section id="select-view" class="panel">
+      <div class="panel-head"><h2>关卡一 · 选择运算</h2><span id="select-progress" class="progress">第 1 / 3 题</span></div>
+      <p class="scenario" id="select-scene"></p>
+      <div id="select-choices" class="choices"></div>
+      <div class="actions">
+        <button id="select-submit" class="primary">提交答案</button>
+        <button id="select-hint">给点提示</button>
+        <button id="select-next" hidden>下一题 →</button>
+      </div>
+      <p id="select-feedback" class="feedback" aria-live="polite"></p>
+      <div id="select-derive" class="derive"></div>
+    </section>
+    <section id="project-view" class="panel" hidden>
+      <div class="panel-head"><h2>关卡二 · 投影运算</h2><span id="project-progress" class="progress">第 1 / 3 题</span></div>
+      <p class="scenario" id="project-scene"></p>
+      <div id="project-choices" class="choices"></div>
+      <div class="actions">
+        <button id="project-submit" class="primary">提交答案</button>
+        <button id="project-hint">给点提示</button>
+        <button id="project-next" hidden>下一题 →</button>
+      </div>
+      <p id="project-feedback" class="feedback" aria-live="polite"></p>
+      <div id="project-derive" class="derive"></div>
+    </section>
+    <section id="join-view" class="panel" hidden>
+      <div class="panel-head"><h2>关卡三 · 连接运算</h2><span id="join-progress" class="progress">第 1 / 2 题</span></div>
+      <p class="scenario" id="join-scene"></p>
+      <div id="join-choices" class="choices"></div>
+      <div class="actions">
+        <button id="join-submit" class="primary">提交答案</button>
+        <button id="join-hint">给点提示</button>
+        <button id="join-next" hidden>下一题 →</button>
+      </div>
+      <p id="join-feedback" class="feedback" aria-live="polite"></p>
+      <div id="join-derive" class="derive"></div>
+    </section>
+  </div>
+  <aside class="lesson">
+    <h2>考点精讲 · 关系代数</h2>
+    <section>
+      <h3>参与运算的关系</h3>
+      <p><b>学生 S</b>(Sno, Sname, Age)：S1张三20、S2李四19、S3王五21、S4赵六19</p>
+      <p><b>选课 SC</b>(Sno, Cno, Grade)：S1C1=90、S1C2=85、S2C1=70、S3C2=95</p>
+    </section>
+    <section>
+      <h3>选择 σ（水平方向筛行）</h3>
+      <p>σ<sub>条件</sub>(R) 挑出<b>满足条件元组</b>，结果属性不变、行数可能减少。条件用列比较，如 Age&gt;19。</p>
+    </section>
+    <section>
+      <h3>投影 π（垂直方向选列）</h3>
+      <p>π<sub>列</sub>(R) 只保留指定列，并<b>自动去除重复元组</b>。这是投影与选择的关键区别。</p>
+      <p class="warn">投影后一定要去重！同为 19 岁的两行投影后只剩一个 (19)。</p>
+    </section>
+    <section>
+      <h3>连接 ⋈</h3>
+      <p>按同名列（如 Sno）相等把两个关系的元组拼接，输出姓名字段时得到"姓名—成绩"对。</p>
+    </section>
+    <section>
+      <h3>这样练才有效</h3>
+      <p>选择先圈行、投影先划列、连接先配对。答错不揭示答案，答对才展开计算结果。</p>
+    </section>
+  </aside>
+</main>
+<script src="rules.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

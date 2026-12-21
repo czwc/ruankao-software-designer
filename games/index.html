@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>软考软件设计师 · 交互练习场</title>
+<link rel="stylesheet" href="hub.css">
+</head>
+<body>
+<div class="aurora" aria-hidden="true"><span></span><span></span><span></span></div>
+
+<header class="masthead">
+  <div class="wrap head-inner">
+    <div class="brand">
+      <div class="brand-mark" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none"><path d="M12 2 3 7l9 5 9-5-9-5Z"/><path d="m3 12 9 5 9-5"/><path d="m3 17 9 5 9-5"/></svg>
+      </div>
+      <div>
+        <div class="brand-kicker">SOFTWARE DESIGNER · INTERACTIVE LAB</div>
+        <div class="brand-name">软考软件设计师 · 交互练习场</div>
+      </div>
+    </div>
+    <div class="head-badge"><span class="dot"></span> 练习闭环 · 先作答后揭晓</div>
+  </div>
+</header>
+
+<main class="wrap">
+  <section class="hero">
+    <div class="hero-copy">
+      <h1>把考点，<em>玩明白</em></h1>
+      <p class="lede">29 个专题入口，覆盖软考软件设计师的多类知识点。新增“数制与编码基础关”“程序跟踪与复杂度基础关”“软件测试设计实验室”及“SQL 查询与调试实验室”，从课程前置地基开始闯关；设计模式、UML、自动机、LL(1) 与 B树关卡已支持错题订正和本轮回顾。练习完成不等于掌握，仍需延迟测验和新题迁移验证。</p>
+      <div class="hero-actions">
+        <a class="btn-primary" href="#games">开始练习 <svg viewBox="0 0 24 24" fill="none"><path d="M5 12h14m-6-6 6 6-6 6"/></svg></a>
+        <a class="course-link" href="course-plan.html">查看闯关课程大纲 →</a>
+        <span class="hero-hint">任选一关 · 无需登录 · 进度自动保存在本机</span>
+      </div>
+    </div>
+    <div class="stats" id="stats">
+      <div class="stat"><b data-count="29">0</b><span>款游戏入口</span></div>
+      <div class="stat"><b data-count="8">0</b><span>大科目</span></div>
+      <div class="stat"><b data-count="316">0</b><span>+ 道已标注练习</span></div>
+      <div class="stat"><b>持续</b><span>优化学习效果</span></div>
+    </div>
+  </section>
+
+  <section class="toolbar" id="games">
+    <div class="filters" id="filters"></div>
+    <div class="search">
+      <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+      <input id="q" type="search" placeholder="搜索游戏或知识点…" autocomplete="off" aria-label="搜索游戏或知识点">
+    </div>
+  </section>
+
+  <section class="grid" id="grid" aria-live="polite"></section>
+
+  <p class="empty" id="empty" hidden>没有匹配的游戏，换个关键词试试。</p>
+
+  <section class="method">
+    <div class="method-head">
+      <span class="method-kicker">WHY IT WORKS</span>
+      <h2>每一关，都是同一个练习闭环</h2>
+    </div>
+    <div class="method-steps">
+      <div class="mstep"><span class="mnum">01</span><h3>先自己作答</h3><p>看题面、读操作序列或调度，自己算出答案再提交，不给你偷看提示。</p></div>
+      <div class="mstep"><span class="mnum">02</span><h3>先纠错再前进</h3><p>错题保留并给线索，修正后继续；首次正确率与订正表现分开理解。</p></div>
+      <div class="mstep"><span class="mnum">03</span><h3>答对讲推理</h3><p>答对后展示关键推理与易混点；提示和解析用于学习，不把一次答对当作掌握证明。</p></div>
+      <div class="mstep"><span class="mnum">04</span><h3>完成后再验迁移</h3><p>本页正确率只说明本轮表现；隔日回忆与新情境独立解题才是更强的掌握证据。</p></div>
+    </div>
+  </section>
+</main>
+
+<footer class="foot">
+  <div class="wrap foot-inner">
+    <span>软考软件设计师 · 交互练习场</span>
+    <span>答案由算法实时计算 · 进度仅保存在本机浏览器</span>
+  </div>
+</footer>
+
+<script src="hub.js"></script>
+</body>
+</html>

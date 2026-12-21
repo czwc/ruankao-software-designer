@@ -445,6 +445,18 @@ td { color: var(--text-2); }
 .hl.good { background: rgba(52,201,138,.15); color: var(--green); }
 .hl.bad { background: rgba(255,92,114,.15); color: var(--red); }
 
+/* 重点字眼自动高亮（核心术语记忆锚点） */
+mark.term-hl {
+  background: rgba(255,183,3,.26);
+  color: inherit;
+  padding: 0 4px;
+  border-radius: 4px;
+  font-weight: 700;
+  box-decoration-break: clone;
+  -webkit-box-decoration-break: clone;
+}
+body.light mark.term-hl { background: rgba(255,183,3,.40); }
+
 .kp-list { display: flex; flex-direction: column; gap: 8px; }
 .kp-item {
   display: flex; align-items: flex-start; gap: 10px; font-size: 13px;

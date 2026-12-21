@@ -1,0 +1,100 @@
+{
+  "id": "page-replacement-game",
+  "title": "页面置换实验室",
+  "subtitle": "Page Replacement Lab",
+  "version": "0.1.0",
+  "engine": "plain",
+  "genre": "资源调度决策",
+  "workflow": "scheduling-puzzle",
+  "entry": "game/index.html",
+  "domain": "操作系统·存储管理",
+  "knowledgeGoal": "在缺页时选择淘汰页，使缺页次数逼近 OPT 理论最优，理解 FIFO/LRU/OPT 的规则差异。",
+  "minutes": 5,
+  "viewport": { "width": 1040, "height": 900 },
+  "platforms": ["desktop", "phone"],
+  "orientation": "any",
+  "look": {
+    "style": "flat",
+    "dimension": "2d",
+    "stylisation": "Memory Scheduler",
+    "camera": "Orthogonal dashboard with a reference-string track above memory frames",
+    "palette": ["#6a97ff", "#4ade9f", "#ffc061", "#ff8296", "#b388ff", "#4fd3e0", "#e0e6f5"],
+    "conceit": "memory-lab"
+  },
+  "claims": { "knowledge": true, "agents": false },
+  "art": {
+    "line": "code",
+    "staging": {
+      "grounding": "not-applicable",
+      "reason": "Abstract dashboard of frames and a reference-string track; no grounded actors, painted contacts or spatial cast."
+    }
+  },
+  "anim": {
+    "cases": [
+      { "id": "opening-advance", "seed": 1, "prefix": [], "action": "advance" },
+      { "id": "fault-evict", "seed": 1, "prefix": ["load", "load", "load"], "action": "evict-0" }
+    ]
+  },
+  "notext": { "textDriven": false, "endings": "single" },
+  "world": { "layout": "spatial" },
+  "ux": { "consequences": "reaction" },
+  "onboarding": { "firstAction": "load" },
+  "firstlook": {
+    "zh-CN": {
+      "about": ["页面置换实验室", "内存调度员", "缺页时选择淘汰哪一页"],
+      "goal": ["让缺页次数接近 OPT 理论最优。"],
+      "firstAction": ["开始调度", "第一个按钮"],
+      "confirmed": ["页面状态已更新。"],
+      "nextAction": ["淘汰页框", "在缺页时选择"]
+    },
+    "en": {
+      "about": ["Page Replacement Lab", "Memory scheduler", "Choose which page to evict on a fault"],
+      "goal": ["Keep faults close to the OPT optimum."],
+      "firstAction": ["Start scheduling", "the first button"],
+      "confirmed": ["Page state updated."],
+      "nextAction": ["Evict a frame", "on a page fault"]
+    }
+  },
+  "runCard": {
+    "copy": {
+      "zh-CN": {
+        "title": "页面置换实验室",
+        "description": "缺页时选择淘汰哪一页，逼近 OPT 理论最优，对比 LRU 与 FIFO。",
+        "success": "达标局数",
+        "policies": {
+          "random": "遇到淘汰时随机选一个页框。",
+          "informed": "按 OPT 规则淘汰未来最晚使用、或以后不再使用的页。"
+        }
+      },
+      "en": {
+        "title": "Page Replacement Lab",
+        "description": "Choose which page to evict on a fault, approach OPT and compare with LRU and FIFO.",
+        "success": "Runs meeting target",
+        "policies": {
+          "random": "Picks a random frame when an eviction is required.",
+          "informed": "Uses OPT: evict the page used farthest in the future or never again."
+        }
+      }
+    }
+  },
+  "i18n": {
+    "default": "zh-CN",
+    "locales": ["zh-CN", "en"],
+    "dir": "game/i18n",
+    "viewports": { "phone": { "width": 390, "height": 844, "dpr": 3 } }
+  },
+  "baselines": { "informed": "agents/informed.mjs" },
+  "inputWitness": {
+    "version": 2,
+    "cases": [
+      {
+        "id": "first-input",
+        "seed": 12345,
+        "events": [
+          { "kind": "click", "target": "[data-ga-action]" }
+        ],
+        "expect": { "source": "state", "path": ["i"], "atLeast": 1 }
+      }
+    ]
+  }
+}

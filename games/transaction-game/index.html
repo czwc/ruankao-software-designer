@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>事务与并发控制实验室 · 软考软件设计师</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="topbar">
+  <div>
+    <span class="kicker">软考软件设计师 · 数据库</span>
+    <h1>事务与并发控制实验室</h1>
+    <p class="subtitle">四关练透：ACID 与隔离级别 → 并发异常识别 → 冲突可串行化 → 两段锁协议。先自己判断，再看推理。</p>
+  </div>
+  <div class="score-box">掌握度 <b id="mastery">—</b></div>
+</header>
+
+<nav class="tabs">
+  <button data-view="acid" class="on">① ACID / 隔离级别</button>
+  <button data-view="anomaly">② 并发异常</button>
+  <button data-view="serial">③ 冲突可串行化</button>
+  <button data-view="lock">④ 两段锁协议</button>
+</nav>
+
+<main class="layout">
+  <div class="stage">
+
+    <!-- 第一关 -->
+    <section id="acid-view" class="panel">
+      <div class="panel-head"><h2>关卡一 · ACID 与隔离级别</h2><span id="acid-progress" class="progress">第 1 / 8 题</span></div>
+      <p class="scenario" id="acid-scene"></p>
+      <p class="ask" id="acid-ask"></p>
+      <div id="acid-choices" class="choices"></div>
+      <div class="actions">
+        <button id="acid-submit" class="primary">提交答案</button>
+        <button id="acid-hint">给点提示</button>
+        <button id="acid-next" hidden>下一题 →</button>
+      </div>
+      <p id="acid-feedback" class="feedback" aria-live="polite"></p>
+    </section>
+
+    <!-- 第二关 -->
+    <section id="anomaly-view" class="panel" hidden>
+      <div class="panel-head"><h2>关卡二 · 并发异常识别</h2><span id="anomaly-progress" class="progress">第 1 / 4 题</span></div>
+      <p class="scenario" id="anomaly-note"></p>
+      <div class="schedule" id="anomaly-schedule"></div>
+      <div id="anomaly-choices" class="choices"></div>
+      <div class="actions">
+        <button id="anomaly-submit" class="primary">提交答案</button>
+        <button id="anomaly-hint">给点提示</button>
+        <button id="anomaly-next" hidden>下一题 →</button>
+      </div>
+      <p id="anomaly-feedback" class="feedback" aria-live="polite"></p>
+      <div id="anomaly-derive" class="derive"></div>
+    </section>
+
+    <!-- 第三关 -->
+    <section id="serial-view" class="panel" hidden>
+      <div class="panel-head"><h2>关卡三 · 冲突可串行化</h2><span id="serial-progress" class="progress">第 1 / 3 题</span></div>
+      <p class="scenario" id="serial-note"></p>
+      <div class="schedule" id="serial-schedule"></div>
+      <p class="legend">读 r、写 w；下标表示事务号，如 r1(A) 是 T1 读 A。<b>冲突</b>：不同事务访问同一数据且至少一个是写。</p>
+      <div id="serial-choices" class="choices"></div>
+      <div class="actions">
+        <button id="serial-submit" class="primary">提交答案</button>
+        <button id="serial-hint">给点提示</button>
+        <button id="serial-next" hidden>下一题 →</button>
+      </div>
+      <p id="serial-feedback" class="feedback" aria-live="polite"></p>
+      <div id="serial-derive" class="derive"></div>
+    </section>
+
+    <!-- 第四关 -->
+    <section id="lock-view" class="panel" hidden>
+      <div class="panel-head"><h2>关卡四 · 两段锁协议</h2><span id="lock-progress" class="progress">第 1 / 4 题</span></div>
+      <p class="scenario" id="lock-note"></p>
+      <div class="schedule" id="lock-schedule"></div>
+      <p class="legend">SL=共享锁，XL=排他锁，UL=解锁；下标为事务号。<b>2PL</b>：所有加锁在前、所有解锁在后，两个阶段不交叉。</p>
+      <div id="lock-choices" class="choices"></div>
+      <div class="actions">
+        <button id="lock-submit" class="primary">提交答案</button>
+        <button id="lock-hint">给点提示</button>
+        <button id="lock-next" hidden>下一题 →</button>
+      </div>
+      <p id="lock-feedback" class="feedback" aria-live="polite"></p>
+      <div id="lock-derive" class="derive"></div>
+    </section>
+
+  </div>
+
+  <!-- 常驻精讲 -->
+  <aside class="lesson">
+    <h2>考点精讲</h2>
+
+    <section>
+      <h3>事务的 ACID 特性</h3>
+      <ul>
+        <li><b>原子性 A</b>：事务是不可分割单位，要么全做要么全不做，失败则回滚。</li>
+        <li><b>一致性 C</b>：事务前后数据库都处于一致状态，不破坏完整性约束。</li>
+        <li><b>隔离性 I</b>：并发事务互不干扰，效果如同串行执行。</li>
+        <li><b>持久性 D</b>：事务提交后修改永久保存，故障也不丢失。</li>
+      </ul>
+      <p class="warn">口诀：<b>A 全做全不做，C 前后都合法，I 并发不串扰，D 提交不丢失</b>。</p>
+    </section>
+
+    <section>
+      <h3>四类并发异常（隔离性被破坏）</h3>
+      <ul>
+        <li><b>丢失更新</b>：两个事务都基于旧值改写同一数据，后写覆盖先写，先写的更新丢失。</li>
+        <li><b>脏读</b>：读到了另一个事务<b>未提交</b>、且最终回滚的数据。</li>
+        <li><b>不可重复读</b>：同一事务两次读<b>同一行</b>，中间被别人<b>修改并提交</b>，结果不同。</li>
+        <li><b>幻读</b>：同一事务两次按条件查询，中间被别人<b>插入新行并提交</b>，行数变化。</li>
+      </ul>
+      <p class="warn">辨析：<b>不可重复读针对"改"，幻读针对"增/删"</b>；脏读读的是未提交数据，不可重复读读的是已提交数据。</p>
+    </section>
+
+    <section>
+      <h3>四级隔离级别（SQL 标准）</h3>
+      <p>由低到高，能避免的异常逐级增多：</p>
+      <ul>
+        <li><b>READ UNCOMMITTED</b> 读未提交：三类异常都可能发生。</li>
+        <li><b>READ COMMITTED</b> 读已提交：避免脏读，仍有不可重复读、幻读。</li>
+        <li><b>REPEATABLE READ</b> 可重复读：避免脏读、不可重复读，仍有幻读。</li>
+        <li><b>SERIALIZABLE</b> 可串行化：避免全部三类，并发度最低。</li>
+      </ul>
+    </section>
+
+    <section>
+      <h3>冲突可串行化（判定算法）</h3>
+      <p><b>冲突操作</b>：不同事务访问同一数据项，且至少一个写。</p>
+      <p><b>优先图法</b>：对每个冲突操作对，若 Ti 的操作排在 Tj 之前，就画边 Ti → Tj。然后做<b>拓扑排序</b>：</p>
+      <ul>
+        <li>图<b>无环</b> → 冲突可串行化，拓扑序就是一个等价的串行调度。</li>
+        <li>图<b>有环</b> → 不可串行化。</li>
+      </ul>
+      <p class="warn">冲突可串行化是<b>充分条件</b>：满足一定可串行化，但不满足有时也可能可串行化（软考一般考冲突可串行化）。</p>
+    </section>
+
+    <section>
+      <h3>两段锁协议 2PL</h3>
+      <p>事务的加锁和解锁分两个阶段：</p>
+      <ul>
+        <li><b>增长阶段</b>：只能申请锁，不能释放任何锁。</li>
+        <li><b>收缩阶段</b>：只能释放锁，不能再申请任何锁。</li>
+      </ul>
+      <p>判定关键：<b>第一个解锁之后，不能再出现加锁</b>，否则违反 2PL。</p>
+      <p class="warn">遵守 2PL 的调度<b>一定可串行化</b>；但 2PL <b>可能产生死锁</b>（与死锁关卡的封锁呼应）。</p>
+    </section>
+
+    <section>
+      <h3>这样练才有效</h3>
+      <p>每关<b>先自己判断再提交</b>：异常题看操作序列里谁读了未提交值、谁改了同一行；串行化题自己在草稿上画优先图找环；2PL 题找"第一个解锁"再看后面有没有加锁。答错时不揭示答案，先给提示让你重新想。</p>
+    </section>
+
+  </aside>
+</main>
+
+<script src="rules.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

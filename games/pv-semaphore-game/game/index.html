@@ -1,0 +1,184 @@
+<!doctype html>
+<html lang="zh-CN" data-pack="pv-semaphore" data-ga-flow="off">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="scene.css">
+  <title>PV 协同实验室</title>
+</head>
+<body>
+  <main data-ga-world data-ga-art-stage id="stage">
+    <header id="mast" data-ga-hud>
+      <div class="toprow">
+        <div class="brand">
+          <span id="kicker" class="kicker"></span>
+          <h1 id="title" data-ga-copy="title"></h1>
+          <p id="about" class="about"></p>
+        </div>
+        <div class="toggles">
+          <button type="button" class="icon-btn" id="pause" data-ga-ui="pause" aria-label="pause">Ⅱ</button>
+          <button type="button" class="icon-btn" data-ga-locale-switch id="locale" aria-label="language"></button>
+          <button type="button" class="icon-btn" id="howto-btn" aria-label="help">?</button>
+        </div>
+      </div>
+      <p class="goal" id="goal-line" data-ga-goal><span id="goal-text"></span><b id="target-val"></b></p>
+    </header>
+
+    <div class="layout">
+      <!-- 左栏：游戏推演区 -->
+      <section id="board" class="board">
+        <div class="panel sem-panel">
+          <h2 id="lbl-sem"></h2>
+          <div class="sems">
+            <div class="sem" id="sem-empty-box">
+              <div class="sem-name">empty <small id="sem-empty-cn"></small></div>
+              <div class="sem-val" id="sem-empty" data-ga-meter>3</div>
+              <div class="sem-note" id="sem-empty-note"></div>
+            </div>
+            <div class="sem" id="sem-full-box">
+              <div class="sem-name">full <small id="sem-full-cn"></small></div>
+              <div class="sem-val" id="sem-full" data-ga-meter>0</div>
+              <div class="sem-note" id="sem-full-note"></div>
+            </div>
+            <div class="sem" id="sem-mutex-box">
+              <div class="sem-name">mutex <small id="sem-mutex-cn"></small></div>
+              <div class="sem-val" id="sem-mutex" data-ga-meter>1</div>
+              <div class="sem-note" id="sem-mutex-note"></div>
+            </div>
+          </div>
+          <div class="sem-eq" id="sem-eq"></div>
+        </div>
+
+        <div class="panel buffer-panel">
+          <h2 id="lbl-buffer"></h2>
+          <div id="buffer" class="buffer" data-ga-world-surface></div>
+        </div>
+
+        <div class="panel prog-panel">
+          <h2 id="lbl-prog"></h2>
+          <div class="proc" id="proc-producer">
+            <div class="proc-head"><span class="proc-badge prod">P</span><span id="prod-name"></span><span class="proc-state" id="prod-state"></span></div>
+            <ol class="steps" id="steps-producer"></ol>
+          </div>
+          <div class="proc" id="proc-consumer">
+            <div class="proc-head"><span class="proc-badge cons">C</span><span id="cons-name"></span><span class="proc-state" id="cons-state"></span></div>
+            <ol class="steps" id="steps-consumer"></ol>
+          </div>
+        </div>
+
+        <div class="panel decision-panel">
+          <div id="decision" class="decision"></div>
+          <div class="activity" id="activity" data-ga-feedback aria-live="polite"></div>
+        </div>
+
+        <div class="panel stats-panel" data-ga-hud="critical">
+          <div class="stat"><span id="lbl-consumed"></span><b id="stat-consumed" data-ga-meter>0</b></div>
+          <div class="stat"><span id="lbl-mistakes"></span><b id="stat-mistakes" data-ga-meter>0</b></div>
+          <div class="stat"><span id="lbl-steps"></span><b id="stat-steps" data-ga-meter>0</b></div>
+          <div class="progress"><div id="progress-fill" data-ga-meter></div></div>
+        </div>
+      </section>
+
+      <!-- 右栏：常驻精讲面板（把知识点写进游戏页面） -->
+      <aside id="lesson" class="lesson" data-ga-lesson>
+        <div class="lesson-head">
+          <span class="lesson-seal" aria-hidden="true">§</span>
+          <h2 id="lesson-title"></h2>
+          <p id="lesson-sub"></p>
+        </div>
+
+        <section class="lesson-card" data-lesson="sem">
+          <h3 id="ls-sem-h"></h3>
+          <p id="ls-sem-p"></p>
+          <div class="tri">
+            <div><b>S &gt; 0</b><span id="ls-tri-pos"></span></div>
+            <div><b>S = 0</b><span id="ls-tri-zero"></span></div>
+            <div><b>S &lt; 0</b><span id="ls-tri-neg"></span></div>
+          </div>
+        </section>
+
+        <section class="lesson-card" data-lesson="pv">
+          <h3 id="ls-pv-h"></h3>
+          <p class="ln"><b class="tag-p">P(S)</b><span id="ls-p"></span></p>
+          <p class="ln"><b class="tag-v">V(S)</b><span id="ls-v"></span></p>
+          <p class="ln"><b class="tag-a" id="ls-atomic-tag">原子</b><span id="ls-atomic"></span></p>
+        </section>
+
+        <section class="lesson-card" data-lesson="program">
+          <h3 id="ls-prog-h"></h3>
+          <div class="code-prog">
+            <div class="code-line" data-step="producer-0"><span class="c-i">1</span><code>P(empty)</code></div>
+            <div class="code-line" data-step="producer-1"><span class="c-i">2</span><code>P(mutex)</code></div>
+            <div class="code-line" data-step="producer-2"><span class="c-i">3</span><code data-code="put">放入产品</code></div>
+            <div class="code-line" data-step="producer-3"><span class="c-i">4</span><code>V(mutex)</code></div>
+            <div class="code-line" data-step="producer-4"><span class="c-i">5</span><code>V(full)</code></div>
+          </div>
+          <div class="code-prog">
+            <div class="code-line" data-step="consumer-0"><span class="c-i">1</span><code>P(full)</code></div>
+            <div class="code-line" data-step="consumer-1"><span class="c-i">2</span><code>P(mutex)</code></div>
+            <div class="code-line" data-step="consumer-2"><span class="c-i">3</span><code data-code="get">取出产品</code></div>
+            <div class="code-line" data-step="consumer-3"><span class="c-i">4</span><code>V(mutex)</code></div>
+            <div class="code-line" data-step="consumer-4"><span class="c-i">5</span><code>V(empty)</code></div>
+          </div>
+        </section>
+
+        <section class="lesson-card key-card" data-lesson="key">
+          <h3 id="ls-key-h"></h3>
+          <p id="ls-key-1"></p>
+          <p id="ls-key-2"></p>
+          <p id="ls-key-3"></p>
+        </section>
+
+        <section class="lesson-card live-card" data-lesson="live">
+          <h3 id="ls-live-h"></h3>
+          <p id="ls-live-body"></p>
+        </section>
+      </aside>
+    </div>
+
+    <section id="ready" class="overlay" role="dialog" aria-modal="true">
+      <div class="card">
+        <span class="seal" aria-hidden="true">◫</span>
+        <h2 data-ga-copy="title"></h2>
+        <p class="subtitle" data-ga-copy="subtitle"></p>
+        <p id="ready-goal" class="goal" data-ga-goal></p>
+        <button type="button" class="action primary big" data-primary data-ga-ui="start" id="start"></button>
+      </div>
+    </section>
+
+    <section id="result" class="result-overlay" hidden>
+      <div class="card">
+        <h2 id="result-title"></h2>
+        <p id="result-cause" data-ga-cause></p>
+        <div id="result-rows" class="result-rows"></div>
+        <p id="result-extra" class="result-extra"></p>
+        <button type="button" class="action primary big" data-ga-ui="restart" id="end-restart"></button>
+      </div>
+    </section>
+
+    <section id="end" hidden>
+      <button type="button" id="restart" data-ga-ui="reset"></button>
+    </section>
+
+    <section id="menu" class="overlay" role="dialog" aria-modal="true" hidden>
+      <div class="card">
+        <h2 id="paused-title"></h2>
+        <button type="button" class="action primary big" data-ga-ui="resume" id="resume"></button>
+        <button type="button" class="action big" data-ga-ui="reset" id="reset"></button>
+      </div>
+    </section>
+
+    <section id="howto" class="overlay" role="dialog" aria-modal="true" hidden>
+      <div class="card">
+        <h2 id="howto-title"></h2>
+        <p id="howto-body"></p>
+        <button type="button" class="action primary" id="howto-close"></button>
+      </div>
+    </section>
+  </main>
+  <script src="ga-kernel.js"></script>
+  <script src="rules.js"></script>
+  <script type="module" src="shell.js"></script>
+</body>
+</html>

@@ -1,0 +1,128 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>函数依赖与范式 · 软考数据库实验室</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main>
+<header>
+  <div>
+    <span class="kicker">软考软件设计师 · 数据库重点难点</span>
+    <h1>函数依赖与范式实验室</h1>
+    <p class="subtitle">三关：范式判定、属性闭包、候选码求解。玩法是<strong>先自己作答，再看为什么</strong>——不是点下一步看动画。</p>
+  </div>
+  <span class="badge-chip">先判断 · 后揭晓</span>
+</header>
+
+<section class="goal"><b>怎么练</b><span>每关先让你自己选答案，提交后逐条讲原因；答错会指出你卡在哪一步，而不是只说“错了”。</span></section>
+
+<nav class="tabs">
+  <button data-view="nf" class="on">范式判定</button>
+  <button data-view="cl">属性闭包</button>
+  <button data-view="ky">候选码</button>
+</nav>
+
+<!-- ============ 关卡一：范式判定 ============ -->
+<div id="nf-view" class="layout">
+  <section class="board">
+    <div class="panel">
+      <div class="heading"><h2>判断最高范式</h2><span id="nf-progress">第 1 / 5 题</span></div>
+      <p class="case-note" id="nf-note"></p>
+      <div class="struct">
+        <div class="struct-row"><b>关系模式</b><span id="nf-attrs"></span></div>
+        <div class="struct-row"><b>函数依赖 F</b><span id="nf-fd"></span></div>
+      </div>
+      <p class="ask">这个关系模式最高满足第几范式？</p>
+      <div class="choices" id="nf-choices">
+        <button data-nf="1NF">1NF</button>
+        <button data-nf="2NF">2NF</button>
+        <button data-nf="3NF">3NF</button>
+        <button data-nf="BCNF">BCNF</button>
+      </div>
+      <div class="actions">
+        <button id="nf-submit" class="primary">提交答案</button>
+        <button id="nf-hint">给点提示</button>
+        <button id="nf-next" hidden>下一题</button>
+      </div>
+      <p id="nf-feedback" class="feedback" aria-live="polite"></p>
+      <div id="nf-result" class="badges"></div>
+    </div>
+  </section>
+  <aside class="lesson">
+    <h2>考点精讲｜四级范式</h2>
+    <section><h3>先分清：主属性 / 非主属性</h3><p>出现在<strong>任何一个候选码</strong>里的属性叫<strong>主属性</strong>，其余是<strong>非主属性</strong>。判断 2NF、3NF 只看非主属性；判断 BCNF 要看所有属性。这是最容易混淆的第一步。</p></section>
+    <section><h3>1NF · 原子性</h3><p>每个属性都是不可再分的原子值。本关所有模式默认已满足 1NF；若出现“电话”里存多个号码这类多值属性，才违反 1NF。</p></section>
+    <section><h3>2NF · 消除部分依赖</h3><p>在 1NF 基础上，<strong>非主属性必须完全依赖于码</strong>，不能只依赖码的一部分。典型信号：码是（A,B），却存在 A→C（C 非主），即部分依赖。</p></section>
+    <section><h3>3NF · 消除传递依赖</h3><p>在 2NF 基础上，<strong>非主属性不能传递依赖于码</strong>。典型信号：码→X，X→Y（X 不是码，Y 非主），则 Y 传递依赖码。</p></section>
+    <section><h3>BCNF · 决定因素必含码</h3><p>在 3NF 基础上，<strong>每个非平凡依赖 X→Y 的 X 都必须含码</strong>。3NF 只约束非主属性，BCNF 连主属性也约束——这是二者分水岭。</p></section>
+    <section><h3>记忆链</h3><p>1NF 看原子 → 2NF 看部分 → 3NF 看传递 → BCNF 看决定因素。逐级满足，判“最高”就找第一个没迈过去的门槛。</p></section>
+  </aside>
+</div>
+
+<!-- ============ 关卡二：属性闭包 ============ -->
+<div id="cl-view" class="layout" hidden>
+  <section class="board">
+    <div class="panel">
+      <div class="heading"><h2>求属性集闭包 X⁺</h2><span id="cl-progress">第 1 / 4 题</span></div>
+      <div class="struct">
+        <div class="struct-row"><b>属性集 U</b><span id="cl-U"></span></div>
+        <div class="struct-row"><b>函数依赖 F</b><span id="cl-F"></span></div>
+        <div class="struct-row"><b>求</b><span id="cl-X" class="hl"></span></div>
+      </div>
+      <p class="ask">勾选属于 X⁺ 的属性（X 自身一定在闭包里）</p>
+      <div class="choices wrap" id="cl-attrs"></div>
+      <div class="actions">
+        <button id="cl-submit" class="primary">提交答案</button>
+        <button id="cl-hint">给点提示</button>
+        <button id="cl-next" hidden>下一题</button>
+      </div>
+      <p id="cl-feedback" class="feedback" aria-live="polite"></p>
+      <div id="cl-result" class="badges"></div>
+    </div>
+  </section>
+  <aside class="lesson">
+    <h2>考点精讲｜闭包怎么算</h2>
+    <section><h3>闭包定义</h3><p>X⁺ 是<strong>由 X 出发、依据 F 能推出的全部属性</strong>。求候选码、判断依赖能否推出，本质都在算闭包。</p></section>
+    <section><h3>Armstrong 公理</h3><p><strong>自反</strong>：X 的属性必在 X⁺；<strong>增广</strong>：X→Y 则 XZ→YZ；<strong>传递</strong>：X→Y、Y→Z 则 X→Z。闭包算法就是反复用“若依赖左部已全在结果中，就把右部加进来”。</p></section>
+    <section><h3>算法步骤</h3><p>① 令结果 = X；② 扫描 F，凡左部已被包含的依赖，把右部并入结果；③ 重复直到不再变化。顺序无关，结果唯一。</p></section>
+    <section><h3>怎么判断 X→Y</h3><p>只要 <strong>Y ⊆ X⁺</strong>，则 X→Y 成立。这是判断函数依赖能否被 F 推出的标准方法。</p></section>
+  </aside>
+</div>
+
+<!-- ============ 关卡三：候选码 ============ -->
+<div id="ky-view" class="layout" hidden>
+  <section class="board">
+    <div class="panel">
+      <div class="heading"><h2>找出候选码</h2><span id="ky-progress">第 1 / 3 题</span></div>
+      <div class="struct">
+        <div class="struct-row"><b>属性集 U</b><span id="ky-U"></span></div>
+        <div class="struct-row"><b>函数依赖 F</b><span id="ky-F"></span></div>
+      </div>
+      <p class="ask">下面哪一组是候选码？（能决定全部属性，且去掉任一属性就不行）</p>
+      <div class="choices col" id="ky-choices"></div>
+      <div class="actions">
+        <button id="ky-submit" class="primary">提交答案</button>
+        <button id="ky-hint">给点提示</button>
+        <button id="ky-next" hidden>下一题</button>
+      </div>
+      <p id="ky-feedback" class="feedback" aria-live="polite"></p>
+      <div id="ky-result" class="badges"></div>
+    </div>
+  </section>
+  <aside class="lesson">
+    <h2>考点精讲｜候选码</h2>
+    <section><h3>两个条件缺一不可</h3><p>候选码 K 必须：<strong>① K⁺ 含全部属性</strong>（能决定整行）；<strong>② 最小性</strong>——K 的任意真子集都不能决定全部属性。只满足①是<strong>超码</strong>，不是候选码。</p></section>
+    <section><h3>求解思路</h3><p>先找<strong>只在依赖左部出现、从不在右部出现</strong>的属性——它们必定属于任何一个码；再用闭包逐步补齐，直到能决定全属性；最后回查最小性。</p></section>
+    <section><h3>常见陷阱</h3><p>① 把超码当候选码（没查最小性）；② 漏掉多个候选码（如互通的属性组可互换）；③ 只看单个 F 依赖，不看传递推出的依赖。用闭包判断最稳。</p></section>
+    <section><h3>与范式的关系</h3><p>候选码是判定范式的地基：主属性由候选码定义，2NF/3NF 的“对码依赖”也以它为基准。所以本关建议先于范式关掌握。</p></section>
+  </aside>
+</div>
+
+</main>
+<script src="rules.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

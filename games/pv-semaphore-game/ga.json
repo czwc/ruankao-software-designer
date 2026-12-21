@@ -1,0 +1,100 @@
+{
+  "id": "pv-semaphore-game",
+  "title": "PV 协同实验室",
+  "subtitle": "Producer-Consumer PV Lab",
+  "version": "0.1.0",
+  "engine": "plain",
+  "genre": "资源调度决策",
+  "workflow": "scheduling-puzzle",
+  "entry": "game/index.html",
+  "domain": "操作系统·进程同步与互斥",
+  "knowledgeGoal": "为生产者-消费者选择正确 PV 指令，理解信号量三态、P/V 语义、先同步后互斥与死锁成因。",
+  "minutes": 6,
+  "viewport": { "width": 1180, "height": 980 },
+  "platforms": ["desktop", "phone"],
+  "orientation": "any",
+  "look": {
+    "style": "flat",
+    "dimension": "2d",
+    "stylisation": "Concurrency Scheduler",
+    "camera": "Orthogonal dashboard: semaphores and buffer above two process programs with a persistent lesson panel",
+    "palette": ["#6a97ff", "#4ade9f", "#ffc061", "#ff8296", "#b388ff", "#4fd3e0", "#e0e6f5"],
+    "conceit": "concurrency-lab"
+  },
+  "claims": { "knowledge": true, "agents": false },
+  "art": {
+    "line": "code",
+    "staging": {
+      "grounding": "not-applicable",
+      "reason": "Abstract dashboard of semaphores, a buffer and process instruction lists; no grounded actors or painted contacts."
+    }
+  },
+  "anim": {
+    "cases": [
+      { "id": "opening-advance", "seed": 1, "prefix": [], "action": "op:P-empty" },
+      { "id": "contention-decide", "seed": 1, "prefix": ["op:P-empty", "op:P-mutex", "op:put"], "action": "op:V-mutex" }
+    ]
+  },
+  "notext": { "textDriven": false, "endings": "single" },
+  "world": { "layout": "spatial" },
+  "ux": { "consequences": "reaction" },
+  "onboarding": { "firstAction": "op:P-empty" },
+  "firstlook": {
+    "zh-CN": {
+      "about": ["PV 协同实验室", "并发调度员", "为当前进程选对 PV 指令"],
+      "goal": ["让全部产品被正确消费。"],
+      "firstAction": ["开始调度", "第一个按钮"],
+      "confirmed": ["指令已执行，信号量已更新。"],
+      "nextAction": ["选择下一条 PV 指令", "候选按钮"]
+    },
+    "en": {
+      "about": ["PV Lab", "Concurrency scheduler", "Pick the right PV op for the active process"],
+      "goal": ["Let every product be consumed correctly."],
+      "firstAction": ["Start", "the first button"],
+      "confirmed": ["Op applied; semaphores updated."],
+      "nextAction": ["Pick the next PV op", "candidate buttons"]
+    }
+  },
+  "runCard": {
+    "copy": {
+      "zh-CN": {
+        "title": "PV 协同实验室",
+        "description": "为生产者-消费者选择正确 PV 指令，理解信号量与先同步后互斥。",
+        "success": "达标局数",
+        "policies": {
+          "random": "从候选中随机选择指令。",
+          "informed": "严格按标准 PV 程序（先同步后互斥）执行。"
+        }
+      },
+      "en": {
+        "title": "PV Lab",
+        "description": "Pick correct PV ops for producer-consumer; learn semaphores and sync-before-mutex.",
+        "success": "Runs meeting target",
+        "policies": {
+          "random": "Picks a random op from candidates.",
+          "informed": "Follows the canonical PV program (sync before mutex)."
+        }
+      }
+    }
+  },
+  "i18n": {
+    "default": "zh-CN",
+    "locales": ["zh-CN", "en"],
+    "dir": "game/i18n",
+    "viewports": { "phone": { "width": 390, "height": 844, "dpr": 3 } }
+  },
+  "baselines": { "informed": "agents/informed.mjs" },
+  "inputWitness": {
+    "version": 2,
+    "cases": [
+      {
+        "id": "first-input",
+        "seed": 12345,
+        "events": [
+          { "kind": "click", "target": "[data-ga-action]" }
+        ],
+        "expect": { "source": "state", "path": ["steps"], "atLeast": 1 }
+      }
+    ]
+  }
+}

@@ -265,7 +265,7 @@ function renderTopic(t) {
   anchors.push('qa');
   const anchorNames = {obj:'目标',pre:'前置',concepts:'概念',plain:'通俗',evidence:'真题',hard:'难点',case:'模板',supplement:'拆解',confusions:'易混',examples:'例题',quiz:'自测',remedy:'补充',qa:'答疑'};
 
-  return `<div class="topic-detail">
+  const html = `<div class="topic-detail">
     <div class="topic-breadcrumb">
       <span onclick="navigate('topics')">知识点精学</span> / 
       <span>${topicModuleName(t.moduleId)}</span> / 
@@ -349,6 +349,8 @@ function renderTopic(t) {
       <button class="btn primary" onclick="navigate('topics')">← 返回知识点列表</button>
     </div>
   </div>`;
+  // 核心术语自动加背景色，强化记忆锚点
+  return hlTerms(html, t.concepts.map(c => c.term));
 }
 
 // 分层例题作答：即时反馈 + 显示巩固映射

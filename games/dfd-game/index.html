@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>数据流图 DFD 实验室 · 软考软件设计师</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="topbar">
+  <div>
+    <span class="kicker">软考软件设计师 · 软件工程</span>
+    <h1>数据流图 DFD 实验室</h1>
+    <p class="subtitle">三关练透：四元素识别 → 父子图平衡 → 设计原则辨析。父子图平衡由集合比对实时判定，先自己算再提交。</p>
+  </div>
+  <div class="score-box">掌握度 <b id="mastery">—</b></div>
+</header>
+<nav class="tabs">
+  <button data-view="elem" class="on">① 四元素识别</button>
+  <button data-view="balance">② 父子图平衡</button>
+  <button data-view="principle">③ 设计原则</button>
+</nav>
+<main class="layout">
+  <div class="stage">
+    <section id="elem-view" class="panel">
+      <div class="panel-head"><h2>关卡一 · 四元素识别</h2><span id="elem-progress" class="progress">第 1 / 6 题</span></div>
+      <p class="scenario" id="elem-scene"></p>
+      <div id="elem-choices" class="choices"></div>
+      <div class="actions">
+        <button id="elem-submit" class="primary">提交答案</button>
+        <button id="elem-hint">给点提示</button>
+        <button id="elem-next" hidden>下一题 →</button>
+      </div>
+      <p id="elem-feedback" class="feedback" aria-live="polite"></p>
+      <div id="elem-derive" class="derive"></div>
+    </section>
+    <section id="balance-view" class="panel" hidden>
+      <div class="panel-head"><h2>关卡二 · 父子图平衡</h2><span id="balance-progress" class="progress">第 1 / 5 题</span></div>
+      <p class="scenario" id="balance-scene"></p>
+      <div id="balance-choices" class="choices"></div>
+      <div class="actions">
+        <button id="balance-submit" class="primary">提交答案</button>
+        <button id="balance-hint">给点提示</button>
+        <button id="balance-next" hidden>下一题 →</button>
+      </div>
+      <p id="balance-feedback" class="feedback" aria-live="polite"></p>
+      <div id="balance-derive" class="derive"></div>
+    </section>
+    <section id="principle-view" class="panel" hidden>
+      <div class="panel-head"><h2>关卡三 · 设计原则辨析</h2><span id="principle-progress" class="progress">第 1 / 5 题</span></div>
+      <p class="scenario" id="principle-scene"></p>
+      <div id="principle-choices" class="choices"></div>
+      <div class="actions">
+        <button id="principle-submit" class="primary">提交答案</button>
+        <button id="principle-hint">给点提示</button>
+        <button id="principle-next" hidden>下一题 →</button>
+      </div>
+      <p id="principle-feedback" class="feedback" aria-live="polite"></p>
+      <div id="principle-derive" class="derive"></div>
+    </section>
+  </div>
+  <aside class="lesson">
+    <h2>考点精讲 · 数据流图</h2>
+    <section>
+      <h3>DFD 四种元素</h3>
+      <ul>
+        <li><b>外部实体</b>：系统之外的人/组织/设备，数据的源点或终点</li>
+        <li><b>加工(处理)</b>：对数据做变换，必须有编号、有输入有输出</li>
+        <li><b>数据流</b>：数据流向，带箭头的线</li>
+        <li><b>数据存储</b>：静态存放数据，双横线或开口矩形</li>
+      </ul>
+    </section>
+    <section>
+      <h3>父子图平衡（下午题必考）</h3>
+      <p>父图中某加工分解为一张子图后，<b>子图作为一个整体对外的输入/输出数据流</b>，必须与该父加工的输入/输出数据流<b>完全一致</b>（名字、数量）。</p>
+      <p class="warn">子图内部加工之间新增的数据流不算边界流；多一条、少一条、改名都算不平衡。</p>
+    </section>
+    <section>
+      <h3>常见错误</h3>
+      <p><b>黑洞</b>：只有输入没有输出；<b>奇迹</b>：只有输出没有输入；<b>灰洞</b>：输入信息不足以产生输出。</p>
+      <p><b>加工间直连</b>：两个加工之间应通过数据存储中转；<b>命名</b>：流要具名、加工要编号，不能写“信息/数据”这类笼统词。</p>
+    </section>
+    <section>
+      <h3>这样练才有效</h3>
+      <p>平衡题先分别列出父加工与子图边界的输入、输出流集合再比对。答错不揭示，答对展示集合比对过程。</p>
+    </section>
+  </aside>
+</main>
+<script src="rules.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

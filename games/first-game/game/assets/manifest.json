@@ -1,0 +1,32 @@
+{
+  "version": 1,
+  "assets": [
+    {
+      "path": "pack-audio/ink-and-paper/CC0.txt",
+      "kind": "reference",
+      "bytes": 608,
+      "source": {
+        "kind": "reuse",
+        "url": "https://kenney.nl/assets/impact-sounds",
+        "downloadUrl": "https://raw.githubusercontent.com/OmniTender-Systems/game-audio-assets/378269191f4219775f113d52dcf7ce7d5c810b5f/vendor/kenney/impact-sounds/License.txt",
+        "author": "Kenney Vleugels",
+        "license": "CC0-1.0",
+        "sha256": "b49aa9c56b04528b95913de13e506a0f7c5e807b9925db9bfef86af1f91120db"
+      }
+    },
+    {
+      "path": "pack-audio/ink-and-paper/contact.ogg",
+      "kind": "audio",
+      "bytes": 6366,
+      "source": {
+        "kind": "reuse",
+        "url": "https://kenney.nl/assets/impact-sounds",
+        "downloadUrl": "https://raw.githubusercontent.com/OmniTender-Systems/game-audio-assets/378269191f4219775f113d52dcf7ce7d5c810b5f/vendor/kenney/impact-sounds/Audio/impactWood_light_002.ogg",
+        "author": "Kenney Vleugels",
+        "license": "CC0-1.0",
+        "sha256": "b183cf7a5bd783817e0e4b82af34ac6658fa1927049089dadc8b15c2ecc771dc",
+        "licensePath": "pack-audio/ink-and-paper/CC0.txt"
+      }
+    }
+  ]
+}

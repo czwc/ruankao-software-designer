@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>编译优化实验室 · 软考软件设计师</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="topbar">
+  <div>
+    <span class="kicker">软考软件设计师 · 编译原理</span>
+    <h1>编译优化实验室</h1>
+    <p class="subtitle">三关练透：优化分类 → 公共子表达式识别 → 循环优化。先自己判断，答对才看优化定义与推理。</p>
+  </div>
+  <div class="score-box">掌握度 <b id="mastery">—</b></div>
+</header>
+<nav class="tabs">
+  <button data-view="classify" class="on">① 优化分类</button>
+  <button data-view="cse">② 公共子表达式</button>
+  <button data-view="loop">③ 循环优化</button>
+</nav>
+<main class="layout">
+  <div class="stage">
+    <section id="classify-view" class="panel">
+      <div class="panel-head"><h2>关卡一 · 优化分类</h2><span id="classify-progress" class="progress">第 1 / 6 题</span></div>
+      <p class="scenario" id="classify-scene"></p>
+      <div id="classify-choices" class="choices"></div>
+      <div class="actions">
+        <button id="classify-submit" class="primary">提交答案</button>
+        <button id="classify-hint">给点提示</button>
+        <button id="classify-next" hidden>下一题 →</button>
+      </div>
+      <p id="classify-feedback" class="feedback" aria-live="polite"></p>
+      <div id="classify-derive" class="derive"></div>
+    </section>
+    <section id="cse-view" class="panel" hidden>
+      <div class="panel-head"><h2>关卡二 · 公共子表达式</h2><span id="cse-progress" class="progress">第 1 / 4 题</span></div>
+      <p class="scenario" id="cse-scene"></p>
+      <div id="cse-choices" class="choices"></div>
+      <div class="actions">
+        <button id="cse-submit" class="primary">提交答案</button>
+        <button id="cse-hint">给点提示</button>
+        <button id="cse-next" hidden>下一题 →</button>
+      </div>
+      <p id="cse-feedback" class="feedback" aria-live="polite"></p>
+      <div id="cse-derive" class="derive"></div>
+    </section>
+    <section id="loop-view" class="panel" hidden>
+      <div class="panel-head"><h2>关卡三 · 循环优化</h2><span id="loop-progress" class="progress">第 1 / 3 题</span></div>
+      <p class="scenario" id="loop-scene"></p>
+      <div id="loop-choices" class="choices"></div>
+      <div class="actions">
+        <button id="loop-submit" class="primary">提交答案</button>
+        <button id="loop-hint">给点提示</button>
+        <button id="loop-next" hidden>下一题 →</button>
+      </div>
+      <p id="loop-feedback" class="feedback" aria-live="polite"></p>
+      <div id="loop-derive" class="derive"></div>
+    </section>
+  </div>
+  <aside class="lesson">
+    <h2>考点精讲 · 编译优化</h2>
+    <section>
+      <h3>优化的三个层次</h3>
+      <p><b>局部优化</b>（基本块内）：常量合并、公共子表达式消除、复写传播、死代码删除。</p>
+      <p><b>循环优化</b>：代码外提、强度削弱、删除归纳变量。</p>
+      <p><b>目标代码优化</b>（机器相关）：窥孔优化、寄存器分配。</p>
+    </section>
+    <section>
+      <h3>公共子表达式（高频）</h3>
+      <p>同一表达式出现多次，且两次之间<b>涉及的变量都没被改动</b>，才能复用旧结果。</p>
+      <p class="warn">若中间某个变量被重新赋值，则值可能不同，<b>不能</b>当作公共子表达式——这是最易错点。</p>
+    </section>
+    <section>
+      <h3>循环优化三招</h3>
+      <p><b>代码外提</b>：与循环无关的计算移到循环外；<b>强度削弱</b>：乘法改加法；<b>删除归纳变量</b>：同步变化的变量只留一个。</p>
+    </section>
+    <section>
+      <h3>这样练才有效</h3>
+      <p>公共子表达式题务必逐句检查中间是否改了变量。答错不揭示，答对展示逐句分析。</p>
+    </section>
+  </aside>
+</main>
+<script src="rules.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
