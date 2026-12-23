@@ -197,6 +197,18 @@
       chips: ['AOE 网络图', '关键路径', '三点估算'], levels: '4 关 · 16 题', tag: '软件工程'
     },
     {
+      id: 'security', cat: '软件工程', color: 'var(--blue)', glow: 'rgba(87,224,160,.48)', icon: I.est,
+      title: '信息安全情境实验室', href: 'security-game/index.html',
+      desc: '通过邮件钓鱼、SQL注入、签名验证、权限与备份情境，辨析CIA目标和安全机制边界。',
+      chips: ['威胁辨析', '加密认证', '访问控制'], levels: '3 关 · 12 题', tag: '信息安全'
+    },
+    {
+      id: 'foundations', cat: '软件工程', color: 'var(--db)', glow: 'rgba(255,200,87,.48)', icon: I.est,
+      title: '基础领域速通实验室', href: 'foundations-game/index.html',
+      desc: '短关补齐软件著作权、开源许可证、ISO/IEC/GB/T 与常见专业英语辨析。',
+      chips: ['知识产权', '标准化', '专业英语'], levels: '2 关 · 10 题', tag: '基础补齐'
+    },
+    {
       id: 'btree', cat: '数据库', color: 'var(--db)', glow: 'rgba(240,185,92,.5)', icon: I.btree,
       title: 'B树与B+树实验室', href: 'btree-game/index.html',
       desc: '关键字范围、高度与容量、B+树辨析——答错需订正，首次表现独立记录并可回顾本轮错题。',
