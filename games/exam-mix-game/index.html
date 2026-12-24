@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>实战混合测验与延迟复测台 · 软考软件设计师</title><link rel="stylesheet" href="style.css"></head>
+<body>
+<header class="topbar" style="align-items:center"><div><span class="kicker"><a href="../index.html" style="color:var(--muted);text-decoration:none">← 返回练习入口</a> · 软考软件设计师 · 实战营</span><h1>实战混合测验与延迟复测台</h1><p class="subtitle">跨科目抽卷，检验能否在新组合中独立作答。三套卷互不重复（第三套为交叉变式），先独立答、答错订正、答对看推理并回链知识点。通关与积分都不冒充掌握，延迟回忆与换情境迁移才是证据。</p></div><div class="score-box">累计 <b id="mastery">—</b></div></header>
+<div id="banner" class="banner" hidden>按你自定的计划，建议今天换一套新卷做一次延迟回忆。休息、跳过或改期都可以，已有记录与积分不会清除。</div>
+
+<section class="tasks">
+  <a href="../algorithm-code-game/index.html"><b>任务 A · 算法程序</b><span>读代码、补语句、查边界 → 算法代码补全关</span></a>
+  <a href="../sql-query-game/index.html"><b>任务 B · 数据库</b><span>写查询、判范式、控并发 → SQL 与数据库各关</span></a>
+  <a href="../case-analysis-game/index.html"><b>任务 C · 系统设计</b><span>从需求到 DFD / UML / 模式 → 综合案例关</span></a>
+  <a href="#paper-area"><b>任务 D · 限时混合</b><span>跨科目组合抽卷，错因回链对应知识点</span></a>
+</section>
+
+<nav class="tabs">
+  <button data-paper="0" class="on">卷一 · 基础组合</button>
+  <button data-paper="1">卷二 · 变式组合</button>
+  <button data-paper="2">卷三 · 交叉复测</button>
+</nav>
+<main class="layout"><div class="stage">
+<section id="paper-area" class="panel"><div class="panel-head"><h2 id="paper-name">卷一 · 基础组合</h2><span id="progress" class="progress"></span></div>
+<p class="meta-line"><span id="q-meta"></span><span id="clock" class="clock">本卷用时 0:00（仅参考，不计分）</span></p>
+<p class="scenario" id="scene"></p><div id="choices" class="choices"></div>
+<div class="actions"><button id="submit" class="primary">提交答案</button><button id="hint">给点提示</button><button id="next" hidden>下一题 / 换卷 →</button></div>
+<p id="feedback" class="feedback" aria-live="polite"></p><div id="derive" class="derive"></div>
+<p id="cum-first" class="cum"></p>
+<div class="plan-box"><h3>延迟复测计划（自愿）</h3>
+<p>一次答对不代表隔天还会。你可以自定复测时间；提醒默认关闭，只有主动开启才显示到期提示，随时可关闭，休息与断签不会扣分或清零。</p>
+<div class="actions"><button data-days="3">3 天后复测</button><button data-days="7">7 天后复测</button><button id="plan-clear" hidden>取消计划</button></div>
+<label class="remind"><input type="checkbox" id="remind-toggle"> 到期时在本页显示复测提醒（可随时关闭）</label>
+<p id="plan-status" class="plan-status"></p>
+</div></section>
+</div><aside class="lesson"><h2>实战与证据说明</h2>
+<section><h3>四类任务怎么对应</h3><ul><li><b>任务 A 算法程序</b>：补代码、跑样例、查边界，见「算法代码补全与边界测试」。</li><li><b>任务 B 数据库</b>：E-R → 模式 → 范式 → SQL → 事务，见「SQL 查询与调试」及数据库各关。</li><li><b>任务 C 系统设计</b>：DFD / UML / 设计模式综合决策，见「需求到模型综合案例」。</li><li><b>任务 D 限时混合</b>：本页跨科目抽卷，把错因回链到具体知识点。</li></ul></section>
+<section><h3>怎样才算「更接近掌握」</h3><ul><li><b>首次独立作答</b>：每题第一次作答单独记录，订正与重练不会覆盖它。</li><li><b>订正闭环</b>：答错锁住下一题，先看提示再重新判断，答对后展开推理。</li><li><b>延迟回忆</b>：隔几天不看解析，换一套卷或换一组数据独立复现。</li><li><b>情境迁移</b>：把同一方法用到新业务（如在线选课、门诊挂号）并解释替代方案。</li></ul></section>
+<section><h3>激励与隐私边界</h3><ul><li>不按答题速度排名、不以「全对」或「80% 正确率」淘汰学习者；用时仅作自我参考。</li><li>无随机大奖、无断签惩罚、无强制公开成绩与社交邀请；进度仅保存在本机浏览器。</li><li>重复练习不重复计入「首次表现」，异常快速作答只作自我核对信号，不作作弊裁定。</li></ul><p class="warn">本页是练习与复盘工具，不承诺分数或留存提升；正式考试范围仍以当年官方大纲为准。</p></section>
+<section style="text-align:center"><a href="../course-plan.html" style="color:var(--blue);font-size:12px">查看完整闯关路线 →</a></section></aside></main>
+<script src="rules.js"></script><script src="app.js"></script></body></html>

@@ -46,13 +46,13 @@
     {
       id: 'games',
       title: '交互练习场',
-      subtitle: '29 个专题，把考点玩明白',
-      desc: '从数制基础到数据库、操作系统、设计模式等专业关卡，先独立作答、答错订正、答对讲推理。',
+      subtitle: '38 个专题，把考点玩明白',
+      desc: '从数制基础到数据库、操作系统、设计模式与综合案例，先独立作答、答错订正、答对讲推理，并支持跨科目延迟复测。',
       icon: ICONS.game,
       path: 'games/index.html',
       group: '练习',
       color: '#57e0a0',
-      stats: [{ label: '游戏', value: '29' }, { label: '练习', value: '316+' }, { label: '分类', value: '8' }],
+      stats: [{ label: '游戏', value: '38' }, { label: '练习', value: '449+' }, { label: '分类', value: '8' }],
       tags: ['游戏', '练习', '闯关', ' lab', '模拟', '实验', '题'],
       status: 'ready'
     },

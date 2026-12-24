@@ -243,6 +243,24 @@
       title: 'SQL 查询与调试实验室', href: 'sql-query-game/index.html',
       desc: '练习 WHERE、GROUP BY/HAVING、连接、NULL 与去重聚合，掌握查询阶段和典型陷阱。',
       chips: ['行筛选/分组', 'JOIN', 'NULL / DISTINCT'], levels: '综合营 · 5 题', tag: '数据库'
+    },
+    {
+      id: 'algocode', cat: '数据结构与算法', color: 'var(--ds)', glow: 'rgba(87,224,160,.5)', icon: I.cpu,
+      title: '算法代码补全与边界测试', href: 'algorithm-code-game/index.html',
+      desc: '面向下午题的二分边界、快排划分、递归分治与 DP/贪心：读懂代码不变量，补全缺失语句，再手跑边界输入。',
+      chips: ['二分/划分', '递推式', '背包/贪心'], levels: '实战营 · 4 关 16 题', tag: '算法迁移'
+    },
+    {
+      id: 'caseanalysis', cat: '软件工程', color: 'var(--db)', glow: 'rgba(255,200,87,.5)', icon: I.dfd,
+      title: '需求到模型综合案例', href: 'case-analysis-game/index.html',
+      desc: '以「图书馆借阅系统」一条业务贯穿 DFD、UML、数据库与架构权衡，每题给出结论、推理与替代方案。',
+      chips: ['DFD 平衡', 'UML 关系', '范式/事务'], levels: '综合营 · 4 关 16 题', tag: '综合案例'
+    },
+    {
+      id: 'exammix', cat: '软件工程', color: 'var(--blue)', glow: 'rgba(99,164,255,.5)', icon: I.est,
+      title: '实战混合测验与延迟复测台', href: 'exam-mix-game/index.html',
+      desc: '跨科目三套不重复卷（含交叉变式），首次表现与重练分开记录；自愿设定延迟复测，提醒默认关闭、休息不清零。',
+      chips: ['跨科目抽卷', '错因回链', '延迟复测'], levels: '实战营 · 3 卷 16 题', tag: '实战验收'
     }
   ];
 

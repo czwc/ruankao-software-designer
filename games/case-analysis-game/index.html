@@ -1,0 +1,23 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>需求到模型综合案例 · 软考软件设计师</title><link rel="stylesheet" href="style.css"></head>
+<body>
+<header class="topbar" style="align-items:center"><div><span class="kicker"><a href="../index.html" style="color:var(--muted);text-decoration:none">← 返回练习入口</a> · 软考软件设计师 · 综合营</span><h1>需求到模型综合案例</h1><p class="subtitle">同一条业务主线贯穿四关：<b>高校图书馆借阅与预约系统</b>（读者查书目/预约/借还、管理员维护书目与罚款、对接校园一卡通与通知）。从需求 → DFD → UML → 数据库 → 设计权衡，每题都要说明结论、推理与替代方案。</p></div><div class="score-box">本轮表现 <b id="mastery">—</b></div></header>
+<nav class="tabs">
+  <button data-view="dfd" class="on">① 需求与数据流 DFD</button>
+  <button data-view="uml">② 用例与 UML</button>
+  <button data-view="database">③ 数据库建模与并发</button>
+  <button data-view="design">④ 设计决策与权衡</button>
+</nav>
+<main class="layout"><div class="stage">
+<section id="dfd-view" class="panel"><div class="panel-head"><h2>关卡一 · 需求与数据流 DFD</h2><span id="dfd-progress" class="progress"></span></div><p class="scenario" id="dfd-scene"></p><div id="dfd-choices" class="choices"></div><div class="actions"><button id="dfd-submit" class="primary">提交答案</button><button id="dfd-hint">给点提示</button><button id="dfd-next" hidden>下一题 →</button></div><p id="dfd-feedback" class="feedback" aria-live="polite"></p><div id="dfd-derive" class="derive"></div></section>
+<section id="uml-view" class="panel" hidden><div class="panel-head"><h2>关卡二 · 用例与 UML</h2><span id="uml-progress" class="progress"></span></div><p class="scenario" id="uml-scene"></p><div id="uml-choices" class="choices"></div><div class="actions"><button id="uml-submit" class="primary">提交答案</button><button id="uml-hint">给点提示</button><button id="uml-next" hidden>下一题 →</button></div><p id="uml-feedback" class="feedback" aria-live="polite"></p><div id="uml-derive" class="derive"></div></section>
+<section id="database-view" class="panel" hidden><div class="panel-head"><h2>关卡三 · 数据库建模与并发</h2><span id="database-progress" class="progress"></span></div><p class="scenario" id="database-scene"></p><div id="database-choices" class="choices"></div><div class="actions"><button id="database-submit" class="primary">提交答案</button><button id="database-hint">给点提示</button><button id="database-next" hidden>下一题 →</button></div><p id="database-feedback" class="feedback" aria-live="polite"></p><div id="database-derive" class="derive"></div></section>
+<section id="design-view" class="panel" hidden><div class="panel-head"><h2>关卡四 · 设计决策与权衡</h2><span id="design-progress" class="progress"></span></div><p class="scenario" id="design-scene"></p><div id="design-choices" class="choices"></div><div class="actions"><button id="design-submit" class="primary">提交答案</button><button id="design-hint">给点提示</button><button id="design-next" hidden>下一题 →</button></div><p id="design-feedback" class="feedback" aria-live="polite"></p><div id="design-derive" class="derive"></div></section>
+</div><aside class="lesson"><h2>案例方法与考点精讲</h2>
+<section><h3>贯穿业务主线</h3><p><b>参与者/外部实体</b>：读者、管理员、校园一卡通、通知服务。<b>核心数据</b>：书目、馆藏副本、读者、借阅单、预约、罚款。<b>关键约束</b>：库存不可超借、历史记录可追溯、超期才罚款、查多写少。</p></section>
+<section><h3>① DFD：分层与平衡</h3><ul><li>四元素：<b>外部实体</b>（边界外的人/系统）、<b>加工</b>（变换数据）、<b>数据存储</b>（持久化数据）、<b>数据流</b>（数据移动）。</li><li>顶层图只有一个加工代表整个系统，只画与外部实体之间的数据流。</li><li><b>父子图平衡</b>：子图整体跨边界的输入/输出流必须与父图对应加工一致；内部可新增加工与存储。</li><li>常见错误：<b>黑洞</b>（只有输入无输出）、<b>奇迹</b>（只有输出无输入）、<b>灰洞</b>（输出信息缺乏足够输入依据）。</li></ul></section>
+<section><h3>② UML：关系与图的选择</h3><ul><li>«include»：必然发生、可复用的公共行为（箭头：基本用例 → 被包含用例）。</li><li>«extend»：满足条件才插入的可选行为（箭头：扩展用例 → 基本用例）。</li><li>类关系：<b>关联</b>是业务连接；<b>聚合/组合</b>是整体-部分，组合要求同生命周期；<b>泛化</b>是 is-a 继承。</li><li>选图口诀：静态结构看<b>类图</b>，交互时序看<b>顺序图</b>，单对象生命周期看<b>状态图</b>，物理部署看<b>部署图</b>。</li></ul></section>
+<section><h3>③ 数据库：转换、范式与并发</h3><ul><li>E-R 转换：实体 → 关系模式；<b>1:1 / 1:n</b> 在一方加外键；<b>m:n</b> 必须新建独立联系模式，联系自身的属性也放入该模式。</li><li>范式链：1NF 消除重复组 → 2NF 消除非主属性对码的<b>部分依赖</b>（复合码才可能出现）→ 3NF 消除<b>传递依赖</b> → BCNF 消除主属性对码的部分/传递依赖。</li><li>并发超卖：用<b>条件更新 + 影响行数校验</b>或行级锁/乐观锁在数据库层做原子裁决，前端校验不能替代。</li></ul></section>
+<section><h3>④ 设计决策：先证据，后权衡</h3><ul><li>ACID：<b>原子性</b>全做或全不做；隔离性管并发交错；持久性管故障不丢；一致性是约束满足的结果。</li><li>读多写少可借索引、只读副本与缓存提吞吐，但必须写清<b>可接受的陈旧窗口</b>与强一致读边界。</li><li>同一目标的可替换算法族 → <b>策略模式</b>；接口不兼容的转换 → <b>适配器模式</b>；二者可组合。</li><li>线上偶发故障先复现、看日志与时序，再做最小修复并补并发回归测试。</li></ul><p class="warn">答对本题只说明这一段业务推理成立；把同一方法换到「在线选课」「门诊挂号」等新业务上独立复述，才更能检验迁移能力。</p></section>
+<section><h3>这样练才有效</h3><p>每答一题先说清「谁在边界外、谁是码、哪个约束会被破坏」，再看替代方案。本轮错题建议隔天用不同业务场景重新作答。</p></section><section style="text-align:center"><a href="../course-plan.html" style="color:var(--blue);font-size:12px">查看完整闯关路线 →</a></section></aside></main>
+<script src="rules.js"></script><script src="app.js"></script></body></html>
