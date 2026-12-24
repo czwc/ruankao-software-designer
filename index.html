@@ -29,7 +29,7 @@
     <div class="hero-copy">
       <div class="eyebrow">YOUR LEARNING DESK</div>
       <h1>今天，<em>从哪个模块开始</em>？</h1>
-      <p class="lede">这里把精学系统、交互练习场、笔记资料等整理成独立模块。点开任一模块进入完整学习；以后新增第三、第四、第五个系统，只需在配置里加一条，桌面自动出现入口。</p>
+      <p class="lede">这里把精学系统、交互练习场、掌握证据与复测台账、笔记资料等整理成独立模块，每个都可直接进入。以后要加第四、第五个系统，只需在配置里加一条，桌面自动出现入口。</p>
       <div class="hero-actions">
         <span class="hero-hint">模块相互独立 · 进度保存在各自浏览器 · 无需登录</span>
       </div>
@@ -56,7 +56,7 @@
   <section class="extend">
     <div class="extend-head">
       <span class="extend-kicker">BUILT TO GROW</span>
-      <h2>想加第三个、第四个、第五个模块？</h2>
+      <h2>想加第四个、第五个模块？</h2>
       <p>每个模块都是自描述的。新增一套系统时，不用改这个页面，只需在 <code>modules.js</code> 里加一条配置。</p>
     </div>
     <pre class="code"><code>// modules.js —— 在 MODULES 数组里追加一条
@@ -66,21 +66,21 @@
   subtitle: '一句话定位',
   desc: '这个模块是做什么的。',
   icon: ICONS.study,              // 内置图标，或自定义 SVG path
-  path: 'your-module/index.html', // 入口路径
+  path: 'review-desk/index.html', // 入口路径（示例：已接入的第三模块）
   group: '学习',                  // 分类，会自动生成筛选按钮
   color: '#75a8ff',               // 主题色
   stats: [{ label: '关卡', value: '10' }],
   tags: ['关键词'],               // 用于搜索
   status: 'ready'                 // ready 可进入 / soon 筹备中
 }</code></pre>
-    <div class="extend-note">模块只做导航，不互相覆盖数据；<code>status: 'soon'</code> 的模块会显示为“筹备中”，不会误点进空页面。</div>
+    <div class="extend-note">示例中的 <code>review-desk/index.html</code> 就是刚接入的第三个模块，照着复制并改字段即可新增；模块只做导航，不互相覆盖数据。</div>
   </section>
 </main>
 
 <footer class="foot">
   <div class="wrap foot-inner">
     <span>软考软件设计师 · 学习工作台</span>
-    <span><a href="study/index.html">精学系统</a> · <a href="games/index.html">交互练习场</a> · <a href="README.md">项目说明</a></span>
+    <span><a href="study/index.html">精学系统</a> · <a href="games/index.html">交互练习场</a> · <a href="review-desk/index.html">复测台账</a> · <a href="README.md">项目说明</a></span>
   </div>
 </footer>
 

@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>掌握证据与复测台账 · 软考软件设计师</title><link rel="stylesheet" href="style.css"></head>
+<body>
+<div class="aurora" aria-hidden="true"><span></span><span></span><span></span></div>
+<header class="masthead"><div class="wrap head-inner">
+  <div class="brand"><div class="brand-mark" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none"><path d="M4 5h16v14H4z"/><path d="M8 9h8M8 13h5M8 17h3"/><path d="m16 15 2 2 3-4"/></svg></div>
+  <div><div class="brand-kicker">MASTERY LEDGER · CROSS-MODULE REVIEW</div><div class="brand-name">掌握证据与复测台账</div></div></div>
+  <a class="back" href="../index.html">▦ 返回工作台</a>
+</div></header>
+
+<main class="wrap">
+<section class="hero">
+  <div class="hero-copy"><div class="eyebrow">THIRD MODULE · 把「练过」变成「会了」</div>
+  <h1>跨模块抽卷，<em>用证据确认掌握</em></h1>
+  <p class="lede">这个模块把精学系统之外的既有专题题库接成一张复测网：自选专题生成混合卷，首次独立作答与订正结果分开记录，答对的题按间隔进入复测池。进度只保存在本机，不公开排行、不按速度计分、休息与断签不清零。</p>
+  <div class="hero-actions"><a class="btn-primary" href="#paper">开始组卷 <span>→</span></a><span class="hero-hint">118 道标准题来自 8 个已有专题 · 可回链原关卡看完整讲解</span></div></div>
+  <div class="stats" id="stats">
+    <div class="stat"><b id="s-touched">0</b><span>已首次作答</span></div>
+    <div class="stat"><b id="s-first">0</b><span>首次独立正确</span></div>
+    <div class="stat"><b id="s-fixed">0</b><span>订正通过</span></div>
+    <div class="stat"><b id="s-due">0</b><span>待复测</span></div>
+  </div>
+</section>
+
+<p id="banner" class="banner" hidden>按你自定的本机计划，有题目已到建议复测时间。可以现在换一组题回忆，也可以改期或跳过——已有记录不会清零。</p>
+
+<section class="builder" id="paper">
+  <div class="builder-head"><div><div class="kicker">STEP 1 · 组卷</div><h2>选择专题与卷型</h2></div><span id="pool-count" class="pool-count"></span></div>
+  <div class="sources" id="sources"></div>
+  <div class="builder-foot">
+    <div class="mode">
+      <label><input type="radio" name="mode" value="mix" checked> 混练卷（从所选专题抽 8 题）</label>
+      <label><input type="radio" name="mode" value="due"> 复测卷（只抽到期 / 待复测题）</label>
+    </div>
+    <div class="actions"><button id="make" class="btn-primary">生成新卷</button><button id="shuffle">换一套题</button></div>
+  </div>
+</section>
+
+<div class="layout"><div class="stage">
+<section class="panel"><div class="panel-head"><div><div class="kicker">STEP 2 · 独立作答</div><h2 id="paper-title">混练卷</h2></div><span id="progress" class="progress"></span></div>
+<p class="meta-line"><span id="q-source"></span><span id="q-tag"></span></p>
+<div id="scene" class="scenario"></div>
+<div id="choices" class="choices"></div>
+<div class="actions"><button id="submit" class="primary">提交答案</button><button id="hint">给点提示</button><button id="next" hidden>下一题 →</button></div>
+<p id="feedback" class="feedback" aria-live="polite"></p><div id="derive" class="derive"></div>
+</section></div>
+
+<aside class="side">
+<section class="card"><h3>复测计划（自愿）</h3>
+<p class="small">答对的题在 3 天后进入复测池；复测再答对则顺延到 7 天后，之后最多 14 天。提醒默认关闭，休息、跳过与断签都不扣分。</p>
+<label class="remind"><input type="checkbox" id="remind"> 本机显示到期提醒（可随时关闭）</label>
+<p id="plan-state" class="plan-state"></p>
+<div class="actions small-actions"><button id="go-due">只练待复测题</button><button id="clear">清空本机记录</button></div>
+</section>
+<section class="card"><h3>待复测清单 <span id="due-count" class="pill"></span></h3><div id="due-list" class="due-list"></div></section>
+<section class="card proof"><h3>什么才算掌握证据</h3>
+<ul><li><b>首次独立作答</b>：每题第一次的无提示结果，订正和重练不会覆盖。</li><li><b>订正通过</b>：答错后看线索重新判断，记录的是纠错过程，不冒充首次正确。</li><li><b>延迟复测</b>：间隔后不看解析、换一组题仍能独立作答。</li><li><b>迁移解释</b>：能说出理由与替代方案，并用到新情境。</li></ul>
+<p class="small">打开次数、学习时长、通关次数与积分都不替代掌握证据；本模块不收集个人信息，不设随机奖励或公开排行。</p>
+</section>
+</aside></div>
+
+<p class="foot-note">题库来自仓库内既有专题的规则文件，内容同步、不重复维护；<a href="../games/course-plan.html">查看闯关课程大纲</a> · <a href="../index.html">返回工作台</a></p>
+</main>
+
+<script src="../games/security-game/rules.js"></script>
+<script src="../games/foundations-game/rules.js"></script>
+<script src="../games/algorithm-code-game/rules.js"></script>
+<script src="../games/case-analysis-game/rules.js"></script>
+<script src="../games/exam-mix-game/rules.js"></script>
+<script src="../games/file-system-game/rules.js"></script>
+<script src="../games/memory-address-game/rules.js"></script>
+<script src="../games/pert-game/rules.js"></script>
+<script src="app.js"></script>
+</body></html>

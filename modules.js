@@ -26,6 +26,7 @@
     notes: '<path d="M5 3h11l3 3v15H5z"/><path d="M16 3v4h3M8 11h8M8 15h8M8 19h5"/>',
     plan: '<rect x="3" y="4" width="18" height="17" rx="2"/><path d="M3 9h18M8 2v4M16 2v4M8 13h3M8 17h3M14 13h3"/>',
     lab: '<path d="M9 3h6M10 3v6l-5 9a2 2 0 0 0 1.8 3h10.4a2 2 0 0 0 1.8-3l-5-9V3"/><path d="M7 15h10"/>',
+    ledger: '<rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 8h8M8 12h8M8 16h5"/><path d="m14 16 2 2 4-4"/>',
     plus: '<path d="M12 5v14M5 12h14"/>'
   };
 
@@ -96,17 +97,17 @@
       status: 'ready'
     },
     {
-      id: 'slot3',
-      title: '第三个模块',
-      subtitle: '待接入 · 预留扩展位',
-      desc: '这里预留给你后续想做的第三套系统。在 modules.js 里加一条配置即可出现在桌面。',
-      icon: ICONS.plus,
-      path: '',
-      group: '扩展位',
-      color: '#8894ad',
-      stats: [{ label: '状态', value: '规划中' }],
-      tags: ['预留', '扩展', '待开发'],
-      status: 'soon'
+      id: 'review',
+      title: '掌握证据与复测台账',
+      subtitle: '跨模块抽卷，用证据确认掌握',
+      desc: '把 8 个已有专题的 118 道标准题接成复测网：首次独立作答与订正分开记录，答对后按间隔进入复测池，并回链原关卡。默认私有，无速度排名与断签惩罚。',
+      icon: ICONS.ledger,
+      path: 'review-desk/index.html',
+      group: '复习',
+      color: '#57e0a0',
+      stats: [{ label: '可复测题', value: '118' }, { label: '题源专题', value: '8' }, { label: '记录', value: '本机' }],
+      tags: ['复测', '错题', '间隔复习', '掌握证据', '台账', '抽卷'],
+      status: 'ready'
     }
   ];
 
